@@ -10,140 +10,10 @@ import {
 
 const REVIEWS_FILE_PATH = path.join(process.cwd(), 'data', 'reviews.json');
 
-// In-Memory store for development resilience
-const cancellationPolicies: Record<string, HostCancellationPolicy> = {
-  'host-de-bavaria': {
-    id: 'pol-bavaria-01',
-    hostId: 'host-de-bavaria',
-    policyType: 'FLEXIBLE',
-    refundPercentageFull: 100,
-    daysBeforeFullRefund: 30,
-    refundPercentagePartial: 50,
-    daysBeforePartialRefund: 14,
-    forceMajeureCovered: true,
-    policyDetailsTr:
-      'Hareketlilik başlangıcından 30 gün öncesine kadar ücretsiz %100 kesintisiz iade. 14 güne kadar %50 iade. Ulusal Ajans vize veya hibe iptali gibi mücbir sebeplerde tam iade güvencesi sunulur.',
-    policyDetailsEn:
-      'Free 100% cancellation up to 30 days before mobility. 50% refund up to 14 days. Full National Agency force majeure and visa denial guarantee included.',
-  },
-  'host-de-technordic': {
-    id: 'pol-technordic-02',
-    hostId: 'host-de-technordic',
-    policyType: 'MODERATE',
-    refundPercentageFull: 100,
-    daysBeforeFullRefund: 45,
-    refundPercentagePartial: 50,
-    daysBeforePartialRefund: 21,
-    forceMajeureCovered: true,
-    policyDetailsTr:
-      'Hareketlilik başlangıcından 45 gün öncesine kadar %100 iade, 21 güne kadar %50 iade veya sonraki döneme ücretsiz aktarım hakkı. Erasmus+ mücbir sebep şartları geçerlidir.',
-    policyDetailsEn:
-      '100% refund up to 45 days before start, 50% refund up to 21 days or free term transfer. Erasmus+ force majeure clauses apply.',
-  },
-  'host-fi-nordic': {
-    id: 'pol-nordic-03',
-    hostId: 'host-fi-nordic',
-    policyType: 'FLEXIBLE',
-    refundPercentageFull: 100,
-    daysBeforeFullRefund: 30,
-    refundPercentagePartial: 60,
-    daysBeforePartialRefund: 10,
-    forceMajeureCovered: true,
-    policyDetailsTr:
-      '30 gün öncesine kadar %100 iade, 10 gün öncesine kadar %60 iade. Kurumumuz Erasmus+ okul bütçesi koruma politikasını taahhüt eder.',
-    policyDetailsEn:
-      'Full 100% refund up to 30 days, 60% refund up to 10 days. Institution commits to the Erasmus+ school budget protection policy.',
-  },
-};
+// In-Memory stores (populated from persisted reviews & host policies only)
+const cancellationPolicies: Record<string, HostCancellationPolicy> = {};
 
-const reviewsStore: Record<string, HostReviewItem[]> = {
-  'host-de-bavaria': [
-    {
-      id: 'rev-bav-01',
-      hostId: 'host-de-bavaria',
-      schoolName: 'Bursa Nilüfer Mesleki ve Teknik Anadolu Lisesi',
-      schoolOid: 'E10023451',
-      projectType: 'KA121',
-      mobilityYear: 2025,
-      overallScore: 4.9,
-      metrics: {
-        responseTime: 4.8,
-        communication: 5.0,
-        serviceDelivery: 4.9,
-        programmeAlignment: 5.0,
-        problemSolving: 4.8,
-      },
-      comment:
-        'Atölye mentörleri ve lojistik koordinasyonu olağanüstüydü. Endüstri 4.0 PLC istasyonlarında öğrencilerimiz doğrudan pratik yaptı. Sorunsuz bir hareketlilikti.',
-      verifiedMobility: true,
-      createdAt: '2025-11-20T14:30:00Z',
-    },
-    {
-      id: 'rev-bav-02',
-      hostId: 'host-de-bavaria',
-      schoolName: 'İzmir Mazhar Zorlu MTAL',
-      schoolOid: 'E10194823',
-      projectType: 'KA121',
-      mobilityYear: 2025,
-      overallScore: 4.85,
-      metrics: {
-        responseTime: 4.7,
-        communication: 4.9,
-        serviceDelivery: 4.9,
-        programmeAlignment: 4.9,
-        problemSolving: 4.9,
-      },
-      comment:
-        'Ön hazırlık evrakları ve Europass sertifikasyon süreçleri gününde tamamlandı. Öğretmenlerimiz için çok verimli bir işbaşı gözlem ortamı sağlandı.',
-      verifiedMobility: true,
-      createdAt: '2025-10-15T09:15:00Z',
-    },
-  ],
-  'host-de-technordic': [
-    {
-      id: 'rev-tech-01',
-      hostId: 'host-de-technordic',
-      schoolName: 'Ankara Ostim Şehit Alper Zor MTAL',
-      schoolOid: 'E10283741',
-      projectType: 'KA122',
-      mobilityYear: 2025,
-      overallScore: 4.75,
-      metrics: {
-        responseTime: 4.6,
-        communication: 4.8,
-        serviceDelivery: 4.8,
-        programmeAlignment: 4.9,
-        problemSolving: 4.7,
-      },
-      comment:
-        'Yazılım ve IoT atölyelerinde harika bir eğitim aldık. Ulaşım kartları ve konaklama rezervasyonları önceden eksiksiz ayarlanmıştı.',
-      verifiedMobility: true,
-      createdAt: '2025-12-05T11:00:00Z',
-    },
-  ],
-  'host-fi-nordic': [
-    {
-      id: 'rev-nor-01',
-      hostId: 'host-fi-nordic',
-      schoolName: 'Eskişehir Atatürk MTAL',
-      schoolOid: 'E10123984',
-      projectType: 'KA121',
-      mobilityYear: 2025,
-      overallScore: 4.95,
-      metrics: {
-        responseTime: 5.0,
-        communication: 5.0,
-        serviceDelivery: 4.9,
-        programmeAlignment: 5.0,
-        problemSolving: 4.9,
-      },
-      comment:
-        'Helsinki çevre teknolojileri laboratuvarında gerçekleştirilen eğitim tüm beklentilerimizin üzerindeydi. Özel diyet ve erişilebilirlik hassasiyetleri çok iyiydi.',
-      verifiedMobility: true,
-      createdAt: '2026-01-22T16:45:00Z',
-    },
-  ],
-};
+const reviewsStore: Record<string, HostReviewItem[]> = {};
 
 function loadPersistedReviews(): Record<string, HostReviewItem[]> {
   try {
@@ -208,13 +78,13 @@ export const ProviderReviewsDb = {
         hostId,
         hostName,
         totalReviews: 0,
-        overallAverage: 4.8,
+        overallAverage: 0,
         metricAverages: {
-          responseTime: 4.8,
-          communication: 4.9,
-          serviceDelivery: 4.8,
-          programmeAlignment: 4.9,
-          problemSolving: 4.7,
+          responseTime: 0,
+          communication: 0,
+          serviceDelivery: 0,
+          programmeAlignment: 0,
+          problemSolving: 0,
         },
         reviews: [],
       };

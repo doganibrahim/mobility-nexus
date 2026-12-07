@@ -12,7 +12,18 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const org = await OrganisationsDb.saveOrganisation(body, 'ORG_ADMIN');
+    const org = await OrganisationsDb.saveOrganisation(
+      {
+        ...body,
+        sectors: Array.isArray(body.sectors) ? body.sectors : undefined,
+        capabilities: Array.isArray(body.capabilities) ? body.capabilities : undefined,
+        sectorAccreditations:
+          body.sectorAccreditations && typeof body.sectorAccreditations === 'object'
+            ? body.sectorAccreditations
+            : undefined,
+      },
+      'ORG_ADMIN',
+    );
 
     return NextResponse.json(org, { status: 201 });
   } catch (error: any) {

@@ -15,6 +15,9 @@ import type {
   EvaluateCriteriaRequestDto,
   EvaluateCriteriaResponseDto,
   EvaluateCriteriaItemResult,
+  SectorCode,
+  ActionCode,
+  OrganisationCapability,
 } from '@mobility-nexus/types';
 
 export interface ClientHostRecord {
@@ -72,6 +75,10 @@ export interface ClientHostRecord {
   shortDescriptionEn?: string;
   nameEn?: string;
   sectors?: string[];
+  supportedSectors?: SectorCode[];
+  supportedActions?: ActionCode[];
+  capabilities?: OrganisationCapability[];
+  sendingCountries?: string[];
 }
 
 export function mapStoredHostToClientRecord(host: any): ClientHostRecord {
@@ -96,8 +103,35 @@ export function mapStoredHostToClientRecord(host: any): ClientHostRecord {
       expandedActivities.add('STAFF_JOB_SHADOWING');
       expandedActivities.add('TEACHING_ASSIGNMENT');
       expandedActivities.add('PREPARATORY_VISIT');
+      expandedActivities.add('STUDY_VISIT');
+      expandedActivities.add('YOUTH_WORKER_MOBILITY');
+    }
+    if (
+      act === 'STAFF_COURSE_TRAINING' ||
+      act === 'COURSES_TRAINING' ||
+      act === 'STAFF_COURSES' ||
+      act === 'TRAINING_COURSE' ||
+      act === 'SEMINAR' ||
+      act === 'PBA' ||
+      act === 'YOUTH_WORKER_MOBILITY'
+    ) {
+      expandedActivities.add('STAFF_COURSE_TRAINING');
+      expandedActivities.add('TRAINING_COURSE');
+      expandedActivities.add('SEMINAR');
+      expandedActivities.add('PBA');
+      expandedActivities.add('YOUTH_WORKER_MOBILITY');
     }
   }
+
+  const hostSectorsNormalized: SectorCode[] =
+    Array.isArray(host.supportedSectors) && host.supportedSectors.length > 0
+      ? host.supportedSectors
+      : ['VET'];
+  const supportsYouthOrShortStaff =
+    hostSectorsNormalized.includes('YOU') ||
+    expandedActivities.has('JOB_SHADOWING') ||
+    expandedActivities.has('STAFF_COURSE_TRAINING') ||
+    expandedActivities.has('YOUTH_WORKER_MOBILITY');
 
   const rawLanguages: string[] =
     Array.isArray(host.languages) && host.languages.length > 0
@@ -115,531 +149,140 @@ export function mapStoredHostToClientRecord(host: any): ClientHostRecord {
     tradingName: host.tradingName || host.name,
     organisationType: host.organisationType || 'Company',
     slug: host.slug || host.id,
-    countryCode: (host.countryCode || 'DE').toUpperCase(),
-    city: host.city || 'Berlin',
+    countryCode: (host.countryCode || '').toUpperCase(),
+    city: host.city || '',
     registeredAddress:
-      host.registeredAddress || host.address || `${host.city || 'Central'}, ${(host.countryCode || 'EU').toUpperCase()}`,
-    yearEstablished: Number(host.yearEstablished) || 2020,
-    oid: host.oid || 'E10000000',
+      host.registeredAddress || host.address || [host.city, host.countryCode].filter(Boolean).join(', '),
+    yearEstablished: Number(host.yearEstablished) || 0,
+    oid: host.oid || '',
     websiteUrl: host.websiteUrl || '',
     generalEmail: host.generalEmail || host.contactEmail || '',
     telephone: host.telephone || host.contactPhone || '',
     primarySector,
     sectors: host.sectors || [primarySector],
     verificationStatus: (host.verificationStatus as any) || 'PENDING',
-    profileCompletenessScore: Number(host.profileCompletenessScore) || 40,
-    contactPerson: host.contactPerson || 'Coordinator',
-    contactTitle: host.contactTitle || 'Erasmus Coordinator',
+    profileCompletenessScore: Number(host.profileCompletenessScore) || 0,
+    contactPerson: host.contactPerson || '',
+    contactTitle: host.contactTitle || '',
     contactEmail: host.contactEmail || host.generalEmail || '',
     contactLanguages: rawLanguages,
     languages: rawLanguages,
-    maxLearnersPerTerm: Math.max(Number(host.maxLearnersPerTerm) || 8, 8),
-    totalAnnualCapacity: Math.max(Number(host.totalAnnualCapacity) || 24, 24),
+    maxLearnersPerTerm: Number(host.maxLearnersPerTerm) || 0,
+    totalAnnualCapacity: Number(host.totalAnnualCapacity) || 0,
     activities: Array.from(expandedActivities),
     isActive: host.isActive !== false,
-    providesAccommodation: Boolean(host.providesAccommodation ?? true),
+    providesAccommodation: Boolean(host.providesAccommodation),
     accommodationDetails: host.accommodationDetails || null,
-    providesMeals: Boolean(host.providesMeals ?? true),
+    providesMeals: Boolean(host.providesMeals),
     mealsDetails: host.mealsDetails || null,
-    providesTransfers: Boolean(host.providesTransfers ?? false),
+    providesTransfers: Boolean(host.providesTransfers),
     transfersDetails: host.transfersDetails || null,
     acceptsUnder18: isMinorSafe,
-    minDurationDays: Number(host.minDurationDays) || 5,
+    minDurationDays: Number(host.minDurationDays) || (supportsYouthOrShortStaff ? 2 : 5),
     maxDurationDays: Number(host.maxDurationDays) || 120,
     accessibilityFeatures: host.accessibilityFeatures || {
-      wheelchairAccessible: true,
-      specialDiet: true,
+      wheelchairAccessible: false,
+      specialDiet: false,
       visualAid: false,
     },
     hasKa121: host.hasKa121 !== false,
     hasKa122: host.hasKa122 !== false,
     hasVetLearner: host.hasVetLearner !== false,
     hasStaffMobility: host.hasStaffMobility !== false,
-    yearsOfExperience: Number(host.yearsOfExperience) || 2,
-    totalParticipantsHosted: Number(host.totalParticipantsHosted) || 25,
-    turkishGroupsHosted: Number(host.turkishGroupsHosted) || 1,
-    turkishParticipantsHosted: Number(host.turkishParticipantsHosted) || 10,
-    emergencyContactPerson: host.emergencyContactPerson || host.contactPerson,
-    emergencyContactPhone: host.emergencyContactPhone || host.telephone,
-    shortDescription: host.shortDescription || `${host.name} provides high-quality Erasmus+ vocational internships and training.`,
-    shortDescriptionEn: host.shortDescriptionEn || host.shortDescription || `${host.name} provides high-quality Erasmus+ vocational internships and training.`,
+    yearsOfExperience: Number(host.yearsOfExperience) || 0,
+    totalParticipantsHosted: Number(host.totalParticipantsHosted) || 0,
+    turkishGroupsHosted: Number(host.turkishGroupsHosted) || 0,
+    turkishParticipantsHosted: Number(host.turkishParticipantsHosted) || 0,
+    emergencyContactPerson: host.emergencyContactPerson || host.contactPerson || '',
+    emergencyContactPhone: host.emergencyContactPhone || host.telephone || '',
+    shortDescription: host.shortDescription || '',
+    shortDescriptionEn: host.shortDescriptionEn || host.shortDescription || '',
     nameEn: host.nameEn || host.name,
+    supportedSectors: hostSectorsNormalized,
+    supportedActions: Array.isArray(host.supportedActions) && host.supportedActions.length > 0
+      ? host.supportedActions
+      : [
+          ...(hostSectorsNormalized.includes('VET') && host.hasKa121 !== false ? (['KA121-VET'] as ActionCode[]) : []),
+          ...(hostSectorsNormalized.includes('VET') && host.hasKa122 !== false ? (['KA122-VET'] as ActionCode[]) : []),
+          ...(hostSectorsNormalized.includes('SCH') ? (['KA121-SCH', 'KA122-SCH'] as ActionCode[]) : []),
+          ...(hostSectorsNormalized.includes('ADU') ? (['KA121-ADU', 'KA122-ADU'] as ActionCode[]) : []),
+          ...(hostSectorsNormalized.includes('YOU') ? (['KA151-YOU', 'KA152-YOU', 'KA153-YOU'] as ActionCode[]) : []),
+        ],
+    capabilities: Array.isArray(host.capabilities) && host.capabilities.length > 0
+      ? host.capabilities
+      : ['HOSTING'],
+    sendingCountries: Array.isArray(host.sendingCountries)
+      ? host.sendingCountries.map((c: string) => String(c).trim().toUpperCase())
+      : [],
   };
 }
 
-export const CLIENT_SEED_HOSTS: ClientHostRecord[] = [
-  {
-    id: 'host-de-technordic',
-    name: '[MOCK] TechNordic Digital Solutions (Simülasyon)',
-    nameEn: '[MOCK] TechNordic Digital Solutions (Simulation)',
-    legalName: '[MOCK / DEMO] TechNordic Digital Solutions GmbH',
-    tradingName: 'TechNordic Demo Hub',
-    organisationType: 'Company / SME',
-    slug: 'mock-technordic-digital-solutions',
-    countryCode: 'DE',
-    city: 'Leipzig',
-    registeredAddress: 'Karl-Liebknecht-Straße 144, 04277 Leipzig, Germany',
-    yearEstablished: 2016,
-    oid: 'E10394821',
-    websiteUrl: 'https://technordic.demo.example.eu',
-    generalEmail: 'erasmus@technordic.demo.example.eu',
-    telephone: '+49 341 8920190',
-    primarySector: 'software_dev',
-    verificationStatus: 'VERIFIED',
-    profileCompletenessScore: 95,
-    contactPerson: 'Klaus Lindemann (Mock)',
-    contactTitle: 'Head of VET Internships & Erasmus+',
-    contactEmail: 'klaus.lindemann@demo.example.eu',
-    contactLanguages: ['EN', 'DE'],
-    languages: ['EN', 'DE'],
-    maxLearnersPerTerm: 12,
-    totalAnnualCapacity: 36,
-    activities: [
-      'VET_SHORT_TERM',
-      'VET_LONG_TERM_PRO',
-      'JOB_SHADOWING',
-      'TEACHING_ASSIGNMENT',
-      'PREPARATORY_VISIT',
-    ],
-    isActive: true,
-    providesAccommodation: true,
-    accommodationDetails: 'Partner 3-star campus hotel & student dorms in Leipzig Zentrum (Wi-Fi, 24/7 security)',
-    providesMeals: true,
-    mealsDetails: 'Breakfast at hotel and lunch meal vouchers provided (halal & vegan friendly)',
-    providesTransfers: true,
-    transfersDetails: 'Leipzig/Halle Airport shuttle & 30-day MDV public transportation pass',
-    acceptsUnder18: true,
-    minDurationDays: 10,
-    maxDurationDays: 180,
-    accessibilityFeatures: {
-      wheelchairAccessible: true,
-      specialDiet: true,
-      visualAid: false,
-    },
-    hasKa121: true,
-    hasKa122: true,
-    hasVetLearner: true,
-    hasStaffMobility: true,
-    yearsOfExperience: 8,
-    totalParticipantsHosted: 340,
-    turkishGroupsHosted: 5,
-    turkishParticipantsHosted: 64,
-    emergencyContactPerson: 'Dr. Anna Becker (Mock)',
-    emergencyContactPhone: '+49 176 8839201',
-    shortDescription: '[SİMÜLASYON VERİSİDİR] Almanya Leipzig merkezli yazılım, web geliştirme ve yapay zeka uygulamaları simülasyonu için oluşturulmuş örnek işletme profili.',
-    shortDescriptionEn: '[SIMULATION DATA] Sample host company profile in Leipzig, Germany for software development, web engineering and AI internship simulations.',
-  },
-  {
-    id: 'host-es-iberia-vet',
-    name: '[MOCK] Iberia EcoTech VET Hub (Simülasyon)',
-    nameEn: '[MOCK] Iberia EcoTech VET Hub (Simulation)',
-    legalName: '[MOCK / DEMO] Iberia EcoTech Vocational Training S.L.',
-    tradingName: 'Iberia EcoTech Demo Hub',
-    organisationType: 'Training centre',
-    slug: 'mock-iberia-ecotech-vet-hub',
-    countryCode: 'ES',
-    city: 'Valencia',
-    registeredAddress: 'Carrer de Colon 28, 46004 Valencia, Spain',
-    yearEstablished: 2018,
-    oid: 'E10284719',
-    websiteUrl: 'https://iberia-ecotech.demo.example.eu',
-    generalEmail: 'mobility@iberia-ecotech.demo.example.eu',
-    telephone: '+34 963 829100',
-    primarySector: 'renewable_energy',
-    verificationStatus: 'VERIFIED',
-    profileCompletenessScore: 92,
-    contactPerson: 'Elena Garcia Ortiz (Mock)',
-    contactTitle: 'Erasmus Coordinator',
-    contactEmail: 'elena.garcia@demo.example.eu',
-    contactLanguages: ['EN', 'ES'],
-    languages: ['EN', 'ES'],
-    maxLearnersPerTerm: 16,
-    totalAnnualCapacity: 48,
-    activities: [
-      'VET_SHORT_TERM',
-      'VET_GROUP_MOBILITY',
-      'VET_SKILLS_COMPETITION',
-      'JOB_SHADOWING',
-      'HOSTING_TEACHERS',
-    ],
-    isActive: true,
-    providesAccommodation: true,
-    accommodationDetails: 'Erasmus student residence in central Valencia (Double/single rooms, self-catering kitchen)',
-    providesMeals: true,
-    mealsDetails: 'Full board: Breakfast at residence, lunch at partner company, dinner vouchers',
-    providesTransfers: true,
-    transfersDetails: 'Valencia Manises Airport pick-up and metro card included',
-    acceptsUnder18: true,
-    minDurationDays: 7,
-    maxDurationDays: 90,
-    accessibilityFeatures: {
-      wheelchairAccessible: true,
-      specialDiet: true,
-      visualAid: false,
-    },
-    hasKa121: true,
-    hasKa122: true,
-    hasVetLearner: true,
-    hasStaffMobility: true,
-    yearsOfExperience: 6,
-    totalParticipantsHosted: 280,
-    turkishGroupsHosted: 4,
-    turkishParticipantsHosted: 52,
-    emergencyContactPerson: 'Carlos Navarro (Mock)',
-    emergencyContactPhone: '+34 612 345678',
-    shortDescription: '[SİMÜLASYON VERİSİDİR] Güneş enerjisi, fotovoltaik sistemler ve temiz teknoloji stajı simülasyonu için oluşturulmuş örnek İspanyol eğitim merkezi profili.',
-    shortDescriptionEn: '[SIMULATION DATA] Sample Spanish training centre profile in Valencia for solar energy, photovoltaic systems and cleantech internship simulations.',
-  },
-  {
-    id: 'host-it-meccatronica',
-    name: '[MOCK] Bologna Meccatronica Hub (Simülasyon - Yalnızca 18+)',
-    nameEn: '[MOCK] Bologna Meccatronica Hub (Simulation - Adults 18+ Only)',
-    legalName: '[MOCK / DEMO] Consorzio Bologna Meccatronica Industriale SCARL',
-    tradingName: 'Bologna Robotics Demo Lab',
-    organisationType: 'Sectoral organisation',
-    slug: 'mock-bologna-meccatronica-hub',
-    countryCode: 'IT',
-    city: 'Bologna',
-    registeredAddress: 'Via dell\'Industria 42, 40138 Bologna, Italy',
-    yearEstablished: 2014,
-    oid: 'E10192847',
-    websiteUrl: 'https://bologna-meccatronica.demo.example.eu',
-    generalEmail: 'info@bologna-meccatronica.demo.example.eu',
-    telephone: '+39 051 829100',
-    primarySector: 'automation_robotics',
-    verificationStatus: 'VERIFIED',
-    profileCompletenessScore: 88,
-    contactPerson: 'Marco Rossi (Mock)',
-    contactTitle: 'Technical Director & VET Mentor',
-    contactEmail: 'marco.rossi@demo.example.eu',
-    contactLanguages: ['EN', 'IT'],
-    languages: ['EN', 'IT'],
-    maxLearnersPerTerm: 8,
-    totalAnnualCapacity: 24,
-    activities: [
-      'VET_SHORT_TERM',
-      'VET_LONG_TERM_PRO',
-      'JOB_SHADOWING',
-      'INVITED_EXPERT',
-    ],
-    isActive: true,
-    providesAccommodation: true,
-    accommodationDetails: 'Partner hotel near central station',
-    providesMeals: false,
-    providesTransfers: true,
-    transfersDetails: 'Bologna Marconi Airport shuttle',
-    acceptsUnder18: false, // Disqualified if under 18 requested
-    minDurationDays: 14,
-    maxDurationDays: 180,
-    accessibilityFeatures: {
-      wheelchairAccessible: false,
-      specialDiet: false,
-      visualAid: false,
-    },
-    hasKa121: true,
-    hasKa122: true,
-    hasVetLearner: true,
-    hasStaffMobility: true,
-    yearsOfExperience: 10,
-    totalParticipantsHosted: 420,
-    turkishGroupsHosted: 6,
-    turkishParticipantsHosted: 70,
-    emergencyContactPerson: 'Matteo Conti (Mock)',
-    emergencyContactPhone: '+39 340 8920192',
-    shortDescription: '[SİMÜLASYON VERİSİDİR] İtalya Motor Vadisi bölgesinde endüstriyel robotik stajı simülasyonu için oluşturulmuş örnek sanayi konsorsiyumu (Yalnızca 18+ yetişkin stajyer kabul eder).',
-    shortDescriptionEn: '[SIMULATION DATA] Sample industrial consortium profile in Italian Motor Valley for robotics and automation simulations (Adults 18+ only).',
-  },
-  {
-    id: 'host-pl-silesia-green',
-    name: '[MOCK] Silesia Green Manufacturing (Simülasyon - KA122 Only)',
-    nameEn: '[MOCK] Silesia Green Manufacturing (Simulation - KA122 Only)',
-    legalName: '[MOCK / DEMO] Silesia Green Manufacturing Sp. z o.o.',
-    tradingName: 'Silesia GreenTech Demo',
-    organisationType: 'Company / SME',
-    slug: 'mock-silesia-green-manufacturing',
-    countryCode: 'PL',
-    city: 'Katowice',
-    registeredAddress: 'ul. Francuska 34, 40-028 Katowice, Poland',
-    yearEstablished: 2019,
-    oid: 'E10482910',
-    websiteUrl: 'https://silesia-green.demo.example.eu',
-    generalEmail: 'office@silesia-green.demo.example.eu',
-    telephone: '+48 32 8920190',
-    primarySector: 'electrical_electronics',
-    verificationStatus: 'UNDER_REVIEW',
-    profileCompletenessScore: 78,
-    contactPerson: 'Piotr Wisniewski (Mock)',
-    contactTitle: 'Project Manager',
-    contactEmail: 'p.wisniewski@demo.example.eu',
-    contactLanguages: ['EN', 'PL'],
-    languages: ['EN', 'PL'],
-    maxLearnersPerTerm: 10,
-    totalAnnualCapacity: 30,
-    activities: [
-      'VET_SHORT_TERM',
-      'JOB_SHADOWING',
-      'STAFF_COURSE_TRAINING',
-    ],
-    isActive: true,
-    providesAccommodation: true,
-    accommodationDetails: 'Modern student hostel near the facility',
-    providesMeals: true,
-    mealsDetails: 'Canteen hot lunch & breakfast',
-    providesTransfers: false,
-    acceptsUnder18: true,
-    minDurationDays: 10,
-    maxDurationDays: 60,
-    accessibilityFeatures: {
-      wheelchairAccessible: true,
-      specialDiet: false,
-      visualAid: false,
-    },
-    hasKa121: false, // KA122 only!
-    hasKa122: true,
-    hasVetLearner: true,
-    hasStaffMobility: true,
-    yearsOfExperience: 4,
-    totalParticipantsHosted: 110,
-    turkishGroupsHosted: 2,
-    turkishParticipantsHosted: 24,
-    emergencyContactPerson: 'Agnieszka Kowalska (Mock)',
-    emergencyContactPhone: '+48 601 892019',
-    shortDescription: '[SİMÜLASYON VERİSİDİR] Polonya Katowice sanayi bölgesinde elektronik devre tasarımı üzerine staj simülasyonu için oluşturulmuş örnek üretim tesisi (Yalnızca KA122).',
-    shortDescriptionEn: '[SIMULATION DATA] Sample manufacturing facility in Katowice industrial cluster for electronic circuit design internships (KA122 only).',
-  },
-  {
-    id: 'host-nl-rotterdam-port',
-    name: '[MOCK] Rotterdam Port Logistics Academy (Simülasyon)',
-    nameEn: '[MOCK] Rotterdam Port Logistics Academy (Simulation)',
-    legalName: '[MOCK / DEMO] Rotterdam Port Logistics Training B.V.',
-    tradingName: 'SmartPort Demo Academy',
-    organisationType: 'Training centre',
-    slug: 'mock-rotterdam-port-logistics-academy',
-    countryCode: 'NL',
-    city: 'Rotterdam',
-    registeredAddress: 'Wilhelminakade 955, 3072 AP Rotterdam, Netherlands',
-    yearEstablished: 2015,
-    oid: 'E10592837',
-    websiteUrl: 'https://rotterdam-port.demo.example.eu',
-    generalEmail: 'contact@rotterdam-port.demo.example.eu',
-    telephone: '+31 10 8291020',
-    primarySector: 'logistics_transport',
-    verificationStatus: 'VERIFIED',
-    profileCompletenessScore: 90,
-    contactPerson: 'Jan van der Meer (Mock)',
-    contactTitle: 'Director of International Mobility',
-    contactEmail: 'jan.vandermeer@demo.example.eu',
-    contactLanguages: ['EN', 'NL'],
-    languages: ['EN', 'NL'],
-    maxLearnersPerTerm: 20,
-    totalAnnualCapacity: 60,
-    activities: [
-      'VET_SHORT_TERM',
-      'VET_LONG_TERM_PRO',
-      'JOB_SHADOWING',
-      'PREPARATORY_VISIT',
-    ],
-    isActive: true,
-    providesAccommodation: false,
-    providesMeals: false,
-    providesTransfers: false,
-    acceptsUnder18: true,
-    minDurationDays: 14,
-    maxDurationDays: 120,
-    accessibilityFeatures: {
-      wheelchairAccessible: true,
-      specialDiet: true,
-      visualAid: true,
-    },
-    hasKa121: true,
-    hasKa122: true,
-    hasVetLearner: true,
-    hasStaffMobility: true,
-    yearsOfExperience: 9,
-    totalParticipantsHosted: 510,
-    turkishGroupsHosted: 7,
-    turkishParticipantsHosted: 95,
-    emergencyContactPerson: 'Sanne de Jong (Mock)',
-    emergencyContactPhone: '+31 6 82910291',
-    shortDescription: '[SİMÜLASYON VERİSİDİR] Rotterdam liman lojistiği, gümrükleme yazılımları ve depo otomasyonu staj simülasyonu için oluşturulmuş örnek akademi profili (Kendi lojistiğini yöneten gruplar için).',
-    shortDescriptionEn: '[SIMULATION DATA] Sample logistics academy in Rotterdam for port logistics, customs software, and warehouse automation simulations (for self-managed groups).',
-  },
-  {
-    id: 'host-cz-bohemia-mech',
-    name: '[MOCK] Bohemia Precision Engineering (Simülasyon - Düşük Kontenjan)',
-    nameEn: '[MOCK] Bohemia Precision Engineering (Simulation - Boutique Quota)',
-    legalName: '[MOCK / DEMO] Bohemia Precision Strojírenství s.r.o.',
-    tradingName: 'Bohemia Precision Demo',
-    organisationType: 'Factory / industrial company',
-    slug: 'mock-bohemia-precision-engineering',
-    countryCode: 'CZ',
-    city: 'Brno',
-    registeredAddress: 'Technologická 820, 612 00 Brno, Czech Republic',
-    yearEstablished: 2017,
-    oid: 'E10692817',
-    websiteUrl: 'https://bohemia-precision.demo.example.eu',
-    generalEmail: 'info@bohemia-precision.demo.example.eu',
-    telephone: '+420 538 920190',
-    primarySector: 'machinery_cnc',
-    verificationStatus: 'UNDER_REVIEW',
-    profileCompletenessScore: 82,
-    contactPerson: 'Tomas Dvorak (Mock)',
-    contactTitle: 'Senior Training Engineer',
-    contactEmail: 'tomas.dvorak@demo.example.eu',
-    contactLanguages: ['EN', 'CZ'],
-    languages: ['EN', 'CZ'],
-    maxLearnersPerTerm: 6,
-    totalAnnualCapacity: 18,
-    activities: [
-      'VET_SHORT_TERM',
-      'JOB_SHADOWING',
-      'HOSTING_TEACHERS',
-    ],
-    isActive: true,
-    providesAccommodation: true,
-    accommodationDetails: 'Technical university dorm with single & twin rooms',
-    providesMeals: true,
-    mealsDetails: 'Factory lunch included; self-catering kitchen for evening meals',
-    providesTransfers: true,
-    transfersDetails: 'Brno/Vienna Airport pick-up by institute van',
-    acceptsUnder18: true,
-    minDurationDays: 10,
-    maxDurationDays: 60,
-    accessibilityFeatures: {
-      wheelchairAccessible: false,
-      specialDiet: false,
-      visualAid: false,
-    },
-    hasKa121: true,
-    hasKa122: true,
-    hasVetLearner: true,
-    hasStaffMobility: true,
-    yearsOfExperience: 5,
-    totalParticipantsHosted: 130,
-    turkishGroupsHosted: 3,
-    turkishParticipantsHosted: 30,
-    emergencyContactPerson: 'Klara Novakova (Mock)',
-    emergencyContactPhone: '+420 777 892019',
-    shortDescription: '[SİMÜLASYON VERİSİDİR] Çekya Brno teknoloji vadisinde 5 eksenli CNC işleme ve hassas metroloji staj simülasyonu için oluşturulmuş örnek üretim işletmesi (6 kişilik butik kontenjan).',
-    shortDescriptionEn: '[SIMULATION DATA] Sample precision manufacturing enterprise in Brno tech park for 5-axis CNC machining and metrology simulations (6-slot boutique capacity).',
-  },
-  {
-    id: 'host-es-andalucia-gastro',
-    name: '[MOCK] Andalucía Gastro & Hospitality Hub (Simülasyon - Yalnızca Öğrenci)',
-    nameEn: '[MOCK] Andalucía Gastro & Hospitality Hub (Simulation - Students Only)',
-    legalName: '[MOCK / DEMO] Centro Andaluz de Hostelería y Turismo S.L.',
-    tradingName: 'Andalucía Gastro Demo',
-    organisationType: 'Training centre',
-    slug: 'mock-andalucia-gastro-hospitality',
-    countryCode: 'ES',
-    city: 'Sevilla',
-    registeredAddress: 'Av. de la Constitución 18, 41004 Sevilla, Spain',
-    yearEstablished: 2012,
-    oid: 'E10782910',
-    websiteUrl: 'https://andalucia-gastro.demo.example.eu',
-    generalEmail: 'international@andalucia-gastro.demo.example.eu',
-    telephone: '+34 954 829100',
-    primarySector: 'tourism_hospitality',
-    verificationStatus: 'VERIFIED',
-    profileCompletenessScore: 94,
-    contactPerson: 'Maria Jose Lopez (Mock)',
-    contactTitle: 'Director of International Relations',
-    contactEmail: 'mj.lopez@demo.example.eu',
-    contactLanguages: ['EN', 'ES'],
-    languages: ['EN', 'ES'],
-    maxLearnersPerTerm: 14,
-    totalAnnualCapacity: 42,
-    activities: [
-      'VET_SHORT_TERM',
-      'VET_LONG_TERM_PRO',
-      'VET_SKILLS_COMPETITION',
-      'JOB_SHADOWING',
-    ],
-    isActive: true,
-    providesAccommodation: true,
-    accommodationDetails: 'Partner hotel residence with 24/7 reception in historic center',
-    providesMeals: true,
-    mealsDetails: 'Full board: Training kitchen dining + partner restaurant dinners',
-    providesTransfers: true,
-    transfersDetails: 'Sevilla San Pablo Airport private transfer',
-    acceptsUnder18: true,
-    minDurationDays: 14,
-    maxDurationDays: 180,
-    accessibilityFeatures: {
-      wheelchairAccessible: true,
-      specialDiet: true,
-      visualAid: false,
-    },
-    hasKa121: true,
-    hasKa122: true,
-    hasVetLearner: true,
-    hasStaffMobility: false, // Students only!
-    yearsOfExperience: 12,
-    totalParticipantsHosted: 620,
-    turkishGroupsHosted: 8,
-    turkishParticipantsHosted: 110,
-    emergencyContactPerson: 'Alvaro Ruiz (Mock)',
-    emergencyContactPhone: '+34 655 892019',
-    shortDescription: '[SİMÜLASYON VERİSİDİR] Sevilla bölgesinde otel işletmeciliği ve mutfak sanatları staj simülasyonu için oluşturulmuş örnek gastronomi enstitüsü (Yalnızca öğrenci stajı).',
-    shortDescriptionEn: '[SIMULATION DATA] Sample gastronomy institute in Seville for hotel management and culinary arts simulations (VET students only).',
-  },
-  {
-    id: 'host-de-bavaria-digital',
-    name: '[MOCK] Bavaria EV Training Center (Simülasyon - Yalnızca Öğretmen)',
-    nameEn: '[MOCK] Bavaria EV Training Center (Simulation - Staff Only)',
-    legalName: '[MOCK / DEMO] Bayerisches Zentrum für Digitale Mobilität gGmbH',
-    tradingName: 'Bavaria Digital Demo',
-    organisationType: 'Training centre',
-    slug: 'mock-bavaria-ev-training-center',
-    countryCode: 'DE',
-    city: 'Munich',
-    registeredAddress: 'Frankfurter Ring 193, 80807 München, Germany',
-    yearEstablished: 2020,
-    oid: 'E10891029',
-    websiteUrl: 'https://bavaria-ev.demo.example.eu',
-    generalEmail: 'info@bavaria-ev.demo.example.eu',
-    telephone: '+49 89 3291000',
-    primarySector: 'automotive_ev',
-    verificationStatus: 'PENDING',
-    profileCompletenessScore: 70,
-    contactPerson: 'Stefan Gruber (Mock)',
-    contactTitle: 'Coordinator for Staff Mobilities',
-    contactEmail: 'stefan.gruber@demo.example.eu',
-    contactLanguages: ['EN', 'DE'],
-    languages: ['EN', 'DE'],
-    maxLearnersPerTerm: 4,
-    totalAnnualCapacity: 12,
-    activities: [
-      'JOB_SHADOWING',
-      'STAFF_COURSE_TRAINING',
-      'TEACHING_ASSIGNMENT',
-    ],
-    isActive: true,
-    providesAccommodation: false,
-    providesMeals: false,
-    providesTransfers: false,
-    acceptsUnder18: true,
-    minDurationDays: 2,
-    maxDurationDays: 30,
-    accessibilityFeatures: {
-      wheelchairAccessible: false,
-      specialDiet: false,
-      visualAid: false,
-    },
-    hasKa121: true,
-    hasKa122: true,
-    hasVetLearner: false, // Staff only!
-    hasStaffMobility: true,
-    yearsOfExperience: 3,
-    totalParticipantsHosted: 65,
-    turkishGroupsHosted: 1,
-    turkishParticipantsHosted: 8,
-    emergencyContactPerson: 'Helena Wolf (Mock)',
-    emergencyContactPhone: '+49 171 8920199',
-    shortDescription: '[SİMÜLASYON VERİSİDİR] Münih merkezli, otomotiv yan sanayisi ve elektrikli araç batarya montajı alanında öğretmen işbaşı gözlem simülasyonu sunan örnek merkez (Yalnızca personel/öğretmen).',
-    shortDescriptionEn: '[SIMULATION DATA] Sample Munich-based automotive supplier centre offering staff job shadowing simulations in EV battery assembly (Staff only).',
-  },
-];
+function normalizeCountryCode(code?: string): string {
+  const upper = (code || '').trim().toUpperCase();
+  return upper === 'EL' ? 'GR' : upper;
+}
+
+function getEffectiveSupportedSectors(host: ClientHostRecord): SectorCode[] {
+  return host.supportedSectors && host.supportedSectors.length > 0
+    ? host.supportedSectors
+    : ['VET'];
+}
+
+function getEffectiveSupportedActions(host: ClientHostRecord): ActionCode[] {
+  if (host.supportedActions && host.supportedActions.length > 0) {
+    return host.supportedActions;
+  }
+  const sectors = getEffectiveSupportedSectors(host);
+  const derived: ActionCode[] = [];
+  if (sectors.includes('VET')) {
+    if (host.hasKa121 !== false) derived.push('KA121-VET');
+    if (host.hasKa122 !== false) derived.push('KA122-VET');
+  }
+  if (sectors.includes('SCH')) {
+    derived.push('KA121-SCH', 'KA122-SCH');
+  }
+  if (sectors.includes('ADU')) {
+    derived.push('KA121-ADU', 'KA122-ADU');
+  }
+  if (sectors.includes('YOU')) {
+    derived.push('KA151-YOU', 'KA152-YOU', 'KA153-YOU');
+  }
+  return derived;
+}
+
+const KA153_TRAINING_EQUIVALENTS = new Set([
+  'STAFF_COURSE_TRAINING',
+  'TRAINING_COURSE',
+  'COURSES_TRAINING',
+  'STAFF_COURSES',
+  'SEMINAR',
+  'PBA',
+  'YOUTH_WORKER_MOBILITY',
+]);
+
+const KA153_SHADOWING_EQUIVALENTS = new Set([
+  'JOB_SHADOWING',
+  'STAFF_JOB_SHADOWING',
+  'STUDY_VISIT',
+  'YOUTH_WORKER_MOBILITY',
+]);
+
+function matchesActivityGoal(
+  hostActivities: string[],
+  mobilityGoal: string,
+  actionCode?: string,
+): boolean {
+  if (hostActivities.includes(mobilityGoal)) return true;
+  if (actionCode === 'KA153-YOU') {
+    if (KA153_TRAINING_EQUIVALENTS.has(mobilityGoal)) {
+      return hostActivities.some((a) => KA153_TRAINING_EQUIVALENTS.has(a));
+    }
+    if (KA153_SHADOWING_EQUIVALENTS.has(mobilityGoal)) {
+      return hostActivities.some((a) => KA153_SHADOWING_EQUIVALENTS.has(a));
+    }
+  }
+  return false;
+}
 
 export function evaluateHardFiltersClient(
   host: ClientHostRecord,
@@ -657,15 +300,35 @@ export function evaluateHardFiltersClient(
     passedFilters.push('project_type');
   }
 
-  // 2. Country Match
-  const requestedCountries = (query.targetCountries || []).map((c) => c.toUpperCase());
+  // 1b. Hosting Capability Check
+  if (host.capabilities && host.capabilities.length > 0 && !host.capabilities.includes('HOSTING')) {
+    disqualificationReasons.push('Kurum yalnızca gönderici rolündedir, ev sahipliği yapmamaktadır.');
+  } else {
+    passedFilters.push('hosting_capability');
+  }
+
+  // 2. Country & Bidirectional Route Match
+  const requestedCountries = [
+    ...(query.targetCountries || []),
+    ...(query.receivingCountryCode ? [query.receivingCountryCode] : []),
+  ]
+    .map((c) => normalizeCountryCode(c))
+    .filter(Boolean);
   const isAnyCountry =
     requestedCountries.length === 0 ||
     requestedCountries.includes('ANY') ||
     requestedCountries.includes('TÜMÜ') ||
     requestedCountries.includes('ALL');
 
-  if (!isAnyCountry && !requestedCountries.includes((host.countryCode || '').toUpperCase())) {
+  const hostCountry = normalizeCountryCode(host.countryCode);
+  const sendingCountry = normalizeCountryCode(query.sendingCountryCode);
+  const allowsNational = query.actionCode === 'KA154-YOU';
+
+  if (sendingCountry && hostCountry === sendingCountry && !allowsNational) {
+    disqualificationReasons.push(
+      `Çift yönlü rota uyuşmazlığı: Gönderen ülke (${sendingCountry}) ile ev sahibi ülke (${hostCountry}) aynı olamaz (KA154-YOU hariç).`,
+    );
+  } else if (!isAnyCountry && !requestedCountries.includes(hostCountry)) {
     disqualificationReasons.push(
       `Hedef ülke uyuşmazlığı: Ev sahibi ${host.countryCode} ülkesindedir. Tercih edilen ülkeler: [${requestedCountries.join(', ')}].`,
     );
@@ -673,9 +336,32 @@ export function evaluateHardFiltersClient(
     passedFilters.push('country');
   }
 
+  // 2b. 5-Sector & Action Code Match
+  if (query.targetSector) {
+    const hostSectors = getEffectiveSupportedSectors(host);
+    if (!hostSectors.includes(query.targetSector)) {
+      disqualificationReasons.push(
+        `Sektör uyuşmazlığı: Ev sahibi ${query.targetSector} sektörünü desteklememektedir (Desteklenen: [${hostSectors.join(', ')}]).`,
+      );
+    } else {
+      passedFilters.push('target_sector');
+    }
+  }
+
+  if (query.actionCode) {
+    const hostActions = getEffectiveSupportedActions(host);
+    if (!hostActions.includes(query.actionCode)) {
+      disqualificationReasons.push(
+        `Eylem kodu uyuşmazlığı: Ev sahibi ${query.actionCode} eylemini desteklememektedir.`,
+      );
+    } else {
+      passedFilters.push('action_code');
+    }
+  }
+
   // 3. Activity Type Match
   const hostActivities = host.activities || [];
-  if (!hostActivities.includes(query.mobilityGoal)) {
+  if (!matchesActivityGoal(hostActivities, query.mobilityGoal, query.actionCode)) {
     disqualificationReasons.push(
       `Faaliyet türü uyuşmazlığı: Ev sahibi seçilen faaliyeti (${query.mobilityGoal}) sunmamaktadır.`,
     );
@@ -684,7 +370,10 @@ export function evaluateHardFiltersClient(
   }
 
   // 4. Participant Profile Match
-  if (query.participantType === 'student' && host.hasVetLearner === false) {
+  if (query.actionCode === 'KA153-YOU') {
+    // KA153-YOU youth workers have no upper age limit and are not VET student interns
+    passedFilters.push('participant_profile');
+  } else if (query.participantType === 'student' && host.hasVetLearner === false) {
     disqualificationReasons.push('Ev sahibi meslek lisesi öğrencisi (stajyer) kabul etmemektedir.');
   } else if (
     (query.participantType === 'teacher' || query.participantType === 'staff') &&
@@ -706,8 +395,12 @@ export function evaluateHardFiltersClient(
     passedFilters.push('capacity');
   }
 
-  // 6. Age Group
-  if ((query.ageGroup === 'under_18' || query.ageGroup === 'mixed') && host.acceptsUnder18 === false) {
+  // 6. Age Group (KA153-YOU has no upper age restriction)
+  if (
+    query.actionCode !== 'KA153-YOU' &&
+    (query.ageGroup === 'under_18' || query.ageGroup === 'mixed') &&
+    host.acceptsUnder18 === false
+  ) {
     disqualificationReasons.push('Ev sahibi yasal/kurumsal olarak 18 yaş altı (reşit olmayan) stajyer kabul etmemektedir.');
   } else {
     passedFilters.push('age_group');
@@ -806,9 +499,18 @@ export function calculateEducationQualityScoreClient(
     sectorScore = 20;
   }
 
+  if (query.targetSector && getEffectiveSupportedSectors(host).includes(query.targetSector)) {
+    sectorScore = Math.max(sectorScore, 22);
+    if (!query.vetField) sectorScore = 25;
+  }
+
   let activityScore = 15;
-  if (host.activities && host.activities.includes(query.mobilityGoal)) {
+  const hasGoal = Boolean(host.activities && host.activities.includes(query.mobilityGoal));
+  const hasAction = !query.actionCode || getEffectiveSupportedActions(host).includes(query.actionCode);
+  if (hasGoal && hasAction) {
     activityScore = 25;
+  } else if (hasGoal || hasAction) {
+    activityScore = 19;
   }
 
   let kycScore = 8;
@@ -821,7 +523,12 @@ export function calculateEducationQualityScoreClient(
   let expScore = 8;
   const completeness = host.profileCompletenessScore || 50;
   expScore = Math.round((completeness / 100) * 10);
-  if ((host.turkishGroupsHosted || 0) > 0) {
+  const sendingCode = normalizeCountryCode(query.sendingCountryCode);
+  const hasBidirectionalExp =
+    (sendingCode && (host.sendingCountries || []).includes(sendingCode)) ||
+    (host.totalParticipantsHosted || 0) > 0 ||
+    (host.turkishGroupsHosted || 0) > 0;
+  if (hasBidirectionalExp) {
     expScore = Math.min(15, expScore + 5);
   }
 
@@ -931,41 +638,56 @@ export function evaluateSevenCriteriaClient(
   const actionableRecommendationsTr: string[] = [];
   const actionableRecommendationsEn: string[] = [];
 
-  // 1. Country Match (Weight: 15%)
-  const requestedCountries = (query.targetCountries || []).map((c) => c.toUpperCase());
+  // 1. Country & Bidirectional Route Match (Weight: 15%)
+  const requestedCountries = [
+    ...(query.targetCountries || []),
+    ...(query.receivingCountryCode ? [query.receivingCountryCode] : []),
+  ]
+    .map((c) => normalizeCountryCode(c))
+    .filter(Boolean);
   const isAnyCountry =
     requestedCountries.length === 0 ||
     requestedCountries.includes('ANY') ||
     requestedCountries.includes('TÜMÜ') ||
     requestedCountries.includes('ALL');
 
-  const hostCountry = (host.countryCode || '').toUpperCase();
-  const countryMatch = isAnyCountry || requestedCountries.includes(hostCountry);
+  const hostCountry = normalizeCountryCode(host.countryCode);
+  const sendingCountry = normalizeCountryCode(query.sendingCountryCode);
+  const sameCountryDisqualified = Boolean(sendingCountry && hostCountry === sendingCountry && query.actionCode !== 'KA154-YOU');
+  const countryMatch = !sameCountryDisqualified && (isAnyCountry || requestedCountries.includes(hostCountry));
 
   const countryEval: CriterionEvaluation = {
     key: 'country',
-    labelTr: 'Hedef Ülke Uyumu',
-    labelEn: 'Target Country Match',
+    labelTr: 'Hedef Ülke & Rota Uyumu',
+    labelEn: 'Target Country & Route Match',
     weightPercent: 15,
     status: countryMatch ? 'MATCH' : 'MISMATCH',
     scoreContribution: countryMatch ? 100 : 0,
     weightedScore: countryMatch ? 15 : 0,
-    schoolRequested: isAnyCountry ? 'Tüm Uygun AB Ülkeleri (Any)' : requestedCountries.join(', '),
-    schoolRequestedEn: isAnyCountry ? 'All Eligible EU Countries (Any)' : requestedCountries.join(', '),
+    schoolRequested: isAnyCountry ? 'Tüm Uygun Ülkeler (Any)' : requestedCountries.join(', '),
+    schoolRequestedEn: isAnyCountry ? 'All Eligible Countries (Any)' : requestedCountries.join(', '),
     hostProvided: `${host.countryCode} (${host.city})`,
     hostProvidedEn: `${host.countryCode} (${host.city})`,
-    messageTr: countryMatch
-      ? `Ev sahibi (${host.countryCode} - ${host.city}), okulun hedef ülke tercihi ile tam uyumludur.`
-      : `Hedef ülke uyuşmazlığı: Ev sahibi ${host.countryCode} ülkesindedir. Tercih edilen: [${requestedCountries.join(', ')}].`,
-    messageEn: countryMatch
-      ? `Host location (${host.countryCode} - ${host.city}) fully matches preferred countries.`
-      : `Country mismatch: Host is located in ${host.countryCode}. Requested: [${requestedCountries.join(', ')}].`,
+    messageTr: sameCountryDisqualified
+      ? `Ulusal rota kısıtı: Gönderen ülke (${sendingCountry}) ile ev sahibi ülke (${hostCountry}) aynı olamaz (KA154-YOU hariç).`
+      : countryMatch
+        ? `Ev sahibi (${host.countryCode} - ${host.city}), seçilen uluslararası rota ve ülke tercihi ile uyumludur.`
+        : `Hedef ülke uyuşmazlığı: Ev sahibi ${host.countryCode} ülkesindedir. Tercih edilen: [${requestedCountries.join(', ')}].`,
+    messageEn: sameCountryDisqualified
+      ? `National route restriction: Sending (${sendingCountry}) and host (${hostCountry}) country cannot match (except KA154-YOU).`
+      : countryMatch
+        ? `Host location (${host.countryCode} - ${host.city}) matches the requested international route.`
+        : `Country mismatch: Host is located in ${host.countryCode}. Requested: [${requestedCountries.join(', ')}].`,
     actionableHintTr: countryMatch
       ? undefined
-      : `Hedef ülke filtrenizi 'Tüm Ülkeler' yapabilir veya ${host.countryCode} ülkesini tercih listenize ekleyebilirsiniz.`,
+      : sameCountryDisqualified
+        ? `Farklı bir hedef ülke seçin veya ulusal gençlik katılımı için KA154-YOU eylemini kullanın.`
+        : `Hedef ülke filtrenizi 'Tüm Ülkeler' yapabilir veya ${host.countryCode} ülkesini tercih listenize ekleyebilirsiniz.`,
     actionableHintEn: countryMatch
       ? undefined
-      : `Set country filter to 'All' or add ${host.countryCode} to preferred destinations.`,
+      : sameCountryDisqualified
+        ? `Select a different destination country or use KA154-YOU for national youth participation.`
+        : `Set country filter to 'All' or add ${host.countryCode} to preferred destinations.`,
   };
   criteria.push(countryEval);
   if (!countryMatch) {
@@ -975,28 +697,41 @@ export function evaluateSevenCriteriaClient(
     if (countryEval.actionableHintEn) actionableRecommendationsEn.push(countryEval.actionableHintEn);
   }
 
-  // 2. Activity Type (Weight: 20%)
+  // 2. Activity Type, Sector & Action (Weight: 20%)
   const hostActivities = host.activities || [];
-  const activityMatch = hostActivities.includes(query.mobilityGoal);
+  const hostSectors = getEffectiveSupportedSectors(host);
+  const hostActions = getEffectiveSupportedActions(host);
+  const sectorOk = !query.targetSector || hostSectors.includes(query.targetSector);
+  const actionOk = !query.actionCode || hostActions.includes(query.actionCode);
+  const activityOk = matchesActivityGoal(hostActivities, query.mobilityGoal, query.actionCode);
+  const activityMatch = activityOk && sectorOk && actionOk;
 
   const activityEval: CriterionEvaluation = {
     key: 'activityType',
-    labelTr: 'Faaliyet Türü',
-    labelEn: 'Activity Type',
+    labelTr: 'Faaliyet, Sektör & Eylem Uyumu',
+    labelEn: 'Activity, Sector & Action Match',
     weightPercent: 20,
     status: activityMatch ? 'MATCH' : 'MISMATCH',
     scoreContribution: activityMatch ? 100 : 0,
     weightedScore: activityMatch ? 20 : 0,
-    schoolRequested: query.mobilityGoal,
-    schoolRequestedEn: query.mobilityGoal,
+    schoolRequested: [query.mobilityGoal, query.targetSector, query.actionCode].filter(Boolean).join(' • '),
+    schoolRequestedEn: [query.mobilityGoal, query.targetSector, query.actionCode].filter(Boolean).join(' • '),
     hostProvided: hostActivities.length > 0 ? hostActivities.join(', ') : 'Belirtilmedi',
     hostProvidedEn: hostActivities.length > 0 ? hostActivities.join(', ') : 'Not Specified',
-    messageTr: activityMatch
-      ? `Ev sahibi seçilen faaliyeti (${query.mobilityGoal}) aktif olarak sunmakta ve rehberlik vermektedir.`
-      : `Faaliyet uyuşmazlığı: Ev sahibi ${query.mobilityGoal} faaliyetini sunmamaktadır.`,
-    messageEn: activityMatch
-      ? `Host actively provides mentoring for ${query.mobilityGoal}.`
-      : `Activity mismatch: Host does not provide ${query.mobilityGoal}.`,
+    messageTr: !sectorOk
+      ? `Sektör uyuşmazlığı: Ev sahibi ${query.targetSector} sektörünü desteklememektedir (Desteklenen: [${hostSectors.join(', ')}]).`
+      : !actionOk
+        ? `Eylem kodu uyuşmazlığı: Ev sahibi ${query.actionCode} eylemini desteklememektedir.`
+        : activityOk
+          ? `Ev sahibi seçilen faaliyeti (${query.mobilityGoal})${query.targetSector ? ` ve ${query.targetSector} sektörünü` : ''} aktif olarak sunmaktadır.`
+          : `Faaliyet uyuşmazlığı: Ev sahibi ${query.mobilityGoal} faaliyetini sunmamaktadır.`,
+    messageEn: !sectorOk
+      ? `Sector mismatch: Host does not support ${query.targetSector} (Supported: [${hostSectors.join(', ')}]).`
+      : !actionOk
+        ? `Action mismatch: Host does not support ${query.actionCode}.`
+        : activityOk
+          ? `Host actively provides mentoring for ${query.mobilityGoal}${query.targetSector ? ` in ${query.targetSector}` : ''}.`
+          : `Activity mismatch: Host does not provide ${query.mobilityGoal}.`,
     actionableHintTr: activityMatch
       ? undefined
       : `Ev sahibinin sunduğu faaliyetleri (${hostActivities.slice(0, 3).join(', ')}) inceleyebilir veya faaliyet türünüzü uyarlayabilirsiniz.`,
@@ -1392,7 +1127,7 @@ export function evaluateSevenCriteriaClient(
 
 export function matchHostsClientSide(
   query: MatchHostsRequestDto,
-  hostsPool: ClientHostRecord[] = CLIENT_SEED_HOSTS,
+  hostsPool: ClientHostRecord[] = [],
 ): MatchHostsResponseDto {
   const matches: HostMatchCandidate[] = [];
   const disqualified: HostMatchCandidate[] = [];
@@ -1430,6 +1165,9 @@ export function matchHostsClientSide(
       city: host.city,
       oid: host.oid,
       primarySector: host.primarySector,
+      supportedSectors: getEffectiveSupportedSectors(host),
+      supportedActions: getEffectiveSupportedActions(host),
+      capabilities: host.capabilities || ['HOSTING'],
       organisationType: host.organisationType,
       verificationStatus: host.verificationStatus,
       profileCompletenessScore: host.profileCompletenessScore,
@@ -1504,7 +1242,7 @@ export function matchHostsClientSide(
  */
 export function evaluateCriteriaClient(
   payload: EvaluateCriteriaRequestDto,
-  hostsPool: ClientHostRecord[] = CLIENT_SEED_HOSTS,
+  hostsPool: ClientHostRecord[] = [],
 ): EvaluateCriteriaResponseDto {
   const targetHosts = payload.hostId
     ? hostsPool.filter((h) => h.id === payload.hostId)
@@ -1546,4 +1284,45 @@ export function evaluateCriteriaClient(
     queryCriteria: payload.criteria,
     results,
   };
+}
+
+export interface Ka153HostMatchParams {
+  activityFormat: 'TRAINING_COURSE' | 'SEMINAR' | 'PBA' | 'STUDY_VISIT' | 'JOB_SHADOWING';
+  durationDays: number;
+  participantCount: number;
+  targetCountries?: string[];
+  sendingCountryCode?: string;
+  languages?: string[];
+}
+
+/**
+ * Matches YOU-sector host organisations supporting KA153-YOU Youth Worker Mobility
+ * (Training Courses, Seminars, PBAs, Study Visits, and Job Shadowing) with no upper age limit.
+ */
+export function matchKa153YouthWorkerHosts(
+  hostsPool: ClientHostRecord[],
+  params: Ka153HostMatchParams,
+): MatchHostsResponseDto {
+  const mobilityGoal =
+    params.activityFormat === 'JOB_SHADOWING' || params.activityFormat === 'STUDY_VISIT'
+      ? 'JOB_SHADOWING'
+      : 'STAFF_COURSE_TRAINING';
+
+  const query: MatchHostsRequestDto = {
+    projectType: 'KA122',
+    targetSector: 'YOU',
+    actionCode: 'KA153-YOU',
+    sendingCountryCode: params.sendingCountryCode || 'TR',
+    targetCountries: params.targetCountries && params.targetCountries.length > 0 ? params.targetCountries : ['ANY'],
+    mobilityGoal: mobilityGoal as any,
+    participantType: 'staff',
+    participantCount: Math.max(1, Math.min(50, params.participantCount || 1)),
+    accompanyingPersonsCount: 0,
+    ageGroup: '18_plus',
+    durationDays: params.durationDays || 5,
+    languages: params.languages && params.languages.length > 0 ? params.languages : ['EN'],
+    vetField: 'Youth Work',
+  };
+
+  return matchHostsClientSide(query, hostsPool);
 }

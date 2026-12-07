@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { OrganisationsDb } from '@/lib/organisations-db';
 import {
   matchHostsClientSide,
-  CLIENT_SEED_HOSTS,
   mapStoredHostToClientRecord,
 } from '@/lib/matching-engine';
 import { MatchHostsRequestDto } from '@mobility-nexus/types';
@@ -21,15 +20,8 @@ export async function POST(request: NextRequest) {
       .filter((h) => h && h.name && h.isActive !== false)
       .map(mapStoredHostToClientRecord);
 
-    // 3. Combine registered hosts with demo seed hosts (deduplicating by ID)
-    const registeredIds = new Set(registeredClientHosts.map((h) => h.id));
-    const remainingSeedHosts = CLIENT_SEED_HOSTS.filter((h) => !registeredIds.has(h.id));
-
-    // Registered hosts placed first in the pool
-    const combinedPool = [...registeredClientHosts, ...remainingSeedHosts];
-
-    // 4. Run full 10-hard-filter & two-tier scoring matching engine
-    const result = matchHostsClientSide(query, combinedPool);
+    // 3. Run full 10-hard-filter & two-tier scoring matching engine on real hosts only
+    const result = matchHostsClientSide(query, registeredClientHosts);
 
     return NextResponse.json(result, { status: 200 });
   } catch (error: any) {

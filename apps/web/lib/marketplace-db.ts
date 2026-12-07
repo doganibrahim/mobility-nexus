@@ -15,6 +15,10 @@ import {
   AdminCreateCourseWithSessionsDto,
 } from '@mobility-nexus/types';
 import { LibraryDb } from './library-db';
+import {
+  deriveMarketplaceActions,
+  normalizeMarketplaceSectors,
+} from './marketplace-sector-helpers';
 
 const DATA_FILE_PATH = path.join(process.cwd(), 'data', 'marketplace.json');
 
@@ -482,95 +486,7 @@ const INITIAL_JOB_SHADOWING_OFFERS: JobShadowingOffer[] = [
   },
 ];
 
-const INITIAL_APPLICATIONS: MarketplaceApplication[] = [
-  // 1. Pending Course Application from Beneficiary School to Munich Host
-  {
-    id: 'app-mkt-001',
-    applicationType: 'COURSE',
-    courseId: 'crs-muc-01',
-    sessionId: 'ses-muc-26a',
-    hostId: 'host-de-bavaria',
-    hostName: 'Bavaria VET & Industry 4.0 Academy',
-    schoolId: 'org-tr-pendik',
-    schoolName: 'İstanbul Pendik Borsa İstanbul Mesleki ve Teknik Anadolu Lisesi',
-    schoolOid: 'E10384729',
-    schoolCity: 'İstanbul',
-    contactName: 'Ahmet Yılmaz',
-    contactEmail: 'a.yilmaz@pendikmtal.k12.tr',
-    contactPhone: '+90 532 111 2233',
-    projectType: 'KA121',
-    participantCount: 3,
-    durationDays: 5,
-    totalGrantEur: 1200, // 3 teachers * 5 days * 80 EUR
-    specialNotes:
-      'Okulumuz KA121 akredite kurumu olup bilişim ve elektrik bölümünden 3 öğretmenimiz katılacaktır. Kurs içeriğindeki Siemens PLC ve AI entegrasyonu okulumuzun stratejik hedeflerindedir.',
-    status: 'PENDING',
-    hostDecisionNote: null,
-    courseTitle: 'Endüstri 4.0 ve Yapay Zeka Odaklı Mesleki Eğitimcisi Kursu',
-    sessionDates: '2026-10-12 / 2026-10-16',
-    sessionLocation: 'Münih, Almanya',
-    createdAt: '2026-03-12T10:30:00.000Z',
-    updatedAt: '2026-03-12T10:30:00.000Z',
-  },
-  // 2. Confirmed Course Application from Beneficiary School to Milano Host
-  {
-    id: 'app-mkt-002',
-    applicationType: 'COURSE',
-    courseId: 'crs-mil-03',
-    sessionId: 'ses-mil-26a',
-    hostId: 'host-it-mechatronics',
-    hostName: 'Milano Mechatronics & Robotics Center',
-    schoolId: 'org-tr-ostim',
-    schoolName: 'Ankara Ostim Şehit Alper Zor Mesleki ve Teknik Anadolu Lisesi',
-    schoolOid: 'E10192847',
-    schoolCity: 'Ankara',
-    contactName: 'Elif Kaya',
-    contactEmail: 'e.kaya@ostimmtal.k12.tr',
-    contactPhone: '+90 533 444 5566',
-    projectType: 'KA122',
-    participantCount: 2,
-    durationDays: 5,
-    totalGrantEur: 800, // 2 teachers * 5 days * 80 EUR
-    specialNotes:
-      'KA122-VET projemiz hibe almaya hak kazanmıştır. 2 mekatronik öğretmenimiz için resmi kabul mektubu (Letter of Intent) talep ediyoruz.',
-    status: 'CONFIRMED',
-    hostDecisionNote:
-      'Başvurunuz ve OID numaranız incelenmiş olup 2 kişilik kontenjan ayrılmıştır. Resmi kabul belgeniz e-posta ile iletilmiştir.',
-    courseTitle: 'İleri Robotik Otomasyon, Kolaboratif Robotlar (Cobot) ve Dijital İkiz',
-    sessionDates: '2026-10-26 / 2026-10-30',
-    sessionLocation: 'Milano, İtalya',
-    createdAt: '2026-03-08T14:15:00.000Z',
-    updatedAt: '2026-03-09T11:00:00.000Z',
-  },
-  // 3. Pending Job Shadowing Application to Stuttgart
-  {
-    id: 'app-mkt-003',
-    applicationType: 'JOB_SHADOWING',
-    jobShadowingId: 'jso-stu-01',
-    hostId: 'host-de-bavaria',
-    hostName: 'Bavaria VET & Industry 4.0 Academy (Bosch Partner)',
-    schoolId: 'org-tr-bursa',
-    schoolName: 'Bursa Otomotiv İhracatçıları Birliği MTAL',
-    schoolOid: 'E10029381',
-    schoolCity: 'Bursa',
-    contactName: 'Murat Demir',
-    contactEmail: 'm.demir@oibmtal.k12.tr',
-    contactPhone: '+90 535 777 8899',
-    projectType: 'KA121',
-    participantCount: 2,
-    durationDays: 5,
-    totalGrantEur: 800,
-    specialNotes:
-      'Motorlu araçlar teknolojisi alan şefimiz ve 1 atölye öğretmenimiz elektrikli araç batarya testlerini yerinde incelemek üzere başvurmaktadır.',
-    status: 'PENDING',
-    hostDecisionNote: null,
-    jobShadowingTitle: 'Elektrikli ve Hibrit Araçlar Batarya Teşhis Laboratuvarı İşbaşı İnceleme',
-    sessionDates: '2026-10-19 / 2026-10-23 (Öneri)',
-    sessionLocation: 'Stuttgart, Almanya',
-    createdAt: '2026-03-14T09:00:00.000Z',
-    updatedAt: '2026-03-14T09:00:00.000Z',
-  },
-];
+const INITIAL_APPLICATIONS: MarketplaceApplication[] = [];
 
 // Helper to calculate Erasmus+ Grant
 export function calculateErasmusGrant(participants: number, days: number, dailyFee = 80): number {
@@ -657,28 +573,37 @@ export const MarketplaceDb = {
       }
     }
 
-    // Attach sessions, learning outcomes and PKG-IMP-05 metadata
-    return courses.map((course) => ({
-      ...course,
-      cancellationPolicy: course.cancellationPolicy || {
-        policyType: 'FLEXIBLE',
-        refundPercentageFull: 100,
-        daysBeforeFullRefund: 30,
-        refundPercentagePartial: 50,
-        daysBeforePartialRefund: 14,
-        forceMajeureCovered: true,
-        policyDetailsTr: '30 gün öncesine kadar ücretsiz %100 kesintisiz iade. 14 güne kadar %50 iade. Ulusal Ajans mücbir sebep garantilidir.',
-        policyDetailsEn: 'Free 100% refund up to 30 days. 50% refund up to 14 days. NA force majeure guaranteed.',
-      },
-      accessibilityFeatures: course.accessibilityFeatures || {
-        wheelchairAccessible: true,
-        specialDiet: true,
-      },
-      targetGroups: course.targetGroups || ['TEACHER', 'STAFF'],
-      lastUpdatedAt: course.lastUpdatedAt || course.updatedAt || '2026-03-01T10:00:00Z',
-      sessions: memoryStore.sessions.filter((s) => s.courseId === course.id),
-      learningOutcomes: memoryStore.outcomes.filter((o) => o.courseId === course.id),
-    }));
+    // Attach sessions, learning outcomes and PKG-IMP-05 / PKG-EXP-12 metadata
+    return courses.map((course) => {
+      const supportedSectors = normalizeMarketplaceSectors(course.supportedSectors);
+      const supportedActions = deriveMarketplaceActions(
+        supportedSectors,
+        course.supportedActions,
+      );
+      return {
+        ...course,
+        supportedSectors,
+        supportedActions,
+        cancellationPolicy: course.cancellationPolicy || {
+          policyType: 'FLEXIBLE',
+          refundPercentageFull: 100,
+          daysBeforeFullRefund: 30,
+          refundPercentagePartial: 50,
+          daysBeforePartialRefund: 14,
+          forceMajeureCovered: true,
+          policyDetailsTr: '30 gün öncesine kadar ücretsiz %100 kesintisiz iade. 14 güne kadar %50 iade. Ulusal Ajans mücbir sebep garantilidir.',
+          policyDetailsEn: 'Free 100% refund up to 30 days. 50% refund up to 14 days. NA force majeure guaranteed.',
+        },
+        accessibilityFeatures: course.accessibilityFeatures || {
+          wheelchairAccessible: true,
+          specialDiet: true,
+        },
+        targetGroups: course.targetGroups || ['TEACHER', 'STAFF'],
+        lastUpdatedAt: course.lastUpdatedAt || course.updatedAt || '2026-03-01T10:00:00Z',
+        sessions: memoryStore.sessions.filter((s) => s.courseId === course.id),
+        learningOutcomes: memoryStore.outcomes.filter((o) => o.courseId === course.id),
+      };
+    });
   },
 
   /**
@@ -689,8 +614,16 @@ export const MarketplaceDb = {
     const course = memoryStore.courses.find((c) => c.id === id);
     if (!course) return null;
 
+    const supportedSectors = normalizeMarketplaceSectors(course.supportedSectors);
+    const supportedActions = deriveMarketplaceActions(
+      supportedSectors,
+      course.supportedActions,
+    );
+
     return {
       ...course,
+      supportedSectors,
+      supportedActions,
       cancellationPolicy: course.cancellationPolicy || {
         policyType: 'FLEXIBLE',
         refundPercentageFull: 100,
@@ -717,25 +650,34 @@ export const MarketplaceDb = {
    */
   async getAllJobShadowingOffers(): Promise<JobShadowingOffer[]> {
     await readFromFile();
-    return memoryStore.jobShadowingOffers.map((offer) => ({
-      ...offer,
-      cancellationPolicy: offer.cancellationPolicy || {
-        policyType: 'FLEXIBLE',
-        refundPercentageFull: 100,
-        daysBeforeFullRefund: 30,
-        refundPercentagePartial: 50,
-        daysBeforePartialRefund: 14,
-        forceMajeureCovered: true,
-        policyDetailsTr: '30 gün öncesine kadar %100 kesintisiz iade. 14 güne kadar %50 iade. Ulusal Ajans mücbir sebep şartları güvence altındadır.',
-        policyDetailsEn: 'Full 100% refund up to 30 days before mobility. 50% refund up to 14 days.',
-      },
-      accessibilityFeatures: offer.accessibilityFeatures || {
-        wheelchairAccessible: true,
-        specialDiet: true,
-      },
-      targetGroups: offer.targetGroups || ['TEACHER', 'STAFF'],
-      lastUpdatedAt: offer.lastUpdatedAt || offer.updatedAt || '2026-03-05T12:00:00Z',
-    }));
+    return memoryStore.jobShadowingOffers.map((offer) => {
+      const supportedSectors = normalizeMarketplaceSectors(offer.supportedSectors);
+      const supportedActions = deriveMarketplaceActions(
+        supportedSectors,
+        offer.supportedActions,
+      );
+      return {
+        ...offer,
+        supportedSectors,
+        supportedActions,
+        cancellationPolicy: offer.cancellationPolicy || {
+          policyType: 'FLEXIBLE',
+          refundPercentageFull: 100,
+          daysBeforeFullRefund: 30,
+          refundPercentagePartial: 50,
+          daysBeforePartialRefund: 14,
+          forceMajeureCovered: true,
+          policyDetailsTr: '30 gün öncesine kadar %100 kesintisiz iade. 14 güne kadar %50 iade. Ulusal Ajans mücbir sebep şartları güvence altındadır.',
+          policyDetailsEn: 'Full 100% refund up to 30 days before mobility. 50% refund up to 14 days.',
+        },
+        accessibilityFeatures: offer.accessibilityFeatures || {
+          wheelchairAccessible: true,
+          specialDiet: true,
+        },
+        targetGroups: offer.targetGroups || ['TEACHER', 'STAFF'],
+        lastUpdatedAt: offer.lastUpdatedAt || offer.updatedAt || '2026-03-05T12:00:00Z',
+      };
+    });
   },
 
   /**
@@ -746,8 +688,16 @@ export const MarketplaceDb = {
     const offer = memoryStore.jobShadowingOffers.find((o) => o.id === id);
     if (!offer) return null;
 
+    const supportedSectors = normalizeMarketplaceSectors(offer.supportedSectors);
+    const supportedActions = deriveMarketplaceActions(
+      supportedSectors,
+      offer.supportedActions,
+    );
+
     return {
       ...offer,
+      supportedSectors,
+      supportedActions,
       cancellationPolicy: offer.cancellationPolicy || {
         policyType: 'FLEXIBLE',
         refundPercentageFull: 100,
@@ -846,6 +796,11 @@ export const MarketplaceDb = {
       durationDays,
       totalGrantEur,
       specialNotes: dto.specialNotes || null,
+      youthGroupSize: dto.youthGroupSize ?? null,
+      youthAgeRange: dto.youthAgeRange || null,
+      groupLeaderName: dto.groupLeaderName || null,
+      groupLeaderAge: dto.groupLeaderAge ?? null,
+      apvRequested: Boolean(dto.apvRequested),
       status: 'PENDING',
       hostDecisionNote: null,
       courseTitle: courseTitle || null,
@@ -925,6 +880,11 @@ export const MarketplaceDb = {
     await readFromFile();
     const id = `crs-${dto.hostCountry.toLowerCase()}-${Date.now().toString(36)}`;
     const slug = `${dto.titleEn.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${dto.hostCity.toLowerCase()}`;
+    const supportedSectors = normalizeMarketplaceSectors(dto.supportedSectors);
+    const supportedActions = deriveMarketplaceActions(
+      supportedSectors,
+      dto.supportedActions,
+    );
 
     const newCourse: Course = {
       id,
@@ -949,6 +909,9 @@ export const MarketplaceDb = {
       rating: 5.0,
       reviewsCount: 1,
       tags: dto.tags || ['Yeni İlan', 'Erasmus+'],
+      supportedSectors,
+      supportedActions,
+      youthMetadata: dto.youthMetadata,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       sessions: [],
@@ -1045,6 +1008,11 @@ export const MarketplaceDb = {
   ): Promise<JobShadowingOffer> {
     await readFromFile();
     const id = `jso-${dto.country.toLowerCase()}-${Date.now().toString(36)}`;
+    const supportedSectors = normalizeMarketplaceSectors(dto.supportedSectors);
+    const supportedActions = deriveMarketplaceActions(
+      supportedSectors,
+      dto.supportedActions,
+    );
 
     const newOffer: JobShadowingOffer = {
       id,
@@ -1063,6 +1031,9 @@ export const MarketplaceDb = {
       maxCapacityPerSlot: dto.maxCapacityPerSlot || 4,
       languages: dto.languages || ['English'],
       workingEnvironmentDetails: dto.workingEnvironmentDetails || null,
+      supportedSectors,
+      supportedActions,
+      youthMetadata: dto.youthMetadata,
       status: 'ACTIVE',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),

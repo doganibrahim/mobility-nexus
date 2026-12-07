@@ -122,20 +122,7 @@ const INITIAL_CATEGORIES: LibraryCategory[] = [
 
 const INITIAL_DOCUMENTS: LibraryDocument[] = [];
 
-const INITIAL_REVISIONS: CmsContentRevision[] = [
-  {
-    id: 'rev-init-02',
-    entityType: 'COURSE',
-    entityId: 'crs-muc-01',
-    entityTitle: 'Endüstri 4.0 ve Yapay Zeka Odaklı Mesleki Eğitimcisi Kursu',
-    action: 'CREATE',
-    authorId: 'admin-cappinno',
-    authorName: 'Platform Admin',
-    authorRole: 'PLATFORM_ADMIN',
-    changesSummary: 'Bavaria VET Academy için ilk resmi eğitim kursu tanımlandı.',
-    createdAt: '2026-03-01T10:00:00.000Z',
-  },
-];
+const INITIAL_REVISIONS: CmsContentRevision[] = [];
 
 let docMemoryStore: LibraryDocument[] = [...INITIAL_DOCUMENTS];
 let catMemoryStore: LibraryCategory[] = [...INITIAL_CATEGORIES];

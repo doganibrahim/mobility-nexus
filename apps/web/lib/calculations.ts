@@ -4,18 +4,28 @@
 
 import {
   ASSESSMENT_QUESTIONS,
+  ERASMUS_COUNTRY_GROUP_RATES,
+  ERASMUS_GRANT_RULES,
+  ERASMUS_TRAVEL_DISTANCE_BANDS,
+  ErasmusGrantGroup,
+  ErasmusTravelDistanceBand,
   HOST_METRIC_CONFIG,
   OFFICIAL_VET_ACTIVITIES,
   VET_FIELDS,
 } from './constants';
 import {
+  ActionCode,
   DecisionResult,
   Ka122EligibilityCheckItem,
   Ka122EligibilityResult,
   Ka122EligibilityState,
+  Ka154ParticipationScope,
+  MobilityDirection,
   MobilityGoal,
   ParticipantType,
+  SectorCode,
 } from '@mobility-nexus/types';
+import { ERASMUS_COUNTRIES, resolveMobilityDirection } from './countries';
 
 export interface AssessmentResult {
   score: number;
@@ -728,4 +738,571 @@ export function calculateReadinessScore(state: {
   if (state.erasmusPlan && state.erasmusPlan.trim().length > 15) score += 15;
 
   return { score: Math.min(100, score), passed: score >= 70 };
+}
+
+// ==============================================================================
+// 6. Multi-Sector Erasmus+ Grant & Budget Calculator Engine (PKG-EXP-28)
+// ==============================================================================
+
+export interface TravelGrantCalculationResult {
+  band: ErasmusTravelDistanceBand;
+  perParticipantEur: number;
+  totalEur: number;
+  isGreenTravel: boolean;
+  extraTravelDays: number;
+}
+
+export interface StaffCourseFeeCalculationResult {
+  dailyRateEur: number;
+  billableDaysPerParticipant: number;
+  cappedByPerParticipantLimit: boolean;
+  perParticipantEur: number;
+  totalEur: number;
+  totalProjectCourseDays: number;
+  exceedsProject20DayWarning: boolean;
+}
+
+export interface MultiSectorGrantBudgetInput {
+  actionCode: ActionCode;
+  sendingCountryCode?: string;
+  receivingCountryCode?: string;
+  participantCount: number;
+  accompanyingPersonsCount?: number;
+  participantRole?: 'STAFF' | 'LEARNER' | 'PUPIL' | 'YOUTH' | 'YOUTH_WORKER' | 'HED_STUDENT';
+  isGroupMobility?: boolean;
+  durationDays?: number;
+  durationMonths?: number;
+  distanceBand?: ErasmusTravelDistanceBand;
+  distanceKm?: number;
+  isGreenTravel?: boolean;
+  greenTravelExtraDays?: number;
+  fewerOpportunitiesCount?: number;
+  /** SCH / ADU / VET Staff Courses */
+  isStaffCourse?: boolean;
+  courseFeeDaysPerParticipant?: number;
+  /** YOU (KA151 / KA152 / KA153) */
+  apvEnabled?: boolean;
+  apvParticipantsCount?: number;
+  visaAndExceptionalCostsEur?: number;
+  /** KA154-YOU */
+  ka154Scope?: Ka154ParticipationScope;
+  ka154HasPhysicalMobility?: boolean;
+  ka154PhysicalEventParticipants?: number;
+  ka154CoachingDays?: number;
+  /** KA131-HED */
+  ka131TraineeshipMode?: 'LONG_TERM_SMP' | 'SHORT_TERM_DOCTORAL' | 'BLENDED_BIP';
+  includeHedTraineeshipTopUp?: boolean;
+}
+
+export interface MultiSectorGrantBreakdown {
+  individualSupportEur: number;
+  traineeshipTopUpEur: number;
+  travelSupportEur: number;
+  organisationalSupportEur: number;
+  courseFeesEur: number;
+  inclusionSupportEur: number;
+  apvSupportEur: number;
+  visaAndExceptionalEur: number;
+  coachingSupportEur: number;
+  projectManagementEur: number;
+}
+
+export interface MultiSectorGrantBudgetResult {
+  actionCode: ActionCode;
+  sectorCode: SectorCode;
+  sendingCountryCode: string;
+  receivingCountryCode: string;
+  mobilityDirection: MobilityDirection;
+  countryGroup: ErasmusGrantGroup;
+  countryGroupLabelTr: string;
+  countryGroupLabelEn: string;
+  travelBand: ErasmusTravelDistanceBand;
+  isGreenTravel: boolean;
+  greenTravelExtraDays: number;
+  breakdown: MultiSectorGrantBreakdown;
+  grandTotalEur: number;
+  exceedsActionCeiling: boolean;
+  ceilingEur: number | null;
+  warningsTr: string[];
+  warningsEn: string[];
+}
+
+function deriveBudgetSector(actionCode: ActionCode): SectorCode {
+  if (actionCode.endsWith('-SCH')) return 'SCH';
+  if (actionCode.endsWith('-ADU')) return 'ADU';
+  if (actionCode.endsWith('-YOU')) return 'YOU';
+  if (actionCode.endsWith('-HED')) return 'HED';
+  return 'VET';
+}
+
+/**
+ * Resolves the official Erasmus+ living-cost country group (1, 2, or 3)
+ * for any destination/hosting country code.
+ */
+export function getCountryGrantGroup(countryCode?: string | null): ErasmusGrantGroup {
+  const normalized = (countryCode || '').trim().toUpperCase();
+  const found = ERASMUS_COUNTRIES.find((c) => c.code === normalized);
+  return found ? found.grantGroup : 2;
+}
+
+/**
+ * Resolves one of the 7 official Erasmus+ distance bands from explicit band,
+ * exact km distance, or bidirectional sending/receiving country heuristic.
+ */
+export function resolveTravelDistanceBand(params: {
+  distanceBand?: ErasmusTravelDistanceBand;
+  distanceKm?: number;
+  sendingCountryCode?: string;
+  receivingCountryCode?: string;
+}): ErasmusTravelDistanceBand {
+  if (params.distanceBand && ERASMUS_TRAVEL_DISTANCE_BANDS[params.distanceBand]) {
+    return params.distanceBand;
+  }
+
+  if (typeof params.distanceKm === 'number' && Number.isFinite(params.distanceKm)) {
+    const km = Math.max(0, params.distanceKm);
+    if (km < 100) return 'BAND_10_99';
+    if (km < 500) return 'BAND_100_499';
+    if (km < 2000) return 'BAND_500_1999';
+    if (km < 3000) return 'BAND_2000_2999';
+    if (km < 4000) return 'BAND_3000_3999';
+    if (km < 8000) return 'BAND_4000_7999';
+    return 'BAND_8000_PLUS';
+  }
+
+  const sending = (params.sendingCountryCode || 'TR').trim().toUpperCase();
+  const receiving = (params.receivingCountryCode || '').trim().toUpperCase();
+  if (!receiving || sending === receiving) {
+    return 'BAND_10_99';
+  }
+
+  // Far-west / Nordic routes from TR typically fall in 2000-2999 km
+  const longRangeFromTr = new Set(['PT', 'IE', 'ES', 'IS', 'NO', 'SE', 'FI', 'UK']);
+  const neighboringToTr = new Set(['BG', 'GR', 'CY', 'MK', 'RO']);
+  if (sending === 'TR' || receiving === 'TR') {
+    const other = sending === 'TR' ? receiving : sending;
+    if (longRangeFromTr.has(other)) return 'BAND_2000_2999';
+    if (neighboringToTr.has(other)) return 'BAND_100_499';
+    return 'BAND_500_1999';
+  }
+
+  return 'BAND_500_1999';
+}
+
+/**
+ * Calculates travel grant for standard or Green Travel across all 7 official distance bands.
+ */
+export function calculateTravelGrant(params: {
+  participantCount: number;
+  distanceBand?: ErasmusTravelDistanceBand;
+  distanceKm?: number;
+  sendingCountryCode?: string;
+  receivingCountryCode?: string;
+  isGreenTravel?: boolean;
+  greenTravelExtraDays?: number;
+  nationalWithoutTravel?: boolean;
+}): TravelGrantCalculationResult {
+  const count = Math.max(0, Math.floor(params.participantCount || 0));
+  const band = resolveTravelDistanceBand(params);
+  const cfg = ERASMUS_TRAVEL_DISTANCE_BANDS[band];
+
+  if (params.nationalWithoutTravel || count === 0) {
+    return {
+      band,
+      perParticipantEur: 0,
+      totalEur: 0,
+      isGreenTravel: false,
+      extraTravelDays: 0,
+    };
+  }
+
+  const effectiveGreen = Boolean(params.isGreenTravel && cfg.greenSupported);
+  const perParticipantEur = effectiveGreen ? cfg.greenEur : cfg.standardEur;
+  const extraTravelDays = effectiveGreen
+    ? Math.max(
+        0,
+        Math.min(
+          ERASMUS_GRANT_RULES.maxGreenTravelExtraDays,
+          typeof params.greenTravelExtraDays === 'number' ? params.greenTravelExtraDays : 2,
+        ),
+      )
+    : 0;
+
+  return {
+    band,
+    perParticipantEur,
+    totalEur: perParticipantEur * count,
+    isGreenTravel: effectiveGreen,
+    extraTravelDays,
+  };
+}
+
+/**
+ * Computes tiered daily individual support (100% for days 1-14, 70% from day 15 onwards).
+ */
+function calculateTieredDailySupportEur(dailyRateEur: number, fundedDays: number): number {
+  const safeDays = Math.max(0, Math.floor(fundedDays));
+  if (safeDays === 0) return 0;
+  const fullRateDays = Math.min(safeDays, ERASMUS_GRANT_RULES.day15ThresholdDays);
+  const reducedDays = Math.max(0, safeDays - ERASMUS_GRANT_RULES.day15ThresholdDays);
+  return Math.round(
+    fullRateDays * dailyRateEur +
+      reducedDays * dailyRateEur * ERASMUS_GRANT_RULES.day15ReductionFactor,
+  );
+}
+
+/**
+ * Calculates KA122/KA121-SCH, ADU & VET Staff Course Fee grant using official Erasmus+ caps:
+ * 80 EUR/day, max 10 billable days (800 EUR) per participant, warning if project total > 20 days.
+ */
+export function calculateStaffCourseFeeGrant(params: {
+  participantCount: number;
+  courseDaysPerParticipant: number;
+}): StaffCourseFeeCalculationResult {
+  const pax = Math.max(0, Math.floor(params.participantCount || 0));
+  const requestedDays = Math.max(0, Math.floor(params.courseDaysPerParticipant || 0));
+  const billableDaysPerParticipant = Math.min(
+    requestedDays,
+    ERASMUS_GRANT_RULES.staffCourseFeeMaxDaysPerParticipant,
+  );
+  const dailyRateEur = ERASMUS_GRANT_RULES.staffCourseFeeDailyEur;
+  const perParticipantEur = Math.min(
+    billableDaysPerParticipant * dailyRateEur,
+    ERASMUS_GRANT_RULES.staffCourseFeeMaxEurPerParticipant,
+  );
+  const totalProjectCourseDays = billableDaysPerParticipant * pax;
+
+  return {
+    dailyRateEur,
+    billableDaysPerParticipant,
+    cappedByPerParticipantLimit:
+      requestedDays > ERASMUS_GRANT_RULES.staffCourseFeeMaxDaysPerParticipant,
+    perParticipantEur,
+    totalEur: perParticipantEur * pax,
+    totalProjectCourseDays,
+    exceedsProject20DayWarning:
+      totalProjectCourseDays > ERASMUS_GRANT_RULES.staffCourseFeeProjectWarningDays,
+  };
+}
+
+/**
+ * Central Multi-Sector Erasmus+ Grant & Budget Calculator (PKG-EXP-28).
+ * Supports all 11 official KA1 actions with destination country group rates,
+ * Green Travel bands, HED traineeship top-ups, YOU APV/visa/inclusion, and SCH/ADU course caps.
+ */
+export function calculateMultiSectorGrantBudget(
+  input: MultiSectorGrantBudgetInput,
+): MultiSectorGrantBudgetResult {
+  const actionCode = input.actionCode;
+  const sectorCode = deriveBudgetSector(actionCode);
+  const sendingCountryCode = (input.sendingCountryCode || 'TR').trim().toUpperCase() || 'TR';
+  const receivingCountryCode =
+    (input.receivingCountryCode ||
+      (actionCode === 'KA154-YOU' && input.ka154Scope !== 'INTERNATIONAL'
+        ? sendingCountryCode
+        : 'DE'))
+      .trim()
+      .toUpperCase();
+
+  const mobilityDirection = resolveMobilityDirection(
+    sendingCountryCode,
+    receivingCountryCode,
+  );
+  const countryGroup = getCountryGrantGroup(receivingCountryCode);
+  const groupRates = ERASMUS_COUNTRY_GROUP_RATES[countryGroup];
+
+  const pax = Math.max(0, Math.floor(input.participantCount || 0));
+  const accompanying = Math.max(0, Math.floor(input.accompanyingPersonsCount || 0));
+  const totalTravellers = pax + accompanying;
+  const inclusionPax = Math.max(0, Math.floor(input.fewerOpportunitiesCount || 0));
+
+  const warningsTr: string[] = [];
+  const warningsEn: string[] = [];
+
+  const breakdown: MultiSectorGrantBreakdown = {
+    individualSupportEur: 0,
+    traineeshipTopUpEur: 0,
+    travelSupportEur: 0,
+    organisationalSupportEur: 0,
+    courseFeesEur: 0,
+    inclusionSupportEur: 0,
+    apvSupportEur: 0,
+    visaAndExceptionalEur: 0,
+    coachingSupportEur: 0,
+    projectManagementEur: 0,
+  };
+
+  let ceilingEur: number | null = null;
+
+  // Determine travel grant (national KA154 without physical cross-border mobility = 0 travel)
+  const isKa154NationalNoTravel =
+    actionCode === 'KA154-YOU' &&
+    (input.ka154Scope !== 'INTERNATIONAL' || !input.ka154HasPhysicalMobility);
+
+  const travelTravellersCount =
+    actionCode === 'KA154-YOU'
+      ? input.ka154HasPhysicalMobility
+        ? Math.max(0, Math.floor(input.ka154PhysicalEventParticipants || pax))
+        : 0
+      : totalTravellers;
+
+  const travelCalc = calculateTravelGrant({
+    participantCount: travelTravellersCount,
+    distanceBand: input.distanceBand,
+    distanceKm: input.distanceKm,
+    sendingCountryCode,
+    receivingCountryCode,
+    isGreenTravel: input.isGreenTravel,
+    greenTravelExtraDays: input.greenTravelExtraDays,
+    nationalWithoutTravel: isKa154NationalNoTravel,
+  });
+
+  if (input.isGreenTravel && !travelCalc.isGreenTravel && !isKa154NationalNoTravel) {
+    warningsTr.push(
+      '4000 km ve üzeri uzun mesafe bantlarında standart hava yolu oranı uygulanır; ek yeşil seyahat katsayısı bulunmaz.',
+    );
+    warningsEn.push(
+      'For distance bands of 4000 km or above, standard air rates apply without a separate Green Travel multiplier.',
+    );
+  }
+
+  breakdown.travelSupportEur = travelCalc.totalEur;
+
+  // ============================================================================
+  // BRANCH A: KA121 / KA122 — VET, SCH, ADU
+  // ============================================================================
+  if (sectorCode === 'VET' || sectorCode === 'SCH' || sectorCode === 'ADU') {
+    const activityDays = Math.max(0, Math.floor(input.durationDays ?? 7));
+    const totalFundedDays = activityDays + travelCalc.extraTravelDays;
+    const isStaff =
+      input.participantRole === 'STAFF' || Boolean(input.isStaffCourse);
+
+    const participantDailyRate =
+      sectorCode === 'VET'
+        ? isStaff
+          ? groupRates.vetStaffDailyEur
+          : groupRates.vetLearnerDailyEur
+        : sectorCode === 'SCH'
+          ? isStaff
+            ? groupRates.schStaffDailyEur
+            : groupRates.schPupilDailyEur
+          : isStaff
+            ? groupRates.aduStaffDailyEur
+            : groupRates.aduLearnerDailyEur;
+
+    const accompanyingDailyRate =
+      sectorCode === 'VET'
+        ? groupRates.vetStaffDailyEur
+        : sectorCode === 'SCH'
+          ? groupRates.schStaffDailyEur
+          : groupRates.aduStaffDailyEur;
+
+    const paxIndEur =
+      calculateTieredDailySupportEur(participantDailyRate, totalFundedDays) * pax;
+    const accIndEur =
+      calculateTieredDailySupportEur(accompanyingDailyRate, totalFundedDays) * accompanying;
+    breakdown.individualSupportEur = paxIndEur + accIndEur;
+
+    const orgUnitEur = input.isGroupMobility
+      ? ERASMUS_GRANT_RULES.groupMobilityOrgSupportPerParticipantEur
+      : ERASMUS_GRANT_RULES.standardOrgSupportPerParticipantEur;
+    breakdown.organisationalSupportEur = orgUnitEur * pax;
+
+    breakdown.inclusionSupportEur =
+      inclusionPax * ERASMUS_GRANT_RULES.inclusionOrgSupportPerParticipantEur;
+
+    if (input.isStaffCourse) {
+      const courseCalc = calculateStaffCourseFeeGrant({
+        participantCount: pax,
+        courseDaysPerParticipant: input.courseFeeDaysPerParticipant ?? activityDays,
+      });
+      breakdown.courseFeesEur = courseCalc.totalEur;
+      if (courseCalc.cappedByPerParticipantLimit) {
+        warningsTr.push(
+          `Personel kurs ücreti kişi başı en fazla ${ERASMUS_GRANT_RULES.staffCourseFeeMaxDaysPerParticipant} gün (${ERASMUS_GRANT_RULES.staffCourseFeeMaxEurPerParticipant} EUR) ile sınırlandırılmıştır.`,
+        );
+        warningsEn.push(
+          `Staff course fees are capped at ${ERASMUS_GRANT_RULES.staffCourseFeeMaxDaysPerParticipant} days (${ERASMUS_GRANT_RULES.staffCourseFeeMaxEurPerParticipant} EUR) per participant.`,
+        );
+      }
+      if (courseCalc.exceedsProject20DayWarning) {
+        warningsTr.push(
+          `Toplam kurs ücreti gün sayısı (${courseCalc.totalProjectCourseDays} gün) proje bazlı 20 gün eşiğine yaklaşmakta/aşmaktadır; Ulusal Ajans bütçe sınırını kontrol ediniz.`,
+        );
+        warningsEn.push(
+          `Total billable course fee days (${courseCalc.totalProjectCourseDays} days) exceed the 20-day project advisory threshold.`,
+        );
+      }
+    }
+
+    if (typeof input.visaAndExceptionalCostsEur === 'number' && input.visaAndExceptionalCostsEur > 0) {
+      breakdown.visaAndExceptionalEur = Math.round(input.visaAndExceptionalCostsEur);
+    }
+  }
+
+  // ============================================================================
+  // BRANCH B: KA131-HED (Higher Education Traineeships — SMP, Doctoral, BIP)
+  // ============================================================================
+  else if (actionCode === 'KA131-HED') {
+    const mode = input.ka131TraineeshipMode || 'LONG_TERM_SMP';
+
+    if (mode === 'LONG_TERM_SMP') {
+      const months = Math.max(
+        0,
+        typeof input.durationMonths === 'number'
+          ? input.durationMonths
+          : typeof input.durationDays === 'number'
+            ? Number((input.durationDays / 30).toFixed(2))
+            : 3,
+      );
+      breakdown.individualSupportEur = Math.round(
+        months * groupRates.hedSmpMonthlyBaseEur * pax,
+      );
+
+      if (input.includeHedTraineeshipTopUp !== false) {
+        breakdown.traineeshipTopUpEur = Math.round(
+          months * ERASMUS_GRANT_RULES.hedTraineeshipTopUpMonthlyEur * pax,
+        );
+      }
+
+      breakdown.inclusionSupportEur = Math.round(
+        months * ERASMUS_GRANT_RULES.hedFewerOpportunitiesTopUpMonthlyEur * inclusionPax,
+      );
+    } else {
+      // SHORT_TERM_DOCTORAL or BLENDED_BIP (5–30 days)
+      const days = Math.max(0, Math.floor(input.durationDays ?? 10));
+      const d1 = Math.min(days, 14);
+      const d2 = Math.max(0, days - 14);
+      const perPaxInd =
+        d1 * ERASMUS_GRANT_RULES.hedShortTermDailyDays1To14Eur +
+        d2 * ERASMUS_GRANT_RULES.hedShortTermDailyDays15To30Eur;
+      breakdown.individualSupportEur = perPaxInd * pax;
+
+      const shortInclusionRate =
+        days >= 15
+          ? ERASMUS_GRANT_RULES.hedShortTermInclusion15To30Eur
+          : ERASMUS_GRANT_RULES.hedShortTermInclusion5To14Eur;
+      breakdown.inclusionSupportEur = shortInclusionRate * inclusionPax;
+    }
+
+    if (typeof input.visaAndExceptionalCostsEur === 'number' && input.visaAndExceptionalCostsEur > 0) {
+      breakdown.visaAndExceptionalEur = Math.round(input.visaAndExceptionalCostsEur);
+    }
+  }
+
+  // ============================================================================
+  // BRANCH C: KA154-YOU (Youth Participation Activities)
+  // ============================================================================
+  else if (actionCode === 'KA154-YOU') {
+    ceilingEur = ERASMUS_GRANT_RULES.ka154MaxGrantCeilingEur;
+    const months = Math.max(0, Math.min(24, Math.floor(input.durationMonths ?? 12)));
+    const requestedCoachingDays = Math.max(0, Math.floor(input.ka154CoachingDays ?? 0));
+    const cappedCoachingDays = Math.min(
+      requestedCoachingDays,
+      ERASMUS_GRANT_RULES.ka154MaxCoachingDays,
+    );
+
+    breakdown.projectManagementEur = months * ERASMUS_GRANT_RULES.ka154MonthlyManagementEur;
+    breakdown.coachingSupportEur = cappedCoachingDays * ERASMUS_GRANT_RULES.ka154CoachingDailyEur;
+    breakdown.inclusionSupportEur =
+      inclusionPax * ERASMUS_GRANT_RULES.inclusionOrgSupportPerParticipantEur;
+
+    if (input.ka154HasPhysicalMobility) {
+      const physicalPax = Math.max(
+        0,
+        Math.floor(input.ka154PhysicalEventParticipants ?? pax),
+      );
+      breakdown.organisationalSupportEur =
+        physicalPax * ERASMUS_GRANT_RULES.ka154PhysicalEventPerParticipantEur;
+    }
+
+    if (requestedCoachingDays > ERASMUS_GRANT_RULES.ka154MaxCoachingDays) {
+      warningsTr.push(
+        `KA154-YOU koçluk desteği en fazla ${ERASMUS_GRANT_RULES.ka154MaxCoachingDays} gün üzerinden hesaplanır.`,
+      );
+      warningsEn.push(
+        `KA154-YOU coaching support is capped at ${ERASMUS_GRANT_RULES.ka154MaxCoachingDays} days.`,
+      );
+    }
+
+    if (typeof input.visaAndExceptionalCostsEur === 'number' && input.visaAndExceptionalCostsEur > 0) {
+      breakdown.visaAndExceptionalEur = Math.round(input.visaAndExceptionalCostsEur);
+    }
+  }
+
+  // ============================================================================
+  // BRANCH D: KA151-YOU / KA152-YOU / KA153-YOU (Youth Exchanges & Youth Workers)
+  // ============================================================================
+  else {
+    const days = Math.max(0, Math.floor(input.durationDays ?? 7));
+    const fundedDays = days + travelCalc.extraTravelDays;
+    const isYouthWorker =
+      actionCode === 'KA153-YOU' || input.participantRole === 'YOUTH_WORKER';
+
+    if (isYouthWorker) {
+      breakdown.individualSupportEur =
+        groupRates.ka153YouthWorkerDailyEur * fundedDays * totalTravellers;
+      breakdown.organisationalSupportEur =
+        ERASMUS_GRANT_RULES.ka153OrgSupportPerParticipantEur * pax;
+    } else {
+      // KA152-YOU / KA151-YOU Youth Exchange: host country group daily org support
+      breakdown.organisationalSupportEur =
+        groupRates.ka152YouthDailyEur * fundedDays * totalTravellers;
+    }
+
+    if (input.apvEnabled) {
+      const apvPax = Math.max(0, Math.floor(input.apvParticipantsCount ?? 2));
+      breakdown.apvSupportEur =
+        apvPax * ERASMUS_GRANT_RULES.apvUnitSupportPerParticipantEur;
+    }
+
+    breakdown.inclusionSupportEur =
+      inclusionPax * ERASMUS_GRANT_RULES.inclusionOrgSupportPerParticipantEur;
+
+    if (typeof input.visaAndExceptionalCostsEur === 'number' && input.visaAndExceptionalCostsEur > 0) {
+      breakdown.visaAndExceptionalEur = Math.round(input.visaAndExceptionalCostsEur);
+    }
+  }
+
+  const grandTotalEur =
+    breakdown.individualSupportEur +
+    breakdown.traineeshipTopUpEur +
+    breakdown.travelSupportEur +
+    breakdown.organisationalSupportEur +
+    breakdown.courseFeesEur +
+    breakdown.inclusionSupportEur +
+    breakdown.apvSupportEur +
+    breakdown.visaAndExceptionalEur +
+    breakdown.coachingSupportEur +
+    breakdown.projectManagementEur;
+
+  const exceedsActionCeiling = ceilingEur !== null && grandTotalEur > ceilingEur;
+  if (exceedsActionCeiling && ceilingEur !== null) {
+    warningsTr.push(
+      `Tahmini toplam bütçe (${grandTotalEur.toLocaleString('tr-TR')} EUR), ${actionCode} azami hibe tavanını (${ceilingEur.toLocaleString('tr-TR')} EUR) aşmaktadır.`,
+    );
+    warningsEn.push(
+      `Estimated grant total (${grandTotalEur.toLocaleString('en-US')} EUR) exceeds the ${actionCode} ceiling (${ceilingEur.toLocaleString('en-US')} EUR).`,
+    );
+  }
+
+  return {
+    actionCode,
+    sectorCode,
+    sendingCountryCode,
+    receivingCountryCode,
+    mobilityDirection,
+    countryGroup,
+    countryGroupLabelTr: groupRates.labelTr,
+    countryGroupLabelEn: groupRates.labelEn,
+    travelBand: travelCalc.band,
+    isGreenTravel: travelCalc.isGreenTravel,
+    greenTravelExtraDays: travelCalc.extraTravelDays,
+    breakdown,
+    grandTotalEur,
+    exceedsActionCeiling,
+    ceilingEur,
+    warningsTr,
+    warningsEn,
+  };
 }

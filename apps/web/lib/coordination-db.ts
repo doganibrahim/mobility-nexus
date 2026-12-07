@@ -15,178 +15,7 @@ const STATUS_FILE_PATH = path.join(process.cwd(), 'data', 'coordination_status.j
 const ACTIVITIES_FILE_PATH = path.join(process.cwd(), 'data', 'coordination_activities.json');
 
 // Initial seed records
-const INITIAL_COORDINATION_RECORDS: SchoolCoordinationRecord[] = [
-  {
-    id: 'scs-01',
-    schoolId: 'org-oibmtal',
-    schoolName: 'OİB Mesleki ve Teknik Anadolu Lisesi',
-    schoolOid: 'E10123456',
-    schoolCity: 'Bursa',
-    contactName: 'Metin Demir',
-    contactEmail: 'm.demir@oibmtal.k12.tr',
-    contactPhone: '+90 535 777 8899',
-    accreditationStatus: 'YES',
-    status: 'MEETING_SCHEDULED',
-    assignedCoordinatorName: 'CAPPINNO Destek Ekibi',
-    lastContactedAt: '2026-03-20T14:30:00.000Z',
-    inquiriesCount: 2,
-    needAssessment: {
-      s1AccreditationAlignment: 90,
-      s2HostMatchingGap: 85,
-      s3GrantBudgetCapacity: 80,
-      s4ParticipantPrepLevel: 75,
-      s5LearningAgreementQuality: 85,
-      s6RiskAndInclusion: 90,
-      s7ConsortiumSynergy: 70,
-      s8GreenAndDigitalShift: 85,
-      overallReadinessScore: 83,
-      recommendedPath: 'KA121_BUDGET_REQUEST',
-      evaluationSummary:
-        'Akredite kurum, yüksek hibe potansiyeline sahip. Otomotiv ve batarya teknolojilerinde Almanya ev sahipliği önerilmektedir.',
-    },
-    recentActivities: [
-      {
-        id: 'cal-01',
-        schoolId: 'org-oibmtal',
-        coordinatorId: 'coord-cappinno',
-        coordinatorName: 'CAPPINNO Destek Ekibi',
-        activityType: 'PHONE_CALL',
-        title: 'İlk Tanışma ve İhtiyaç Görüşmesi',
-        content:
-          'Okul koordinatörü Metin Bey ile görüşüldü. 15 öğrenci ve 3 öğretmen için Almanya ve İspanya staj talebi mevcut. 2026 KA121 çağrısına dahil edilecek.',
-        previousStatus: 'NEW_REGISTRATION',
-        newStatus: 'MEETING_SCHEDULED',
-        createdAt: '2026-03-20T14:30:00.000Z',
-      },
-    ],
-    createdAt: '2026-03-01T09:00:00.000Z',
-    updatedAt: '2026-03-20T14:30:00.000Z',
-  },
-  {
-    id: 'scs-02',
-    schoolId: 'org-haydarpasa',
-    schoolName: 'Haydarpaşa Mesleki ve Teknik Anadolu Lisesi',
-    schoolOid: 'E10294821',
-    schoolCity: 'İstanbul',
-    contactName: 'Ayşe Kaya',
-    contactEmail: 'a.kaya@haydarpasa.k12.tr',
-    contactPhone: '+90 532 444 3322',
-    accreditationStatus: 'NO',
-    status: 'IN_REVIEW',
-    assignedCoordinatorName: 'CAPPINNO Destek Ekibi',
-    lastContactedAt: '2026-03-18T11:00:00.000Z',
-    inquiriesCount: 1,
-    needAssessment: {
-      s1AccreditationAlignment: 35,
-      s2HostMatchingGap: 75,
-      s3GrantBudgetCapacity: 50,
-      s4ParticipantPrepLevel: 60,
-      s5LearningAgreementQuality: 65,
-      s6RiskAndInclusion: 70,
-      s7ConsortiumSynergy: 85,
-      s8GreenAndDigitalShift: 60,
-      overallReadinessScore: 62,
-      recommendedPath: 'KA122_SHORT_TERM',
-      evaluationSummary:
-        'İlk kez münferit başvuru yapacak okul. Konsorsiyum desteği ve ihtiyaç analizi güçlendirilmelidir.',
-    },
-    recentActivities: [
-      {
-        id: 'cal-02',
-        schoolId: 'org-haydarpasa',
-        coordinatorId: 'coord-cappinno',
-        coordinatorName: 'CAPPINNO Destek Ekibi',
-        activityType: 'ONLINE_MEETING',
-        title: 'KA122 Başvuru Destek Toplantısı',
-        content:
-          'Okulun akreditasyonu olmadığı için kısa dönemli hareketlilik başvuru taslağı üzerinde çalışılıyor. Çevrim içi randevu planlandı.',
-        previousStatus: 'NEW_REGISTRATION',
-        newStatus: 'IN_REVIEW',
-        createdAt: '2026-03-18T11:00:00.000Z',
-      },
-    ],
-    createdAt: '2026-03-05T10:00:00.000Z',
-    updatedAt: '2026-03-18T11:00:00.000Z',
-  },
-  {
-    id: 'scs-03',
-    schoolId: 'org-etimesgut',
-    schoolName: 'Cezeri Yeşil Teknoloji MTAL',
-    schoolOid: 'E10384729',
-    schoolCity: 'Ankara',
-    contactName: 'Bülent Yılmaz',
-    contactEmail: 'b.yilmaz@cezeri.k12.tr',
-    contactPhone: '+90 542 111 2233',
-    accreditationStatus: 'YES',
-    status: 'CONSORTIUM_MATCHED',
-    assignedCoordinatorName: 'CAPPINNO Destek Ekibi',
-    lastContactedAt: '2026-03-22T16:00:00.000Z',
-    inquiriesCount: 3,
-    needAssessment: {
-      s1AccreditationAlignment: 95,
-      s2HostMatchingGap: 90,
-      s3GrantBudgetCapacity: 85,
-      s4ParticipantPrepLevel: 80,
-      s5LearningAgreementQuality: 90,
-      s6RiskAndInclusion: 85,
-      s7ConsortiumSynergy: 90,
-      s8GreenAndDigitalShift: 95,
-      overallReadinessScore: 89,
-      recommendedPath: 'CONSORTIUM_PARTNER',
-      evaluationSummary:
-        'Yeşil beceriler ve yenilenebilir enerjide öncü akredite okul. Doğrudan uluslararası konsorsiyum ortağı yapıldı.',
-    },
-    recentActivities: [
-      {
-        id: 'cal-03',
-        schoolId: 'org-etimesgut',
-        coordinatorId: 'coord-cappinno',
-        coordinatorName: 'CAPPINNO Destek Ekibi',
-        activityType: 'CONSORTIUM_ASSIGNMENT',
-        title: 'Yenilenebilir Enerji Konsorsiyum Eşleşmesi',
-        content:
-          'Okul, Finlandiya ve Almanya ortaklı Yeşil Şebeke Konsorsiyumu havuzuna başarıyla bağlandı.',
-        previousStatus: 'MEETING_SCHEDULED',
-        newStatus: 'CONSORTIUM_MATCHED',
-        createdAt: '2026-03-22T16:00:00.000Z',
-      },
-    ],
-    createdAt: '2026-02-15T11:00:00.000Z',
-    updatedAt: '2026-03-22T16:00:00.000Z',
-  },
-  {
-    id: 'scs-04',
-    schoolId: 'org-bornova',
-    schoolName: 'Bornova Mazhar Zorlu MTAL',
-    schoolOid: 'E10492837',
-    schoolCity: 'İzmir',
-    contactName: 'Selin Aktaş',
-    contactEmail: 's.aktas@mazharzorlu.k12.tr',
-    contactPhone: '+90 533 999 8811',
-    accreditationStatus: 'NO',
-    status: 'NEW_REGISTRATION',
-    assignedCoordinatorName: 'CAPPINNO Destek Ekibi',
-    lastContactedAt: null,
-    inquiriesCount: 1,
-    needAssessment: {
-      s1AccreditationAlignment: 40,
-      s2HostMatchingGap: 80,
-      s3GrantBudgetCapacity: 45,
-      s4ParticipantPrepLevel: 50,
-      s5LearningAgreementQuality: 55,
-      s6RiskAndInclusion: 65,
-      s7ConsortiumSynergy: 80,
-      s8GreenAndDigitalShift: 55,
-      overallReadinessScore: 58,
-      recommendedPath: 'ACCREDITATION_PREP',
-      evaluationSummary:
-        'Endüstriyel otomasyon alanında güçlü ancak akreditasyon hazırlığı ve ev sahibi ağı desteği gerekmektedir.',
-    },
-    recentActivities: [],
-    createdAt: '2026-03-24T08:30:00.000Z',
-    updatedAt: '2026-03-24T08:30:00.000Z',
-  },
-];
+const INITIAL_COORDINATION_RECORDS: SchoolCoordinationRecord[] = [];
 
 let memoryRecords: SchoolCoordinationRecord[] = [...INITIAL_COORDINATION_RECORDS];
 let memoryActivities: CoordinationActivityLog[] = INITIAL_COORDINATION_RECORDS.flatMap(
@@ -262,10 +91,10 @@ export const CoordinationDb = {
           id: `scs-${org.id}`,
           schoolId: org.id,
           schoolName: org.name,
-          schoolOid: org.oid || 'E10000000',
-          schoolCity: org.city || 'Belirtilmemiş',
-          contactName: 'Okul Koordinatörü',
-          contactEmail: 'iletisim@okul.meb.k12.tr',
+          schoolOid: org.oid || '',
+          schoolCity: org.city || '',
+          contactName: typeof org.settings?.userFullName === 'string' ? org.settings.userFullName : '',
+          contactEmail: typeof org.settings?.userEmail === 'string' ? org.settings.userEmail : '',
           contactPhone: null,
           accreditationStatus: org.accreditationStatus,
           status: 'NEW_REGISTRATION',
@@ -373,6 +202,16 @@ export const CoordinationDb = {
       ];
     }
 
+    const realHosts = await OrganisationsDb.getAllHosts().catch(() => []);
+    const matchedHosts = realHosts
+      .filter((h) => h && h.isActive !== false && h.name)
+      .slice(0, 2)
+      .map((h) => ({
+        country: [h.countryCode, h.city].filter(Boolean).join(' - ') || '-',
+        field: h.primarySector || '-',
+        matchReason: h.shortDescription || h.name,
+      }));
+
     return {
       schoolId: record.schoolId,
       schoolName: record.schoolName,
@@ -381,21 +220,9 @@ export const CoordinationDb = {
       recommendedPath: record.needAssessment.recommendedPath,
       primaryActionTitle,
       guidanceNotes,
-      recommendedHosts: [
-        {
-          country: 'Almanya (Münih)',
-          field: 'Endüstri 4.0 & PLC Otomasyon',
-          matchReason: 'Okulun teknik altyapısı ve atölye modernizasyon ihtiyacıyla 92% uyumlu.',
-        },
-        {
-          country: 'Finlandiya (Helsinki)',
-          field: 'Yeşil Beceriler & Eko-Atölye',
-          matchReason: 'Avrupa Komisyonu sürdürülebilirlik önceliğinde tam puan sağlar.',
-        },
-      ],
+      recommendedHosts: matchedHosts,
       eligibleConsortia: [
         'CAPPINNO Akıllı Üretim & VET Konsorsiyumu (2026)',
-        'Marmara & Ege Yeşil Dönüşüm Eğitim Ağı',
       ],
     };
   },

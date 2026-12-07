@@ -1,7 +1,13 @@
 import fs from 'fs/promises';
 import fsSync from 'fs';
 import path from 'path';
-import type { Organisation, AccreditationStatus } from '@mobility-nexus/types';
+import type {
+  Organisation,
+  AccreditationStatus,
+  SectorCode,
+  OrganisationCapability,
+  SectorAccreditationRecord,
+} from '@mobility-nexus/types';
 
 function getDataFilePath(filename: string): string {
   const directPath = path.join(process.cwd(), 'data', filename);
@@ -152,6 +158,7 @@ export const OrganisationsDb = {
         const res = await pool.query(query, [userId]);
         if (res.rows.length > 0) {
           const row = res.rows[0];
+          const settings = row.settings || {};
           return {
             org: {
               id: row.id,
@@ -165,7 +172,11 @@ export const OrganisationsDb = {
               institutionNeed: row.institutionNeed,
               readinessScore: row.readinessScore,
               isActive: row.isActive,
-              settings: row.settings || {},
+              sectors: row.sectors || settings.sectors || ['VET'],
+              capabilities: row.capabilities || settings.capabilities || ['SENDING'],
+              sectorAccreditations:
+                row.sectorAccreditations || settings.sectorAccreditations || {},
+              settings,
               createdAt: row.createdAt,
               updatedAt: row.updatedAt,
             },
@@ -223,6 +234,9 @@ export const OrganisationsDb = {
       accreditationStatus?: AccreditationStatus;
       erasmusPlan?: string;
       institutionNeed?: string;
+      sectors?: SectorCode[];
+      capabilities?: OrganisationCapability[];
+      sectorAccreditations?: Partial<Record<SectorCode, SectorAccreditationRecord>>;
       userId?: string;
       userEmail?: string;
       userFullName?: string;
@@ -242,22 +256,38 @@ export const OrganisationsDb = {
     else if (payload.accreditationStatus === 'NO') readinessScore += 20;
     if (isValidOid) readinessScore += 35;
 
+    const normalizedSectors: SectorCode[] =
+      Array.isArray(payload.sectors) && payload.sectors.length > 0
+        ? payload.sectors
+        : ['VET'];
+    const normalizedCapabilities: OrganisationCapability[] =
+      Array.isArray(payload.capabilities) && payload.capabilities.length > 0
+        ? payload.capabilities
+        : ['SENDING'];
+    const normalizedAccreditations = payload.sectorAccreditations || {};
+
     const newOrg: Organisation = {
       id: orgId,
       name: payload.name,
       slug: slug || 'okul',
       oid: payload.oid || null,
       city: payload.city || null,
-      countryCode: payload.countryCode || 'TR',
+      countryCode: (payload.countryCode || 'TR').toUpperCase(),
       accreditationStatus: payload.accreditationStatus || 'UNKNOWN',
       erasmusPlan: payload.erasmusPlan || null,
       institutionNeed: payload.institutionNeed || null,
       readinessScore,
       isActive: true,
+      sectors: normalizedSectors,
+      capabilities: normalizedCapabilities,
+      sectorAccreditations: normalizedAccreditations,
       settings: {
         userId: payload.userId || null,
         userEmail: payload.userEmail || null,
         userFullName: payload.userFullName || null,
+        sectors: normalizedSectors,
+        capabilities: normalizedCapabilities,
+        sectorAccreditations: normalizedAccreditations,
       },
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -317,6 +347,133 @@ export const OrganisationsDb = {
 
     await writeOrgsFile(records);
     return newOrg;
+  },
+
+  /**
+   * Partially updates an existing organisation (roles/capabilities, sectors, accreditations, profile fields)
+   */
+  async updateOrganisation(
+    orgId: string,
+    patch: Partial<{
+      name: string;
+      oid: string | null;
+      city: string | null;
+      countryCode: string;
+      accreditationStatus: AccreditationStatus;
+      erasmusPlan: string | null;
+      institutionNeed: string | null;
+      sectors: SectorCode[];
+      capabilities: OrganisationCapability[];
+      sectorAccreditations: Partial<Record<SectorCode, SectorAccreditationRecord>>;
+      userId: string;
+    }>
+  ): Promise<Organisation | null> {
+    const records = await readOrgsFile();
+    const existingIndex = records.findIndex(
+      (r) =>
+        r.org.id === orgId ||
+        (patch.userId && r.userId === patch.userId)
+    );
+
+    if (existingIndex < 0) {
+      return null;
+    }
+
+    const currentRecord = records[existingIndex];
+    const prev = currentRecord.org;
+
+    const nextName = patch.name !== undefined ? patch.name : prev.name;
+    const nextCity = patch.city !== undefined ? patch.city : prev.city;
+    const nextOid = patch.oid !== undefined ? patch.oid : prev.oid;
+    const nextCountryCode = patch.countryCode
+      ? patch.countryCode.toUpperCase()
+      : prev.countryCode;
+    const nextAccStatus = patch.accreditationStatus ?? prev.accreditationStatus;
+
+    const nextSectors: SectorCode[] =
+      Array.isArray(patch.sectors) && patch.sectors.length > 0
+        ? patch.sectors
+        : prev.sectors && prev.sectors.length > 0
+          ? prev.sectors
+          : ['VET'];
+
+    const nextCapabilities: OrganisationCapability[] =
+      Array.isArray(patch.capabilities) && patch.capabilities.length > 0
+        ? patch.capabilities
+        : prev.capabilities && prev.capabilities.length > 0
+          ? prev.capabilities
+          : ['SENDING'];
+
+    const nextAccreditations =
+      patch.sectorAccreditations !== undefined
+        ? patch.sectorAccreditations
+        : prev.sectorAccreditations || {};
+
+    const isValidOid = Boolean(nextOid && /^E10[0-9]{5,7}$/i.test(nextOid.trim()));
+    let readinessScore = 0;
+    if (nextName && nextName.trim().length >= 3 && nextCity && nextCity.trim().length >= 2) {
+      readinessScore += 30;
+    }
+    if (nextAccStatus === 'YES') readinessScore += 35;
+    else if (nextAccStatus === 'NO') readinessScore += 20;
+    if (isValidOid) readinessScore += 35;
+
+    const updatedOrg: Organisation = {
+      ...prev,
+      name: nextName,
+      oid: nextOid,
+      city: nextCity,
+      countryCode: nextCountryCode,
+      accreditationStatus: nextAccStatus,
+      erasmusPlan: patch.erasmusPlan !== undefined ? patch.erasmusPlan : prev.erasmusPlan,
+      institutionNeed: patch.institutionNeed !== undefined ? patch.institutionNeed : prev.institutionNeed,
+      readinessScore,
+      sectors: nextSectors,
+      capabilities: nextCapabilities,
+      sectorAccreditations: nextAccreditations,
+      settings: {
+        ...(prev.settings || {}),
+        sectors: nextSectors,
+        capabilities: nextCapabilities,
+        sectorAccreditations: nextAccreditations,
+      },
+      updatedAt: new Date().toISOString(),
+    };
+
+    try {
+      const pool = await getPgPool();
+      if (pool) {
+        await pool.query(
+          `UPDATE organisation
+           SET name = $1, oid = $2, city = $3, country_code = $4,
+               accreditation_status = $5, erasmus_plan = $6, institution_need = $7,
+               readiness_score = $8, settings = $9, updated_at = NOW()
+           WHERE id::text = $10 OR slug = $11`,
+          [
+            updatedOrg.name,
+            updatedOrg.oid,
+            updatedOrg.city,
+            updatedOrg.countryCode,
+            updatedOrg.accreditationStatus,
+            updatedOrg.erasmusPlan,
+            updatedOrg.institutionNeed,
+            updatedOrg.readinessScore,
+            JSON.stringify(updatedOrg.settings),
+            orgId,
+            updatedOrg.slug,
+          ]
+        );
+      }
+    } catch (err) {
+      console.warn('[OrganisationsDb] PG update failed, persisting to file:', err);
+    }
+
+    records[existingIndex] = {
+      ...currentRecord,
+      org: updatedOrg,
+    };
+    await writeOrgsFile(records);
+    return updatedOrg;
   },
 
   /**

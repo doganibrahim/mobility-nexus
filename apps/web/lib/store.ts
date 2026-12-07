@@ -27,7 +27,14 @@ export interface MobilityInquiry {
   schoolOid: string;
   schoolContactName?: string;
   schoolContactEmail?: string;
-  projectType: 'KA121' | 'KA122';
+  projectType:
+    | 'KA121'
+    | 'KA122'
+    | 'KA131-HED'
+    | 'KA151-YOU'
+    | 'KA152-YOU'
+    | 'KA153-YOU'
+    | 'KA154-YOU';
   // Target Host details
   hostId: string;
   hostName: string;
@@ -45,79 +52,29 @@ export interface MobilityInquiry {
     meals: boolean;
     transfers: boolean;
   };
+  youthGroupDetails?: {
+    youthActionCode?: 'KA151-YOU' | 'KA152-YOU' | 'KA153-YOU' | 'KA154-YOU';
+    groupSize: number;
+    ageRange?: string;
+    groupLeaderName?: string;
+    groupLeaderAge?: number;
+    groupLeaderEmail?: string;
+    apvRequested?: boolean;
+  };
+  hedTraineeshipDetails?: {
+    studyCycle: 'SHORT_CYCLE' | 'BACHELOR' | 'MASTER' | 'DOCTORAL' | 'RECENT_GRADUATE';
+    traineeshipMode: 'LONG_TERM_SMP' | 'SHORT_TERM_DOCTORAL' | 'BLENDED_BIP';
+    durationMonths?: number;
+    iscedFCode?: string;
+    escoSkills?: string[];
+    echeCode?: string;
+    erasmusCode?: string;
+    olaRequired?: boolean;
+  };
   notes?: string;
   status: 'PENDING' | 'ACCEPTED' | 'REVISED' | 'DECLINED';
   hostReplyNote?: string;
 }
-
-export const createDemoInquiries = (locale: string): MobilityInquiry[] => {
-  const isEn = locale === 'en';
-  return [
-    {
-      id: 'inq-mock-kapadokya',
-      createdAt: '2026-09-10T10:30:00Z',
-      isMock: true,
-      schoolName: isEn ? 'Kapadokya Technical High School [MOCK]' : 'Kapadokya Teknik Lisesi [MOCK]',
-      schoolCity: 'Nevşehir / Kapadokya',
-      schoolOid: 'E10999001',
-      schoolContactName: 'Ahmet Yılmaz',
-      schoolContactEmail: 'proje@kapadokyateknik.k12.tr',
-      projectType: 'KA121',
-      hostId: 'demo-host-berlin',
-      hostName: isEn ? 'Berlin VET Training Solutions GmbH' : 'Berlin VET Eğitim Çözümleri GmbH',
-      hostCountry: 'DE',
-      vetField: isEn ? 'Information & Communication Technologies (ICT / Cybersecurity)' : 'Bilişim Teknolojileri & Siber Güvenlik',
-      iscedCode: '0613',
-      participantCount: 6,
-      accompanyingPersonsCount: 1,
-      durationDays: 14,
-      targetStartDate: '2026-10-12',
-      targetEndDate: '2026-10-25',
-      logisticsRequired: {
-        accommodation: true,
-        meals: true,
-        transfers: false,
-      },
-      notes: isEn
-        ? 'Our accredited VET school seeks a 14-day internship placement for 6 cybersecurity students and 1 accompanying teacher. We require local workshop mentoring.'
-        : 'KA121 akredite meslek lisemizden 6 siber güvenlik öğrencisi ve 1 refakatçi öğretmen için 14 günlük işletme stajı planlamaktayız. Pratik atölye eğitimi ve İngilizce/Almanca mentorluk desteği talep ediyoruz.',
-      status: 'PENDING',
-    },
-    {
-      id: 'inq-mock-seyrek',
-      createdAt: '2026-09-08T14:15:00Z',
-      isMock: true,
-      schoolName: isEn ? 'Seyrek Technical High School [MOCK]' : 'Seyrek Teknik Lisesi [MOCK]',
-      schoolCity: 'İzmir / Seyrek',
-      schoolOid: 'E10999002',
-      schoolContactName: 'Merve Demir',
-      schoolContactEmail: 'erasmus@seyrekteknik.k12.tr',
-      projectType: 'KA122',
-      hostId: 'demo-host-berlin',
-      hostName: isEn ? 'Berlin VET Training Solutions GmbH' : 'Berlin VET Eğitim Çözümleri GmbH',
-      hostCountry: 'DE',
-      vetField: isEn ? 'Industrial Automation & Mechatronics' : 'Endüstriyel Otomasyon & Mekatronik',
-      iscedCode: '0714',
-      participantCount: 4,
-      accompanyingPersonsCount: 1,
-      durationDays: 21,
-      targetStartDate: '2026-11-02',
-      targetEndDate: '2026-11-22',
-      logisticsRequired: {
-        accommodation: true,
-        meals: true,
-        transfers: true,
-      },
-      notes: isEn
-        ? 'KA122 short-term mobility proposal for 4 industrial automation students. Initial Letter of Intent (LoI) approved by host.'
-        : 'KA122 kısa dönemli hareketlilik kapsamında 4 mekatronik öğrencimizin PLC ve robotik hatlar üzerinde staj yapması hedeflenmektedir. Kurumunuzdan ön kabul mektubu alınmıştır.',
-      status: 'ACCEPTED',
-      hostReplyNote: isEn
-        ? 'Letter of Intent (LoI) signed. We confirm capacity for 4 students during November 2026.'
-        : 'Ön kabul onaylandı. Kasım 2026 dönemi için 4 öğrenci kontenjanı rezerve edildi.',
-    },
-  ];
-};
 
 export interface AppState {
   // 1. School Profile
@@ -216,6 +173,7 @@ export interface AppState {
     role?: 'ORG_ADMIN' | 'MEMBER' | 'VIEWER',
   ) => void;
   setCurrentHost: (host: any) => void;
+  linkHostProfile: (host: any) => void;
 
   // 9. Mobility Inquiries State (Sending & Receiving)
   inquiries: MobilityInquiry[];
@@ -248,8 +206,6 @@ export interface AppState {
   // Actions
   initFromStorage: () => void;
   clearOrg: () => void;
-  loadDemoData: (locale: string) => void;
-  loadHostDemoData: (locale: string) => void;
   resetData: () => void;
 }
 
@@ -326,18 +282,21 @@ export const useAppStore = create<AppState>((set, get) => ({
   ...initialEmptyState,
 
   setCurrentOrg: (org, role = 'ORG_ADMIN') => {
+    const canHost = Boolean(org?.capabilities?.includes?.('HOSTING'));
     if (typeof window !== 'undefined') {
       try {
         localStorage.setItem(
           'em_current_org',
           JSON.stringify({ org, role }),
         );
-        localStorage.removeItem('em_current_host');
+        if (!canHost) {
+          localStorage.removeItem('em_current_host');
+        }
       } catch {}
     }
     return set((state) => ({
       currentOrg: org,
-      currentHost: null,
+      currentHost: canHost ? state.currentHost : null,
       orgType: 'SCHOOL',
       userRole: role,
       isOnboarded: true,
@@ -387,6 +346,22 @@ export const useAppStore = create<AppState>((set, get) => ({
       orgType: 'HOST',
       userRole: 'ORG_ADMIN',
       isOnboarded: true,
+    }));
+  },
+
+  linkHostProfile: (host) => {
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem(
+          'em_current_host',
+          JSON.stringify({ host }),
+        );
+      } catch {}
+    }
+    return set((state) => ({
+      currentHost: host,
+      isOnboarded: true,
+      orgType: state.currentOrg ? state.orgType || 'SCHOOL' : 'HOST',
     }));
   },
 
@@ -522,18 +497,28 @@ export const useAppStore = create<AppState>((set, get) => ({
   initFromStorage: () => {
     if (typeof window !== 'undefined') {
       try {
-        // Restore Inquiries
+        // Restore Inquiries (strip any legacy mock inquiries from previous sessions)
         const storedInquiries = localStorage.getItem('em_inquiries') || localStorage.getItem('cappinno_inquiries');
         if (storedInquiries) {
           const parsedInquiries = JSON.parse(storedInquiries);
-          if (Array.isArray(parsedInquiries) && parsedInquiries.length > 0) {
-            set(() => ({ inquiries: parsedInquiries }));
+          if (Array.isArray(parsedInquiries)) {
+            const realInquiries = parsedInquiries.filter(
+              (inq: any) => !inq?.isMock && !String(inq?.id || '').startsWith('inq-mock-'),
+            );
+            if (realInquiries.length !== parsedInquiries.length) {
+              localStorage.setItem('em_inquiries', JSON.stringify(realInquiries));
+            }
+            if (realInquiries.length > 0) {
+              set(() => ({ inquiries: realInquiries }));
+            }
           }
         }
         const storedHost = localStorage.getItem('em_current_host') || localStorage.getItem('cappinno_current_host');
         if (storedHost) {
           const { host } = JSON.parse(storedHost);
-          if (host && host.name) {
+          if (host && host.id === 'demo-host-berlin') {
+            localStorage.removeItem('em_current_host');
+          } else if (host && host.name) {
             set(() => ({
               currentHost: host,
               currentOrg: null,
@@ -722,6 +707,15 @@ export const useAppStore = create<AppState>((set, get) => ({
         state.applicationDraft.activityDetails.standardDurationDays ??
         14;
 
+      const isKa151 = formType === 'KA151';
+      const isKa152 = formType === 'KA152';
+      const isKa153 = formType === 'KA153';
+      const isKa154 = formType === 'KA154';
+      const youAccCode =
+        state.currentOrg?.sectorAccreditations?.YOU?.accreditationCode ||
+        state.currentHost?.sectorAccreditations?.YOU?.accreditationCode ||
+        '';
+
       const nextDraft: ApplicationDraftState = {
         ...state.applicationDraft,
         formType,
@@ -729,13 +723,43 @@ export const useAppStore = create<AppState>((set, get) => ({
         context: {
           ...state.applicationDraft.context,
           formType,
-          applicantName: state.schoolProfile.schoolName || state.applicationDraft.context.applicantName,
-          applicantOid: state.schoolProfile.oid || state.applicationDraft.context.applicantOid,
-          applicantCity: state.schoolProfile.city || state.applicationDraft.context.applicantCity,
-          accreditationCode: state.schoolProfile.accredited === 'yes' ? '2021-1-TR01-KA120-VET-000000' : state.applicationDraft.context.accreditationCode,
-          projectDurationMonths: state.eligibilityGatekeeper.projectDurationMonths || state.applicationDraft.context.projectDurationMonths,
-          pastKa122Count: state.eligibilityGatekeeper.pastKa122GrantsCount || state.applicationDraft.context.pastKa122Count,
-          projectTitle: state.applicationDraft.context.projectTitle || (state.schoolProfile.schoolName ? `${state.schoolProfile.schoolName} Mesleki Hareketlilik Projesi` : ''),
+          ...(isKa151 ? { sectorCode: 'YOU' as const, actionCode: 'KA151-YOU' as const } : {}),
+          ...(isKa152 ? { sectorCode: 'YOU' as const, actionCode: 'KA152-YOU' as const } : {}),
+          ...(isKa153 ? { sectorCode: 'YOU' as const, actionCode: 'KA153-YOU' as const } : {}),
+          ...(isKa154 ? { sectorCode: 'YOU' as const, actionCode: 'KA154-YOU' as const } : {}),
+          applicantName:
+            state.currentOrg?.name ||
+            state.schoolProfile.schoolName ||
+            state.applicationDraft.context.applicantName,
+          applicantOid:
+            state.currentOrg?.oid ||
+            state.schoolProfile.oid ||
+            state.applicationDraft.context.applicantOid,
+          applicantCity:
+            state.currentOrg?.city ||
+            state.schoolProfile.city ||
+            state.applicationDraft.context.applicantCity,
+          accreditationCode: isKa151
+            ? youAccCode || state.applicationDraft.context.accreditationCode || ''
+            : state.schoolProfile.accredited === 'yes'
+              ? state.currentOrg?.sectorAccreditations?.VET?.accreditationCode ||
+                state.applicationDraft.context.accreditationCode ||
+                ''
+              : state.applicationDraft.context.accreditationCode,
+          projectDurationMonths: isKa151
+            ? state.applicationDraft.context.projectDurationMonths || 15
+            : state.eligibilityGatekeeper.projectDurationMonths ||
+              state.applicationDraft.context.projectDurationMonths,
+          pastKa122Count:
+            state.eligibilityGatekeeper.pastKa122GrantsCount ||
+            state.applicationDraft.context.pastKa122Count,
+          projectTitle:
+            state.applicationDraft.context.projectTitle ||
+            (isKa151
+              ? ''
+              : state.schoolProfile.schoolName
+                ? `${state.schoolProfile.schoolName} Hareketlilik Projesi`
+                : ''),
         },
         needs: state.schoolProfile.institutionNeed
           ? [
@@ -831,6 +855,35 @@ export const useAppStore = create<AppState>((set, get) => ({
   loadDraftDemoPreset: (presetId) => {
     const preset = DRAFT_DEMO_PRESETS.find((p) => p.id === presetId);
     if (!preset) return;
+
+    if (preset.isDemoTemplate) {
+      set((state) => {
+        const activeName = state.currentOrg?.name || state.schoolProfile.schoolName || '';
+        const activeOid = state.currentOrg?.oid || state.schoolProfile.oid || '';
+        const activeCity = state.currentOrg?.city || state.schoolProfile.city || '';
+        const draftWithTimestamp = {
+          ...preset.draftData,
+          context: {
+            ...preset.draftData.context,
+            applicantName: activeName || preset.draftData.context.applicantName,
+            applicantOid: activeOid || preset.draftData.context.applicantOid,
+            applicantCity: activeCity || preset.draftData.context.applicantCity,
+          },
+          lastUpdated: new Date().toISOString(),
+        };
+
+        if (typeof window !== 'undefined') {
+          try {
+            localStorage.setItem('em_application_draft', JSON.stringify(draftWithTimestamp));
+          } catch {}
+        }
+
+        return {
+          applicationDraft: draftWithTimestamp,
+        };
+      });
+      return;
+    }
 
     const currentSchoolOrg = {
       id: `org-${preset.schoolProfile.oid}`,
@@ -929,6 +982,12 @@ export const useAppStore = create<AppState>((set, get) => ({
         ka120ImportedFields: importedFlags,
         context: {
           ...current.context,
+          sectorCode: data.sectorCode || current.context.sectorCode || 'VET',
+          actionCode:
+            data.actionCode ||
+            (data.sectorCode ? (`KA121-${data.sectorCode}` as any) : undefined) ||
+            current.context.actionCode ||
+            'KA121-VET',
           applicantName: data.applicantName?.trim() || current.context.applicantName,
           applicantOid: data.applicantOid?.trim() || current.context.applicantOid,
           applicantCity: data.applicantCity?.trim() || current.context.applicantCity,
@@ -998,143 +1057,6 @@ export const useAppStore = create<AppState>((set, get) => ({
         } catch {}
       }
       return { applicationDraft: nextDraft };
-    });
-  },
-
-  loadDemoData: (locale: string) => {
-    const isEn = locale === 'en';
-    
-    if (typeof window !== 'undefined') {
-      try {
-        localStorage.removeItem('em_current_host');
-      } catch {}
-    }
-
-      const demoOutcomes = generateOutcomes(
-        'teacher',
-        'Endüstriyel PLC Programlama & Robotik',
-        'automation technician / mechatronics technician / industrial electrician'
-      );
-
-      set({
-        currentHost: null,
-        orgType: 'SCHOOL',
-        isOnboarded: true,
-        schoolProfile: {
-          schoolName: isEn ? 'Kapadokya Technical High School [MOCK]' : 'Kapadokya Teknik Lisesi [MOCK]',
-          city: 'Nevşehir',
-          accredited: 'yes',
-          oid: 'E10999001',
-          erasmusPlan: isEn ? 'Enhance teachers and learners competence in Industry 4.0, smart automation, and robotics.' : 'Öğretmen ve öğrencilerin Endüstri 4.0 / dijital üretim ve robotik yetkinliklerini geliştirmek.',
-          institutionNeed: isEn ? 'Our school has established a new PLC lab and requires European job-shadowing for technical staff.' : 'Okulumuzda yeni nesil PLC ve endüstriyel haberleşme laboratuvarı kurulmuş olup, öğretmenlerimizin Avrupa standartlarında pratik işbaşı gözlem ihtiyacı bulunmaktadır.',
-        },
-        participantProfile: {
-          participantType: 'teacher',
-          mobilityGoal: 'JOB_SHADOWING',
-          participantName: isEn ? 'Vocational Teachers Group' : 'Teknik Öğretmen Grubu',
-          language: 70,
-          targetCountries: ['DE', 'NL'],
-          startDate: '2026-10-15',
-          endDate: '2026-10-25',
-          participantCount: 5,
-          accompanyingPersonsCount: 0,
-          ageGroup: '18_plus',
-        },
-        escoIsced: {
-          vetField: 'automation',
-          iscedCode: '0714',
-          iscedName: 'Electronics and automation',
-          escoTerm: 'automation technician / mechatronics technician / industrial electrician',
-          iscoCode: '3115',
-          escoUri: 'http://data.europa.eu/esco/occupation/3115',
-          skills: 'PLC programlama; endüstriyel otomasyon; robotik; arıza tespiti; kontrol sistemleri; önleyici bakım',
-        },
-        competence: {
-          assessmentAnswers: { 1: 4, 2: 4, 3: 3, 4: 5, 5: 4, 6: 4, 7: 4, 8: 4, 9: 3, 10: 4, 11: 4, 12: 4 },
-          competenceScore: 78,
-          assessmentResultMsg: 'Skor: 78/100 | Hedef: 80 | Yetkinlik Farkı: 2 Puan (Yüksek Hazırlık Seviyesi)',
-          assessmentResultType: 'good',
-          targetScore: 80,
-          externalScore: '',
-        },
-        decisionEngine: {
-          decisionResult: null, // Will be computed
-        },
-        eligibilityGatekeeper: {
-          participantCount: 5,
-          projectDurationMonths: 12,
-          pastKa122GrantsCount: 0,
-          mobilityStrategy: 'ad_hoc',
-          eligibilityResult: null,
-        },
-        hostMatching: {
-          hostName: 'Leipzig Vocational Training Center (BSZ 7)',
-          hostCountry: isEn ? 'Germany' : 'Almanya',
-          hostType: 'VET school',
-          hostMetrics: { h1: 85, h2: 80, h3: 85, h4: 70, h5: 75, h6: 70, h7: 85, h8: 80, h9: 90, h10: 80 },
-          hostScoreResult: null, // Will be computed
-        },
-        learningOutcomes: {
-          primaryGap: 'Endüstriyel PLC Programlama & Robotik',
-          technicalOutcome: demoOutcomes.technicalOutcome,
-          transversalOutcome: demoOutcomes.transversalOutcome,
-        },
-      });
-
-      // Also populate application draft for demo using recommended form type (KA121 for accredited school)
-      const targetForm: FormType = get().schoolProfile.accredited === 'yes' ? 'KA121' : 'KA122';
-      get().syncPipelineToDraft(targetForm);
-    },
-
-  loadHostDemoData: (locale: string) => {
-    const isEn = locale === 'en';
-    const demoHost = {
-      id: 'demo-host-berlin',
-      name: isEn ? 'Berlin VET Training Solutions GmbH' : 'Berlin VET Eğitim Çözümleri GmbH',
-      tradingName: 'Berlin VET Academy',
-      organisationType: 'Company',
-      countryCode: 'DE',
-      city: 'Berlin',
-      registeredAddress: 'Friedrichstraße 120, 10117 Berlin',
-      operationalAddress: 'Alexanderplatz 5, 10178 Berlin',
-      yearEstablished: 2017,
-      oid: 'E10345678',
-      picNumber: '948215632',
-      websiteUrl: 'https://berlin-vet-solutions.de',
-      generalEmail: 'contact@berlin-vet-solutions.de',
-      telephone: '+49 30 12345678',
-      primarySector: 'ict',
-      workingLanguages: ['EN', 'DE'],
-      contactPerson: 'Klaus Weber',
-      contactTitle: isEn ? 'Head of International Mobility' : 'Uluslararası Hareketlilik Direktörü',
-      contactEmail: 'k.weber@berlin-vet-solutions.de',
-      verificationStatus: 'VERIFIED',
-      profileCompletenessScore: 85,
-      maxLearnersPerTerm: 6,
-      totalAnnualCapacity: 18,
-      yearsOfExperience: 6,
-      totalParticipantsHosted: 92,
-      consentPublicDisplay: true,
-      activities: ['VET_INTERNSHIP', 'JOB_SHADOWING'],
-    };
-
-    const demoInquiries = createDemoInquiries(locale);
-
-    if (typeof window !== 'undefined') {
-      try {
-        localStorage.setItem('em_current_host', JSON.stringify({ host: demoHost }));
-        localStorage.setItem('em_inquiries', JSON.stringify(demoInquiries));
-        localStorage.removeItem('em_current_org');
-      } catch {}
-    }
-
-    set({
-      currentHost: demoHost,
-      currentOrg: null,
-      orgType: 'HOST',
-      userRole: 'ORG_ADMIN',
-      isOnboarded: true,
-      inquiries: demoInquiries,
     });
   },
 

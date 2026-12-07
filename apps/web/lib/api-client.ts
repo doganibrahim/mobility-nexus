@@ -1,4 +1,10 @@
-import { Organisation, AccreditationStatus } from '@mobility-nexus/types';
+import {
+  Organisation,
+  AccreditationStatus,
+  SectorCode,
+  OrganisationCapability,
+  SectorAccreditationRecord,
+} from '@mobility-nexus/types';
 import { ERASMUS_COUNTRIES } from './countries';
 
 const API_BASE_URL =
@@ -12,6 +18,9 @@ export interface CreateOrgPayload {
   accreditationStatus?: AccreditationStatus;
   erasmusPlan?: string;
   institutionNeed?: string;
+  sectors?: SectorCode[];
+  capabilities?: OrganisationCapability[];
+  sectorAccreditations?: Partial<Record<SectorCode, SectorAccreditationRecord>>;
   userId?: string;
   userEmail?: string;
   userFullName?: string;
@@ -73,10 +82,10 @@ export const apiClient = {
     payload: Partial<CreateOrgPayload>,
   ): Promise<{ data: Organisation; isFallback: boolean }> {
     try {
-      const response = await fetch('/api/organisations', {
-        method: 'POST',
+      const response = await fetch(`/api/organisations/${encodeURIComponent(orgId)}`, {
+        method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...payload, id: orgId }),
+        body: JSON.stringify(payload),
       });
       if (response.ok) {
         const org = await response.json();
@@ -97,7 +106,15 @@ export const apiClient = {
       institutionNeed: payload.institutionNeed || null,
       readinessScore: payload.oid ? 75 : 45,
       isActive: true,
-      settings: { isFallback: true },
+      sectors: payload.sectors,
+      capabilities: payload.capabilities,
+      sectorAccreditations: payload.sectorAccreditations,
+      settings: {
+        isFallback: true,
+        sectors: payload.sectors,
+        capabilities: payload.capabilities,
+        sectorAccreditations: payload.sectorAccreditations,
+      },
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
@@ -300,31 +317,31 @@ export const apiClient = {
       id: payload.id || `host-loc-${Date.now()}`,
       name: payload.name,
       tradingName: payload.tradingName || payload.name,
-      organisationType: payload.organisationType || 'Company',
-      countryCode: payload.countryCode || 'DE',
+      organisationType: payload.organisationType || '',
+      countryCode: payload.countryCode || '',
       city: payload.city,
       address: payload.registeredAddress || payload.address || null,
       registeredAddress: payload.registeredAddress || payload.address || null,
       operationalAddress: payload.operationalAddress || null,
-      yearEstablished: Number(payload.yearEstablished) || 2018,
+      yearEstablished: payload.yearEstablished ? Number(payload.yearEstablished) : undefined,
       oid: payload.oid || null,
       picNumber: payload.picNumber || null,
       websiteUrl: payload.websiteUrl || null,
       generalEmail: payload.generalEmail || null,
       telephone: payload.telephone || payload.contactPhone || null,
       primarySector: payload.primarySector,
-      sectors: payload.sectors || (payload.primarySector ? [payload.primarySector] : ['ict']),
+      sectors: payload.sectors || (payload.primarySector ? [payload.primarySector] : []),
       verificationStatus: 'PENDING',
       contactPerson: payload.contactPerson,
       contactTitle: payload.contactTitle || null,
       contactEmail: payload.contactEmail,
       contactPhone: payload.telephone || payload.contactPhone || null,
-      consentPublicDisplay: payload.consentPublicDisplay ?? true,
-      languages: payload.languages || payload.workingLanguages || ['EN'],
-      workingLanguages: payload.workingLanguages || payload.languages || ['EN'],
-      maxLearnersPerTerm: payload.maxLearnersPerTerm || 4,
-      totalAnnualCapacity: payload.totalAnnualCapacity || 12,
-      activities: payload.activities || ['VET_INTERNSHIP'],
+      consentPublicDisplay: payload.consentPublicDisplay ?? false,
+      languages: payload.languages || payload.workingLanguages || [],
+      workingLanguages: payload.workingLanguages || payload.languages || [],
+      maxLearnersPerTerm: payload.maxLearnersPerTerm ?? 0,
+      totalAnnualCapacity: payload.totalAnnualCapacity ?? 0,
+      activities: payload.activities || [],
       isActive: true,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
