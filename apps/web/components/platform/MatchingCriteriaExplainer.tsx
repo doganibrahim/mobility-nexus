@@ -2,10 +2,65 @@
 
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from '../../lib/i18n';
-import { CLIENT_SEED_HOSTS, evaluateSevenCriteriaClient, evaluateHardFiltersClient } from '../../lib/matching-engine';
+import { ClientHostRecord, evaluateSevenCriteriaClient, evaluateHardFiltersClient } from '../../lib/matching-engine';
 import { MatchHostsRequestDto, MatchingCriterionKey } from '@mobility-nexus/types';
 import { OFFICIAL_VET_ACTIVITIES } from '../../lib/constants';
 import { getCountryFlagLabel } from '../../lib/countries';
+
+const SIMULATOR_EXAMPLE_HOSTS: ClientHostRecord[] = [
+  {
+    id: 'sim-example-de',
+    name: 'Örnek Kurum Profili (Simülatör)',
+    nameEn: 'Illustrative Host Profile (Simulator)',
+    legalName: 'Illustrative Host Profile',
+    tradingName: 'Illustrative Host',
+    organisationType: 'Company',
+    slug: 'sim-example-de',
+    countryCode: 'DE',
+    city: 'Berlin',
+    registeredAddress: 'Sample Address, Berlin, DE',
+    yearEstablished: 2018,
+    oid: '',
+    websiteUrl: '',
+    generalEmail: '',
+    telephone: '',
+    primarySector: 'ict',
+    sectors: ['ict', 'mechatronics'],
+    verificationStatus: 'VERIFIED',
+    profileCompletenessScore: 95,
+    contactPerson: 'Coordinator',
+    contactTitle: 'Mobility Coordinator',
+    contactEmail: '',
+    contactLanguages: ['EN', 'DE'],
+    languages: ['EN', 'DE'],
+    maxLearnersPerTerm: 10,
+    totalAnnualCapacity: 30,
+    activities: ['VET_SHORT_TERM', 'VET_LONG_TERM_PRO', 'STAFF_JOB_SHADOWING'],
+    isActive: true,
+    providesAccommodation: true,
+    accommodationDetails: null,
+    providesMeals: true,
+    mealsDetails: null,
+    providesTransfers: true,
+    transfersDetails: null,
+    acceptsUnder18: true,
+    minDurationDays: 7,
+    maxDurationDays: 90,
+    accessibilityFeatures: { wheelchairAccessible: true, specialDiet: true, visualAid: false },
+    hasKa121: true,
+    hasKa122: true,
+    hasVetLearner: true,
+    hasStaffMobility: true,
+    yearsOfExperience: 5,
+    totalParticipantsHosted: 50,
+    turkishGroupsHosted: 3,
+    turkishParticipantsHosted: 20,
+    emergencyContactPerson: 'Coordinator',
+    emergencyContactPhone: '',
+    shortDescription: 'Eşleştirme kriterlerinin nasıl puanlandığını gösteren örnek simülatör profili.',
+    shortDescriptionEn: 'Illustrative simulator profile demonstrating how matching criteria are scored.',
+  },
+];
 
 export default function MatchingCriteriaExplainer() {
   const { t, locale } = useTranslation();
@@ -24,7 +79,7 @@ export default function MatchingCriteriaExplainer() {
   const [reqWheelchair, setReqWheelchair] = useState<boolean>(false);
 
   // Selected Host for Diagnosis
-  const [selectedHostId, setSelectedHostId] = useState<string>('host-de-technordic');
+  const [selectedHostId, setSelectedHostId] = useState<string>('sim-example-de');
 
   // Active Tab: Explainer vs Simulator
   const [activeTab, setActiveTab] = useState<'overview' | 'simulator'>('simulator');
@@ -61,7 +116,7 @@ export default function MatchingCriteriaExplainer() {
   ]);
 
   const selectedHost = useMemo(() => {
-    return CLIENT_SEED_HOSTS.find((h) => h.id === selectedHostId) || CLIENT_SEED_HOSTS[0];
+    return SIMULATOR_EXAMPLE_HOSTS.find((h) => h.id === selectedHostId) || SIMULATOR_EXAMPLE_HOSTS[0];
   }, [selectedHostId]);
 
   const diagnostics = useMemo(() => {
@@ -463,7 +518,7 @@ export default function MatchingCriteriaExplainer() {
                   onChange={(e) => setSelectedHostId(e.target.value)}
                   className="edu-input text-xs font-bold text-blue-900 bg-white"
                 >
-                  {CLIENT_SEED_HOSTS.map((h) => (
+                  {SIMULATOR_EXAMPLE_HOSTS.map((h) => (
                     <option key={h.id} value={h.id}>
                       {locale === 'en' ? (h.nameEn || h.name) : h.name} ({h.countryCode} - {h.city})
                     </option>

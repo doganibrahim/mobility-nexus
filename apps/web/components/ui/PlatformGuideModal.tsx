@@ -107,13 +107,10 @@ export default function PlatformGuideModal({
         console.warn('LocalStorage write failed:', err);
       }
     }
-    if (role === 'HOST') {
-      store.loadHostDemoData(locale);
-    } else {
-      store.loadDemoData(locale);
-    }
     if (onStartDemo) {
       onStartDemo(role);
+    } else if (typeof window !== 'undefined') {
+      window.location.href = role === 'HOST' ? '/onboarding?role=HOST' : '/school/pipeline';
     }
     onClose();
   };
@@ -321,7 +318,6 @@ export default function PlatformGuideModal({
                 onClick={() => setSelectedTopicId(null)}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition-colors cursor-pointer shrink-0"
               >
-                <span>←</span>
                 <span>{locale === 'en' ? 'Back to Topic Cards' : 'Konu Kartlarına Dön'}</span>
               </button>
             ) : (
@@ -408,7 +404,6 @@ export default function PlatformGuideModal({
                             ? activeTopic.routeLabelEn || 'Go to Page'
                             : activeTopic.routeLabelTr || 'Sayfaya Git'}
                         </span>
-                        <span>→</span>
                       </Link>
                     )}
                     {activeTopic.demoRole && (
@@ -526,7 +521,7 @@ export default function PlatformGuideModal({
                   onClick={() => setSelectedTopicId(null)}
                   className="px-4 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
                 >
-                  ← {locale === 'en' ? 'All Topics' : 'Tüm Konular'}
+                  {locale === 'en' ? 'All Topics' : 'Tüm Konular'}
                 </button>
 
                 {activeTopic.route && (
@@ -540,7 +535,6 @@ export default function PlatformGuideModal({
                         ? activeTopic.routeLabelEn || 'Open Module'
                         : activeTopic.routeLabelTr || 'Modülü Aç'}
                     </span>
-                    <span>→</span>
                   </Link>
                 )}
               </div>
@@ -636,7 +630,6 @@ export default function PlatformGuideModal({
                       <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-blue-700">
                         <span className="group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
                           <span>{locale === 'en' ? 'Learn & Explore Steps' : 'Öğren & Adımları İncele'}</span>
-                          <span>→</span>
                         </span>
                         {topic.route && (
                           <span className="text-[10px] font-mono text-slate-400 font-normal">

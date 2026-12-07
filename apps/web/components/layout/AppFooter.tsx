@@ -19,7 +19,7 @@ export default function AppFooter() {
 
   return (
     <>
-      <footer role="contentinfo" className="border-t border-slate-200 bg-white mt-16 pt-10 pb-20 sm:pb-12 text-slate-600 no-print">
+      <footer role="contentinfo" className="border-t border-slate-200 bg-white mt-16 pt-10 pb-28 sm:pb-24 text-slate-600 no-print">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 border-b border-slate-100 pb-8 mb-6">
             <div className="md:col-span-6 space-y-2.5">
@@ -31,8 +31,8 @@ export default function AppFooter() {
                 />
                 <span className="font-bold text-slate-900 text-sm hidden sm:inline">
                   • {locale === 'tr'
-                    ? 'Erasmus+ Mesleki Eğitim Hareketlilik Platformu'
-                    : 'Mobility Planning and Matching Platform'}
+                    ? 'Çok Sektörlü Erasmus+ Hareketlilik Platformu'
+                    : 'Multi-Sector Erasmus+ Mobility Planning & Matching Platform'}
                 </span>
               </div>
               <p className="text-xs text-slate-500 leading-relaxed max-w-xl">
@@ -45,7 +45,6 @@ export default function AppFooter() {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 hover:bg-blue-100 font-bold text-xs transition-colors shadow-2xs cursor-pointer"
                 >
                   <span>{locale === 'tr' ? 'Danışmanlık İçin Randevu Al' : 'Schedule Consultation'}</span>
-                  <span>→</span>
                 </button>
                 <a
                   href="mailto:info@erasmusmobility.com"
@@ -61,7 +60,7 @@ export default function AppFooter() {
               <div className="text-slate-900 font-bold text-xs mb-1">
                 {locale === 'tr' ? 'Standartlar & Taksonomi' : 'Standards & Taxonomy'}
               </div>
-              <div>• Erasmus+ KA121/KA122 VET</div>
+              <div>• Erasmus+ KA121 / KA122 / KA131 / KA151–KA154</div>
               <div>• ESCO v1.1.1 & ISCED-F 2013</div>
               <div>
                 • {locale === 'tr'
@@ -101,18 +100,18 @@ export default function AppFooter() {
             </div>
             <p className="m-0 text-slate-600 leading-relaxed font-normal">
               {locale === 'tr'
-                ? "ErasmusMobility.com; mesleki eğitim kurumları, meslek liseleri ve Avrupa ev sahibi işletmeleri için geliştirilmiş bağımsız bir planlama, eşleştirme ve resmi evrak hazırlık destek platformudur. ErasmusMobility; Avrupa Birliği, Avrupa Komisyonu, Türkiye Ulusal Ajansı veya herhangi bir ülkenin resmi Erasmus+ Ulusal Otoritesinin resmi bir kuruluşu, iştiraki veya kamu kurumu DEĞİLDİR. 'Erasmus+' ismi ve logosu Avrupa Birliği'nin tescilli ticari markalarıdır. Platform üzerinde sunulan hibe simülasyonları, yetkinlik ölçümleri ve evrak taslakları kurumsal planlama ve kolaylaştırma amaçlı olup; resmi başvuru kabulü, hibe tahsisi ve akreditasyon kararları münhasıran ilgili Ulusal Ajanslar ile Avrupa Komisyonu'nun yetki ve takdirindedir."
-                : "ErasmusMobility.com is an independent digital planning, partner matching, and documentation preparation support platform for vocational institutions and European host enterprises. ErasmusMobility is NOT an official agency, body, or affiliate of the European Union, the European Commission, the Turkish National Agency, or any National Authority. 'Erasmus+' is a registered trademark of the European Union. All grant budget simulations, competence scorecards, and document drafts generated on this platform are for institutional planning and preparatory purposes only; formal accreditation, grant allocation, and project selection decisions rest solely with official National Agencies and the European Commission."}
+                ? "ErasmusMobility.com; okul eğitimi, mesleki eğitim, yetişkin eğitimi, gençlik ve yükseköğretim kurumları ile Avrupa genelindeki ev sahibi ve proje ortağı kuruluşlar için geliştirilmiş bağımsız bir planlama, eşleştirme ve resmi evrak hazırlık destek platformudur. ErasmusMobility; Avrupa Birliği, Avrupa Komisyonu, Türkiye Ulusal Ajansı veya herhangi bir ülkenin resmi Erasmus+ Ulusal Otoritesinin resmi bir kuruluşu, iştiraki veya kamu kurumu DEĞİLDİR. 'Erasmus+' ismi ve logosu Avrupa Birliği'nin tescilli ticari markalarıdır. Platform üzerinde sunulan hibe simülasyonları, yetkinlik ölçümleri ve evrak taslakları kurumsal planlama ve kolaylaştırma amaçlı olup; resmi başvuru kabulü, hibe tahsisi ve akreditasyon kararları münhasıran ilgili Ulusal Ajanslar ile Avrupa Komisyonu'nun yetki ve takdirindedir."
+                : "ErasmusMobility.com is an independent digital planning, partner matching, and documentation preparation support platform for school education, vocational education, adult education, youth, and higher education institutions alongside European host and partner organisations. ErasmusMobility is NOT an official agency, body, or affiliate of the European Union, the European Commission, the Turkish National Agency, or any National Authority. 'Erasmus+' is a registered trademark of the European Union. All grant budget simulations, competence scorecards, and document drafts generated on this platform are for institutional planning and preparatory purposes only; formal accreditation, grant allocation, and project selection decisions rest solely with official National Agencies and the European Commission."}
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-slate-400 sm:pr-48">
-            <div>
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs text-slate-400">
+            <div className="shrink-0">
               {locale === 'tr'
                 ? '© 2026 ErasmusMobility.com • Tüm hakları saklıdır.'
                 : '© 2026 ErasmusMobility.com • All rights reserved.'}
             </div>
-            <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
+            <div className="flex items-center gap-x-5 gap-y-2 flex-wrap">
               <a
                 href="mailto:info@erasmusmobility.com"
                 className="hover:text-blue-700 hover:underline transition-colors font-bold text-slate-700 cursor-pointer inline-flex items-center gap-1"
@@ -120,7 +119,6 @@ export default function AppFooter() {
                 <span>✉️</span>
                 <span>{locale === 'tr' ? 'İletişim: ' : 'Contact: '}info@erasmusmobility.com</span>
               </a>
-              <span>•</span>
               <Link
                 href="/privacy"
                 onClick={(e) => {
@@ -132,7 +130,6 @@ export default function AppFooter() {
               >
                 {locale === 'tr' ? 'KVKK Aydınlatma Metni' : 'GDPR Privacy Policy'}
               </Link>
-              <span>•</span>
               <Link
                 href="/terms"
                 onClick={(e) => {
@@ -144,7 +141,6 @@ export default function AppFooter() {
               >
                 {locale === 'tr' ? 'Kullanım Koşulları ve Açık Rıza' : 'Platform Participation Terms & Consent'}
               </Link>
-              <span>•</span>
               <button
                 type="button"
                 onClick={() => {
@@ -156,7 +152,6 @@ export default function AppFooter() {
               >
                 {locale === 'tr' ? 'Çerez Tercihleri' : 'Cookie Preferences'}
               </button>
-              <span>•</span>
               <Link
                 href="/cookies"
                 onClick={(e) => {
@@ -168,14 +163,12 @@ export default function AppFooter() {
               >
                 {locale === 'tr' ? 'Çerez Politikası' : 'Cookie Policy'}
               </Link>
-              <span>•</span>
               <Link
                 href="/accessibility"
                 className="hover:text-blue-700 hover:underline transition-colors font-medium text-slate-500 cursor-pointer"
               >
                 {locale === 'tr' ? 'Erişilebilirlik' : 'Accessibility'}
               </Link>
-              <span>•</span>
               <button
                 type="button"
                 onClick={() => setIsAppointmentOpen(true)}

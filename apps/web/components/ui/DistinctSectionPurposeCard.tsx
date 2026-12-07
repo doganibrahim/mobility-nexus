@@ -124,9 +124,6 @@ export default function DistinctSectionPurposeCard({
 
                 <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-blue-700 group-hover:text-blue-900">
                   <span>{isTr ? 'Hızlı Erişim' : 'Quick Access'}</span>
-                  <span className="group-hover:translate-x-1 transition-transform">
-                    →
-                  </span>
                 </div>
               </div>
             );

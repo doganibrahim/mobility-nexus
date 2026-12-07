@@ -174,7 +174,6 @@ export default function AdminContentManagerPage() {
               href="/"
               className="inline-flex items-center gap-1 font-bold text-blue-700 hover:text-blue-900 transition-colors"
             >
-              <span>←</span>
               <span>{locale === 'tr' ? 'Ana Sayfa' : 'Home'}</span>
             </Link>
             <span className="text-slate-300">/</span>

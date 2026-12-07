@@ -123,7 +123,6 @@ export default function ContactPage() {
               href="/"
               className="inline-flex items-center gap-1 font-bold text-blue-700 hover:text-blue-900 transition-colors"
             >
-              <span>←</span>
               <span>{locale === 'tr' ? 'Ana Sayfa' : 'Home'}</span>
             </Link>
             <span className="text-slate-300">/</span>
@@ -176,7 +175,6 @@ export default function ContactPage() {
               className="px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs transition-colors shadow-xs flex items-center gap-2"
             >
               <span>{locale === 'tr' ? 'Ücretsiz Online Randevu Planlayın (30 Dk)' : 'Schedule Free Online Consultation (30 Min)'}</span>
-              <span>→</span>
             </button>
 
             <span className="text-xs text-slate-500 hidden sm:inline">
@@ -277,7 +275,6 @@ export default function ContactPage() {
                 className="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors shadow-xs flex items-center justify-center gap-2"
               >
                 <span>{locale === 'tr' ? 'Randevu Takvimini Aç' : 'Open Calendar'}</span>
-                <span>→</span>
               </button>
             </div>
 

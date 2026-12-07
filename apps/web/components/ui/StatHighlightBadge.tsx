@@ -115,7 +115,6 @@ export default function StatHighlightBadge({
             className={`font-bold inline-flex items-center gap-1 transition-colors ${styles.link}`}
           >
             <span>{linkLabel}</span>
-            <span>→</span>
           </Link>
         )}
       </div>

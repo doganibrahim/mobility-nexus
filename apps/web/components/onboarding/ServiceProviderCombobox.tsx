@@ -362,7 +362,7 @@ export default function ServiceProviderCombobox({
                     </span>
                   </span>
                   <span className="text-[11px] text-slate-400 font-normal">
-                    {locale === 'tr' ? 'Serbest Giriş →' : 'Custom Entry →'}
+                    {locale === 'tr' ? 'Serbest Giriş' : 'Custom Entry'}
                   </span>
                 </li>
               )}

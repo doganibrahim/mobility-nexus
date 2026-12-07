@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useUser } from '@clerk/nextjs';
 import AppHeader from '../components/layout/AppHeader';
 import AppFooter from '../components/layout/AppFooter';
@@ -16,6 +17,7 @@ import { useTranslation } from '../lib/i18n';
 import { useAppStore } from '../lib/store';
 
 export default function Home() {
+  const router = useRouter();
   const { t, locale } = useTranslation();
   const store = useAppStore();
 
@@ -150,68 +152,23 @@ export default function Home() {
         </div>
       )}
 
-      {/* Guest Role Exploration & Demo Bar (For unauthenticated visitors) */}
+      {/* Guest Quick Navigation Bar (For unauthenticated visitors) */}
       {!isSignedIn && (
         <div className="bg-white border-b-2 border-slate-200 px-4 sm:px-6 py-2.5 no-print">
           <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-blue-100 text-blue-900 border border-blue-200">
-                <span>🔍</span>
-                <span>{locale === 'tr' ? 'Keşif ve Demo Modu' : 'Guest Exploration'}</span>
+                <span>🌍</span>
+                <span>{locale === 'tr' ? 'Erasmus+ Çok Sektörlü KA1 Planlama Ağı' : 'Erasmus+ Multi-Sector KA1 Planning Network'}</span>
               </span>
               <span className="text-xs text-slate-600 hidden md:inline">
                 {locale === 'tr'
-                  ? 'Giriş kapılarını inceleyebilir veya kurumsal panelleri canlı veriyle deneyimleyebilirsiniz:'
-                  : 'Explore entry gateways or preview institutional dashboards with demo data:'}
+                  ? 'Giriş kapılarından okul veya ev sahibi kurum akışını başlatabilirsiniz:'
+                  : 'Start your school or host organisation workflow from the portals below:'}
               </span>
             </div>
 
-            <div className="grid grid-cols-2 xs:flex xs:items-center gap-2 flex-wrap">
-              <button
-                type="button"
-                onClick={() => setGuestMode('GATEWAY')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                  guestMode === 'GATEWAY'
-                    ? 'bg-slate-900 text-white shadow-xs'
-                    : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200'
-                }`}
-              >
-                <span>🚪</span>
-                <span>{locale === 'tr' ? 'Giriş Kapıları' : 'Gateways'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setGuestMode('SCHOOL');
-                  store.loadDemoData(locale);
-                }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                  guestMode === 'SCHOOL'
-                    ? 'bg-blue-600 text-white shadow-xs'
-                    : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200'
-                }`}
-              >
-                <span>🏛️</span>
-                <span>{locale === 'tr' ? 'Okul Paneli' : 'School View'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setGuestMode('HOST');
-                  store.loadHostDemoData(locale);
-                }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                  guestMode === 'HOST'
-                    ? 'bg-emerald-600 text-white shadow-xs'
-                    : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200'
-                }`}
-              >
-                <span>🏢</span>
-                <span>{locale === 'tr' ? 'Ev Sahibi Paneli' : 'Host View'}</span>
-              </button>
-
+            <div className="flex items-center gap-2 flex-wrap">
               <Link
                 href="/guide"
                 className="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-900 border border-slate-200 transition-all flex items-center justify-center gap-1.5"
@@ -222,10 +179,9 @@ export default function Home() {
 
               <Link
                 href="/school/pipeline"
-                className="col-span-2 xs:col-auto px-3 py-1.5 rounded-lg text-xs font-black bg-blue-600 hover:bg-blue-700 text-white transition-all shadow-xs flex items-center justify-center gap-1.5"
+                className="px-3 py-1.5 rounded-lg text-xs font-black bg-blue-600 hover:bg-blue-700 text-white transition-all shadow-xs flex items-center justify-center gap-1.5"
               >
                 <span>{locale === 'tr' ? 'Hareketliliğinizi Planlayın' : 'Plan Your Mobility'}</span>
-                <span>→</span>
               </Link>
             </div>
           </div>
@@ -257,24 +213,17 @@ export default function Home() {
           <PlatformGuideView
             showHeaderBanner={true}
             onSelectRole={(role) => {
-              setGuestMode(role);
-              if (role === 'HOST') {
-                store.loadHostDemoData(locale);
-              } else {
-                store.loadDemoData(locale);
-              }
+              router.push(role === 'HOST' ? '/onboarding?role=HOST' : '/school/pipeline');
             }}
           />
         ) : (
           /* VIEW 5: DUAL ACTION GATEWAYS (DEFAULT FOR GUESTS) */
           <DualActionGateways
             onSelectSchoolDemo={() => {
-              store.loadDemoData(locale);
-              setGuestMode('SCHOOL');
+              router.push('/school/pipeline');
             }}
             onSelectHostDemo={() => {
-              store.loadHostDemoData(locale);
-              setGuestMode('HOST');
+              router.push('/onboarding?role=HOST');
             }}
             onOpenDirectory={handleOpenDirectoryModal}
           />

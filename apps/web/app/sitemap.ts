@@ -1,4 +1,5 @@
 import { MetadataRoute } from 'next';
+import { INFORMATIONAL_PROGRAMME_SLUGS } from '../lib/informational-programmes-data';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://www.erasmusmobility.com';
@@ -10,6 +11,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/marketplace', changeFrequency: 'daily', priority: 0.9 },
     { path: '/guide', changeFrequency: 'weekly', priority: 0.8 },
     { path: '/library', changeFrequency: 'weekly', priority: 0.8 },
+    ...INFORMATIONAL_PROGRAMME_SLUGS.map((slug) => ({
+      path: `/library/programmes/${slug}`,
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    })),
     { path: '/news-and-events', changeFrequency: 'daily', priority: 0.8 },
     { path: '/about', changeFrequency: 'monthly', priority: 0.7 },
     { path: '/contact', changeFrequency: 'monthly', priority: 0.7 },

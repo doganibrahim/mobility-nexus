@@ -60,12 +60,14 @@ export default function ProgrammesModal({
               </div>
               <div>
                 <h2 className="text-xl font-extrabold text-slate-950 tracking-tight m-0" id="modal-title">
-                  {locale === 'tr' ? 'Erasmus+ Mesleki Eğitim (VET) Programları' : 'Erasmus+ VET Programmes'}
+                  {locale === 'tr'
+                    ? 'Erasmus+ Çok Sektörlü Hareketlilik Programları (KA120 / KA121 / KA122 / KA131 / KA152)'
+                    : 'Erasmus+ Multi-Sector Mobility Programmes (KA120 / KA121 / KA122 / KA131 / KA152)'}
                 </h2>
                 <p className="text-xs text-slate-500 m-0 mt-0.5">
                   {locale === 'tr'
-                    ? 'KA120 Akreditasyon, KA121 ve KA122 proje türleri, uygunluk kuralları ve başvuru kriterleri'
-                    : 'KA120 Accreditation, KA121 and KA122 project types, eligibility criteria and standards'}
+                    ? 'VET, Okul Eğitimi (SCH), Yetişkin Eğitimi (ADU), Gençlik (YOU) ve Yükseköğretim (HED) için uygunluk kuralları ve akreditasyon yapısı'
+                    : 'Eligibility rules and accreditation framework across VET, School (SCH), Adult (ADU), Youth (YOU), and Higher Education (HED)'}
                 </p>
               </div>
             </div>

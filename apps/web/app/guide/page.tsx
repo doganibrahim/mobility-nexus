@@ -22,12 +22,7 @@ export default function GuidePage() {
   }, [locale]);
 
   const handleRoleSelection = (role: 'SCHOOL' | 'HOST') => {
-    if (role === 'HOST') {
-      store.loadHostDemoData(locale);
-    } else {
-      store.loadDemoData(locale);
-    }
-    router.push(`/?view=${role}`);
+    router.push(role === 'HOST' ? '/onboarding?role=HOST' : '/school/pipeline');
   };
 
   return (
@@ -42,7 +37,6 @@ export default function GuidePage() {
               href="/"
               className="font-bold text-blue-700 hover:text-blue-900 flex items-center gap-1 transition-colors"
             >
-              <span>←</span>
               <span>{locale === 'tr' ? 'Ana Sayfa' : 'Home'}</span>
             </Link>
             <span className="text-slate-300">/</span>

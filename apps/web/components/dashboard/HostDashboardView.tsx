@@ -6,6 +6,7 @@ import { useTranslation } from '../../lib/i18n';
 import HostPortfolioModal from '../host/HostPortfolioModal';
 import HostVerificationModal from '../host/HostVerificationModal';
 import HostInquiriesSection from './HostInquiriesSection';
+import { HostDemandPoolOpportunitiesSection } from '../demand-pool/HostDemandPoolOpportunitiesSection';
 import StatHighlightBadge from '../ui/StatHighlightBadge';
 import RoleThemedCard from '../ui/RoleThemedCard';
 import StatusAccentBadge from '../ui/StatusAccentBadge';
@@ -116,18 +117,6 @@ export default function HostDashboardView({
             </Link>
             <button
               type="button"
-              onClick={() => {
-                store.clearOrg();
-                store.loadDemoData(locale);
-              }}
-              className="px-4 py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-900 border-2 border-blue-200 text-xs font-bold rounded-xl transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
-              title={locale === 'tr' ? 'Okul / Gönderen Kurum Görünümüne Geç' : 'Switch to School View'}
-            >
-              <span>🏛️</span>
-              <span>{locale === 'tr' ? 'Okul Moduna Geç' : 'Switch to School'}</span>
-            </button>
-            <button
-              type="button"
               onClick={() => setIsPortfolioModalOpen(true)}
               className="px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-800 border-2 border-slate-300 text-xs font-bold rounded-xl transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
             >
@@ -209,6 +198,9 @@ export default function HostDashboardView({
       {/* 3. Incoming Mobility Inquiries (Cross-Role Sync & Demo Requests) */}
       <HostInquiriesSection hostId={host.id} />
 
+      {/* 3b. Open Demand Pool Opportunities matching this Host (PKG-EXP-22) */}
+      <HostDemandPoolOpportunitiesSection host={host} locale={locale} />
+
       {/* 4. Management Cards Grid (Color-Blocked Role Cards) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Card 1: Tier 2 Portfolio */}
@@ -229,7 +221,7 @@ export default function HostDashboardView({
               onClick={() => setIsPortfolioModalOpen(true)}
               className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs rounded-xl transition-colors shadow-2xs cursor-pointer"
             >
-              {t.hostDashboard.stage2Btn} →
+              {t.hostDashboard.stage2Btn}
             </button>
           }
         >
@@ -275,7 +267,7 @@ export default function HostDashboardView({
               onClick={() => setIsVerificationModalOpen(true)}
               className="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs rounded-xl transition-colors shadow-2xs cursor-pointer"
             >
-              {t.hostDashboard.stage3Btn} →
+              {t.hostDashboard.stage3Btn}
             </button>
           }
         >
@@ -348,7 +340,7 @@ export default function HostDashboardView({
               href="/onboarding?edit=true"
               className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-xl transition-colors shadow-2xs text-center block cursor-pointer"
             >
-              {locale === 'tr' ? 'Kapasiteyi Güncelle' : 'Update Capacity'} →
+              {locale === 'tr' ? 'Kapasiteyi Güncelle' : 'Update Capacity'}
             </Link>
           }
         >

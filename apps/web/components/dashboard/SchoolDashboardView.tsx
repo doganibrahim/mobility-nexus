@@ -8,6 +8,7 @@ import SystemKpiCard from '../gateway/SystemKpiCard';
 import StatHighlightBadge from '../ui/StatHighlightBadge';
 import RoleThemedCard from '../ui/RoleThemedCard';
 import StatusAccentBadge from '../ui/StatusAccentBadge';
+import { SchoolDemandOffersSection } from '../demand-pool/SchoolDemandOffersSection';
 
 interface SchoolDashboardViewProps {
   isSimulated?: boolean;
@@ -66,10 +67,10 @@ export default function SchoolDashboardView({
   const displayName =
     schoolName ||
     store.currentOrg?.name ||
-    (locale === 'tr' ? 'Mesleki ve Teknik Anadolu Lisesi' : 'Vocational & Technical High School');
+    (locale === 'tr' ? 'Kurum Profili Tamamlanmadı' : 'School Profile Incomplete');
 
-  const displayCity = city || store.currentOrg?.city || (locale === 'tr' ? 'İstanbul' : 'Istanbul');
-  const displayOid = oid || store.currentOrg?.oid || 'E10389241';
+  const displayCity = city || store.currentOrg?.city || '';
+  const displayOid = oid || store.currentOrg?.oid || (locale === 'tr' ? 'Belirtilmedi' : 'Not specified');
 
   return (
     <div className="space-y-8 animate-fadeIn">
@@ -112,7 +113,7 @@ export default function SchoolDashboardView({
               {displayName}
             </h1>
             <p className="text-sm text-slate-600 m-0 leading-relaxed font-medium">
-              {displayCity}, {locale === 'tr' ? 'Türkiye' : 'Turkey'} • OID: <strong className="font-mono text-slate-900">{displayOid}</strong> • {locale === 'tr' ? 'Alan' : 'VET Field'}: <strong className="text-slate-900">{vetField || (locale === 'tr' ? 'Mekatronik & Otomasyon' : 'Mechatronics & Automation')}</strong>
+              {displayCity ? `${displayCity}, ${locale === 'tr' ? 'Türkiye' : 'Turkey'} • ` : ''}OID: <strong className="font-mono text-slate-900">{displayOid}</strong> • {locale === 'tr' ? 'Alan' : 'VET Field'}: <strong className="text-slate-900">{vetField || (locale === 'tr' ? 'Belirtilmedi' : 'Not specified')}</strong>
             </p>
           </div>
 
@@ -131,7 +132,6 @@ export default function SchoolDashboardView({
               className="px-5 py-2.5 bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold rounded-xl transition-all shadow-sm flex items-center gap-2 cursor-pointer"
             >
               <span>{locale === 'tr' ? '5 Adımlı Planlama Başlat' : 'Start 5-Step Pipeline'}</span>
-              <span>→</span>
             </Link>
           </div>
         </div>
@@ -155,7 +155,7 @@ export default function SchoolDashboardView({
         />
 
         <StatHighlightBadge
-          value={`${participantCount || 4}`}
+          value={`${participantCount || 0}`}
           label={locale === 'tr' ? 'Katılımcı Havuzu' : 'Participant Pool'}
           sublabel={
             participantType === 'staff'
@@ -185,9 +185,9 @@ export default function SchoolDashboardView({
         />
 
         <StatHighlightBadge
-          value={competenceScore !== null && competenceScore !== undefined ? `${competenceScore} / 100` : '82 / 100'}
+          value={competenceScore !== null && competenceScore !== undefined ? `${competenceScore} / 100` : '- / 100'}
           label={locale === 'tr' ? 'Yetkinlik & Karar Skoru' : 'Competence & Readiness'}
-          sublabel={`${locale === 'tr' ? 'Hedef Skor' : 'Target'}: ${targetScore || 85} • ISCED: ${iscedCode || '0714'}`}
+          sublabel={`${locale === 'tr' ? 'Hedef Skor' : 'Target'}: ${targetScore || '-'} • ISCED: ${iscedCode || '-'}`}
           accent="amber"
           icon="📊"
           badgeText={locale === 'tr' ? 'AB Kalite Kriteri' : 'EU Quality Met'}
@@ -228,7 +228,6 @@ export default function SchoolDashboardView({
               className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs transition-colors shadow-2xs"
             >
               <span>{locale === 'tr' ? 'Pipeline’a Git' : 'Open Pipeline'}</span>
-              <span>→</span>
             </Link>
           </div>
 
@@ -252,7 +251,6 @@ export default function SchoolDashboardView({
               className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs transition-colors shadow-2xs"
             >
               <span>{locale === 'tr' ? 'Pazaryeri & Hostlar' : 'Marketplace'}</span>
-              <span>→</span>
             </Link>
           </div>
 
@@ -276,7 +274,6 @@ export default function SchoolDashboardView({
               className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs transition-colors shadow-2xs"
             >
               <span>{locale === 'tr' ? 'Taslak Formu Aç' : 'Open Draft Form'}</span>
-              <span>→</span>
             </Link>
           </div>
 
@@ -300,11 +297,19 @@ export default function SchoolDashboardView({
               className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs transition-colors shadow-2xs"
             >
               <span>{locale === 'tr' ? 'Profili Düzenle' : 'Edit Profile'}</span>
-              <span>→</span>
             </Link>
           </div>
         </div>
       </div>
+
+      {/* 3b. Demand Pool Requests & Incoming Host Offers Comparison (PKG-EXP-22) */}
+      <SchoolDemandOffersSection
+        requesterOrgId={store.currentOrg?.id || 'org-guest-session'}
+        locale={locale}
+        onOfferAcceptedInquiryStarted={() => {
+          store.fetchInquiriesFromServer();
+        }}
+      />
 
       {/* 4. Mobility Inquiries Tracker Summary */}
       <RoleThemedCard
@@ -334,7 +339,6 @@ export default function SchoolDashboardView({
               className="text-xs font-extrabold text-blue-700 hover:text-blue-900 inline-flex items-center gap-1"
             >
               <span>{locale === 'tr' ? 'Tüm Eşleşmeleri İncele' : 'View All Matches'}</span>
-              <span>→</span>
             </Link>
           </div>
         }
@@ -384,7 +388,7 @@ export default function SchoolDashboardView({
                           href="/school/pipeline"
                           className="text-blue-700 hover:text-blue-900 font-bold text-xs"
                         >
-                          {locale === 'tr' ? 'Detay' : 'Details'} →
+                          {locale === 'tr' ? 'Detay' : 'Details'}
                         </Link>
                       </td>
                     </tr>

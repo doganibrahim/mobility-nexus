@@ -202,7 +202,7 @@ export default function AdminDashboardView({
             onClick={() => setIsAdminQueueOpen(true)}
             className="mt-4 w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs rounded-xl border border-slate-300 transition-colors"
           >
-            {t.adminDashboard.openQueue} →
+            {t.adminDashboard.openQueue}
           </button>
         </div>
 
@@ -229,7 +229,7 @@ export default function AdminDashboardView({
             onClick={() => setIsHibeWidgetOpen(true)}
             className="mt-4 w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs rounded-xl border border-slate-300 transition-colors"
           >
-            {locale === 'tr' ? 'Hibe Analizini Gör →' : 'View Grant Analysis →'}
+            {locale === 'tr' ? 'Hibe Analizini Gör' : 'View Grant Analysis'}
           </button>
         </div>
 
@@ -254,7 +254,7 @@ export default function AdminDashboardView({
             onClick={() => setIsMebWidgetOpen(true)}
             className="mt-4 w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs rounded-xl border border-slate-300 transition-colors"
           >
-            {t.adminDashboard.exploreCatalog} →
+            {t.adminDashboard.exploreCatalog}
           </button>
         </div>
       </div>
@@ -338,7 +338,7 @@ export default function AdminDashboardView({
                       onClick={() => setIsAdminQueueOpen(true)}
                       className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold rounded-lg border border-slate-300 transition-colors"
                     >
-                      {locale === 'tr' ? 'İncele →' : 'Review →'}
+                      {locale === 'tr' ? 'İncele' : 'Review'}
                     </button>
                   </div>
                 </div>

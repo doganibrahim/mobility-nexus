@@ -5,6 +5,22 @@ import { createPortal } from 'react-dom';
 import { useUser } from '@clerk/nextjs';
 import { useTranslation } from '../../lib/i18n';
 import { useAppStore, MobilityInquiry } from '../../lib/store';
+import { validateYouthApplicationOrInquiry } from '../../lib/marketplace-sector-helpers';
+import {
+  KA131_ISCED_F_OPTIONS,
+  KA131_STUDY_CYCLES,
+  KA131_TRAINEESHIP_MODES,
+  Ka131TraineeshipMode,
+  validateKa131TraineeshipPlan,
+} from '../../lib/ka131-hed-helpers';
+import type {
+  AccreditationStatus,
+  ActionCode,
+  EligibilityDecisionInput,
+  EligibilityRecommendedAction,
+  Ka131StudyCycle,
+} from '@mobility-nexus/types';
+import DecisionEngineCard from '../gateway/DecisionEngineCard';
 import InquiryStepIndicator from './InquiryStepIndicator';
 import PostSubmissionRoadmap from './PostSubmissionRoadmap';
 
@@ -18,6 +34,7 @@ interface MobilityInquiryModalProps {
     organisationType?: string;
     oid?: string;
   };
+  initialProjectType?: MobilityInquiry['projectType'];
   onSuccess?: (inquiry: MobilityInquiry) => void;
   onNavigateToSent?: () => void;
 }
@@ -26,6 +43,7 @@ export default function MobilityInquiryModal({
   isOpen,
   onClose,
   targetHost,
+  initialProjectType,
   onSuccess,
   onNavigateToSent,
 }: MobilityInquiryModalProps) {
@@ -44,27 +62,51 @@ export default function MobilityInquiryModal({
   const [step, setStep] = useState<1 | 2>(1);
   const [validationError, setValidationError] = useState<string | null>(null);
 
-  // Form State initialized from active store
-  const schoolName =
-    store.schoolProfile.schoolName ||
-    (isEn ? 'Kapadokya Technical High School [MOCK]' : 'Kapadokya Teknik Lisesi [MOCK]');
-  const schoolCity = store.schoolProfile.city || 'Nevşehir';
-  const schoolOid = store.schoolProfile.oid || 'E10999001';
-  const projectType = store.schoolProfile.accredited === 'yes' ? 'KA121' : 'KA122';
+  // Form State initialized from active store (no silent mock fallbacks)
+  const schoolName = store.schoolProfile.schoolName || store.currentOrg?.name || '';
+  const schoolCity = store.schoolProfile.city || store.currentOrg?.city || '';
+  const schoolOid = store.schoolProfile.oid || store.currentOrg?.oid || '';
+  const [projectType, setProjectType] = useState<MobilityInquiry['projectType']>(
+    initialProjectType || (store.schoolProfile.accredited === 'yes' ? 'KA121' : 'KA122'),
+  );
+  useEffect(() => {
+    if (initialProjectType) {
+      setProjectType(initialProjectType);
+    }
+  }, [initialProjectType, isOpen]);
+  const isYouthInquiry = projectType.endsWith('-YOU');
+  const isKa152Inquiry = projectType === 'KA152-YOU';
+  const isHedInquiry = projectType === 'KA131-HED';
+
+  // KA131-HED Traineeship state (prefilled from HED ECHE profile if available)
+  const hedAccred = store.currentOrg?.sectorAccreditations?.HED;
+  const [hedStudyCycle, setHedStudyCycle] = useState<Ka131StudyCycle>('BACHELOR');
+  const [hedMode, setHedMode] = useState<Ka131TraineeshipMode>('LONG_TERM_SMP');
+  const [hedDurationMonths, setHedDurationMonths] = useState(3);
+  const [hedIscedF, setHedIscedF] = useState('0613');
+  const [hedEscoSkillsInput, setHedEscoSkillsInput] = useState('');
+  const [hedEcheCode, setHedEcheCode] = useState(
+    hedAccred?.echeCode || hedAccred?.accreditationCode || '',
+  );
+  const [hedErasmusCode, setHedErasmusCode] = useState(hedAccred?.erasmusCode || '');
+  const [hedOlaRequired, setHedOlaRequired] = useState(true);
 
   // Step 1: Mobility Parameters
-  const [vetField, setVetField] = useState(
-    store.escoIsced.vetField || (isEn ? 'Information Technologies' : 'Bilişim Teknolojileri'),
-  );
+  const [vetField, setVetField] = useState(store.escoIsced.vetField || '');
   const [participantCount, setParticipantCount] = useState(
-    store.participantProfile.participantCount || 6,
+    store.participantProfile.participantCount || 1,
   );
   const [accompanyingCount, setAccompanyingCount] = useState(
-    store.participantProfile.accompanyingPersonsCount || 1,
+    store.participantProfile.accompanyingPersonsCount || 0,
   );
   const [durationDays, setDurationDays] = useState(14);
-  const [startDate, setStartDate] = useState(store.participantProfile.startDate || '2026-10-15');
-  const [endDate, setEndDate] = useState(store.participantProfile.endDate || '2026-10-29');
+  const [startDate, setStartDate] = useState(store.participantProfile.startDate || '');
+  const [endDate, setEndDate] = useState(store.participantProfile.endDate || '');
+  const [youthAgeRange, setYouthAgeRange] = useState('13-30');
+  const [groupLeaderName, setGroupLeaderName] = useState('');
+  const [groupLeaderAge, setGroupLeaderAge] = useState(24);
+  const [groupLeaderEmail, setGroupLeaderEmail] = useState('');
+  const [apvRequested, setApvRequested] = useState(false);
 
   // Step 2: Logistics & Contact Info
   const [reqAccommodation, setReqAccommodation] = useState(true);
@@ -73,14 +115,12 @@ export default function MobilityInquiryModal({
   const [reqInclusion, setReqInclusion] = useState(false);
 
   const [contactName, setContactName] = useState(
-    isEn ? 'Mobility Coordinator' : 'Proje Koordinatörü',
+    store.currentOrg?.settings?.userFullName || '',
   );
-  const [contactEmail, setContactEmail] = useState('erasmus@kapadokyateknik.k12.tr');
-  const [notes, setNotes] = useState(
-    isEn
-      ? 'Our school is seeking a 14-day vocational internship for selected students with hands-on workshop training.'
-      : 'Okulumuz mesleki eğitim hareketliliği kapsamında seçilen öğrencilerimiz için 14 günlük uygulamalı işletme stajı talep etmekteyiz.',
+  const [contactEmail, setContactEmail] = useState(
+    store.currentOrg?.settings?.userEmail || '',
   );
+  const [notes, setNotes] = useState('');
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -123,12 +163,54 @@ export default function MobilityInquiryModal({
       return;
     }
 
+    const youthCheck = validateYouthApplicationOrInquiry({
+      projectType,
+      groupSize: participantCount,
+      groupLeaderName,
+      groupLeaderAge,
+      locale: isEn ? 'en' : 'tr',
+    });
+    if (!youthCheck.isValid) {
+      setValidationError(youthCheck.error || null);
+      return;
+    }
+
+    if (isHedInquiry) {
+      const hedCheck = validateKa131TraineeshipPlan({
+        echeCode: hedEcheCode,
+        erasmusCode: hedErasmusCode,
+        studyCycle: hedStudyCycle,
+        traineeshipMode: hedMode,
+        durationMonths: hedDurationMonths,
+        durationDays,
+        hasVirtualComponent: hedMode === 'BLENDED_BIP',
+        iscedFCode: hedIscedF,
+        olaRequired: hedOlaRequired,
+      });
+      if (!hedCheck.isValid) {
+        const firstErr = hedCheck.issues.find((i) => i.severity === 'error');
+        setValidationError(
+          firstErr ? (isEn ? firstErr.messageEn : firstErr.messageTr) : null,
+        );
+        return;
+      }
+    }
+
     setValidationError(null);
     setStep(2);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!schoolName.trim() || !targetHost.hostId || !contactName.trim() || !contactEmail.trim()) {
+      setValidationError(
+        isEn
+          ? 'Please complete your school profile and provide contact name & email before submitting.'
+          : 'Göndermeden önce okul profilinizi tamamlayın ve iletişim adı ile e-posta adresini girin.',
+      );
+      return;
+    }
+    setValidationError(null);
     setIsSubmitting(true);
 
     setTimeout(() => {
@@ -137,18 +219,18 @@ export default function MobilityInquiryModal({
         : notes;
 
       const inquiry = store.sendInquiry({
-        isMock: Boolean(targetHost.hostId?.startsWith('demo-')),
+        isMock: false,
         schoolName,
         schoolCity,
         schoolOid,
         schoolContactName: contactName,
         schoolContactEmail: contactEmail,
-        projectType: projectType as 'KA121' | 'KA122',
-        hostId: targetHost.hostId || 'demo-host-berlin',
+        projectType,
+        hostId: targetHost.hostId || '',
         hostName: targetHost.hostName,
         hostCountry: targetHost.hostCountry,
         vetField,
-        iscedCode: store.escoIsced.iscedCode || '0613',
+        iscedCode: store.escoIsced.iscedCode || '',
         participantCount: Number(participantCount),
         accompanyingPersonsCount: Number(accompanyingCount),
         durationDays: Number(durationDays),
@@ -159,6 +241,36 @@ export default function MobilityInquiryModal({
           meals: reqMeals,
           transfers: reqTransfers,
         },
+        ...(isYouthInquiry
+          ? {
+              youthGroupDetails: {
+                youthActionCode: projectType as 'KA151-YOU' | 'KA152-YOU' | 'KA153-YOU',
+                groupSize: Number(participantCount),
+                ageRange: projectType === 'KA153-YOU' ? 'NO_AGE_LIMIT' : youthAgeRange,
+                groupLeaderName: groupLeaderName.trim() || undefined,
+                groupLeaderAge: isKa152Inquiry ? Number(groupLeaderAge) : undefined,
+                groupLeaderEmail: groupLeaderEmail.trim() || undefined,
+                apvRequested,
+              },
+            }
+          : {}),
+        ...(isHedInquiry
+          ? {
+              hedTraineeshipDetails: {
+                studyCycle: hedStudyCycle,
+                traineeshipMode: hedMode,
+                durationMonths: hedMode === 'LONG_TERM_SMP' ? hedDurationMonths : undefined,
+                iscedFCode: hedIscedF,
+                escoSkills: hedEscoSkillsInput
+                  .split(',')
+                  .map((s) => s.trim())
+                  .filter(Boolean),
+                echeCode: hedEcheCode.trim() || undefined,
+                erasmusCode: hedErasmusCode.trim() || undefined,
+                olaRequired: hedOlaRequired,
+              },
+            }
+          : {}),
         notes: fullNotes,
       });
 
@@ -167,11 +279,6 @@ export default function MobilityInquiryModal({
       setCreatedInquiry(inquiry);
       if (onSuccess) onSuccess(inquiry);
     }, 400);
-  };
-
-  const handleSwitchToHost = () => {
-    onClose();
-    store.loadHostDemoData(locale);
   };
 
   const handleViewSentInquiries = () => {
@@ -226,7 +333,6 @@ export default function MobilityInquiryModal({
               targetHost={targetHost}
               onClose={onClose}
               onNavigateToDashboard={handleViewSentInquiries}
-              onSwitchToHost={handleSwitchToHost}
               isSignedIn={isSignedIn}
             />
           ) : (
@@ -292,6 +398,63 @@ export default function MobilityInquiryModal({
                     </div>
                   </div>
 
+                  {/* Canlı Uygunluk Karar Motoru Şeridi (PKG-EXP-27) */}
+                  {(() => {
+                    const resolvedAction: ActionCode =
+                      projectType === 'KA121'
+                        ? 'KA121-VET'
+                        : projectType === 'KA122'
+                          ? 'KA122-VET'
+                          : (projectType as ActionCode);
+                    const accStatus: AccreditationStatus =
+                      store.currentOrg?.accreditationStatus ||
+                      (store.schoolProfile.accredited === 'yes'
+                        ? 'YES'
+                        : store.schoolProfile.accredited === 'no'
+                          ? 'NO'
+                          : 'UNKNOWN');
+                    const hostCountryCode =
+                      targetHost.hostCountry && targetHost.hostCountry.trim().length === 2
+                        ? targetHost.hostCountry.trim().toUpperCase()
+                        : undefined;
+                    const inquiryEligibilityInput: EligibilityDecisionInput = {
+                      actionCode: resolvedAction,
+                      sendingCountryCode: store.currentOrg?.countryCode || 'TR',
+                      receivingCountryCode: hostCountryCode,
+                      accreditationStatus: accStatus,
+                      hasEche: isHedInquiry ? Boolean(hedEcheCode.trim()) : undefined,
+                      echeCode: isHedInquiry ? hedEcheCode : undefined,
+                      ka131TraineeshipMode: isHedInquiry ? hedMode : undefined,
+                      durationMonths: isHedInquiry && hedMode === 'LONG_TERM_SMP' ? hedDurationMonths : undefined,
+                      durationDays: !isHedInquiry || hedMode !== 'LONG_TERM_SMP' ? durationDays : undefined,
+                      participantCount,
+                      groupLeaderAge: isKa152Inquiry ? groupLeaderAge : undefined,
+                      apvEnabled: isYouthInquiry ? apvRequested : undefined,
+                      organisationCapabilities: store.currentOrg?.capabilities,
+                      requestedRole: 'SENDING',
+                    };
+                    return (
+                      <DecisionEngineCard
+                        eligibilityInput={inquiryEligibilityInput}
+                        onApplyRecommendedAction={(rec: EligibilityRecommendedAction) => {
+                          if (rec.actionCode.startsWith('KA122-')) {
+                            setProjectType('KA122');
+                          } else if (rec.actionCode.startsWith('KA121-')) {
+                            setProjectType('KA121');
+                          } else if (
+                            rec.actionCode === 'KA151-YOU' ||
+                            rec.actionCode === 'KA152-YOU' ||
+                            rec.actionCode === 'KA153-YOU' ||
+                            rec.actionCode === 'KA131-HED'
+                          ) {
+                            setProjectType(rec.actionCode);
+                          }
+                        }}
+                        compact
+                      />
+                    );
+                  })()}
+
                   {/* Mobility Parameters Card */}
                   <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-4">
                     <span className="font-bold text-slate-900 block text-xs border-b border-slate-200 pb-2 flex items-center justify-between">
@@ -304,7 +467,163 @@ export default function MobilityInquiryModal({
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div className="sm:col-span-3">
                         <label className="font-semibold text-slate-700 block mb-1">
-                          {t.inquiry.fieldLabel} *
+                          📑 {locale === 'tr' ? 'Erasmus+ Eylem Türü' : 'Erasmus+ Action Type'}
+                        </label>
+                        <select
+                          value={projectType}
+                          onChange={(e) => {
+                            setProjectType(e.target.value as MobilityInquiry['projectType']);
+                            if (validationError) setValidationError(null);
+                          }}
+                          className="w-full p-2.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none"
+                        >
+                          <option value="KA121">KA121 — {locale === 'tr' ? 'Akredite Hareketlilik (VET/SCH/ADU)' : 'Accredited Mobility (VET/SCH/ADU)'}</option>
+                          <option value="KA122">KA122 — {locale === 'tr' ? 'Kısa Dönemli Proje (VET/SCH/ADU)' : 'Short-term Project (VET/SCH/ADU)'}</option>
+                          <option value="KA131-HED">KA131-HED — {locale === 'tr' ? 'Üniversite Staj Hareketliliği (SMP / Doktora / BIP / OLA)' : 'Higher Education Traineeships (SMP / Doctoral / BIP / OLA)'}</option>
+                          <option value="KA151-YOU">KA151-YOU — {locale === 'tr' ? 'Akredite Gençlik Kuruluşu' : 'Accredited Youth Organisation'}</option>
+                          <option value="KA152-YOU">KA152-YOU — {locale === 'tr' ? 'Gençlik Değişimleri (13–30 Yaş)' : 'Youth Exchanges (Ages 13–30)'}</option>
+                          <option value="KA153-YOU">KA153-YOU — {locale === 'tr' ? 'Gençlik Çalışanlarının Hareketliliği (Yaş Sınırı Yok)' : 'Mobility of Youth Workers (No Age Cap)'}</option>
+                        </select>
+                      </div>
+
+                      {isHedInquiry && (
+                        <div className="sm:col-span-3 p-3.5 rounded-xl bg-purple-50/70 border border-purple-200 space-y-3">
+                          <div className="text-[11px] font-black uppercase tracking-wider text-purple-900">
+                            🎓 {locale === 'tr' ? 'KA131-HED Üniversite Staj & OLA Parametreleri' : 'KA131-HED University Traineeship & OLA Parameters'}
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                              <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                                {locale === 'tr' ? 'Öğrenim Kademesi' : 'Study Cycle'}
+                              </label>
+                              <select
+                                value={hedStudyCycle}
+                                onChange={(e) => setHedStudyCycle(e.target.value as Ka131StudyCycle)}
+                                className="w-full p-2 rounded-lg border border-purple-200 bg-white text-xs"
+                              >
+                                {KA131_STUDY_CYCLES.map((c) => (
+                                  <option key={c.code} value={c.code}>
+                                    {locale === 'tr' ? c.labelTr : c.labelEn}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                            <div>
+                              <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                                {locale === 'tr' ? 'Staj Süre Modu' : 'Traineeship Mode'}
+                              </label>
+                              <select
+                                value={hedMode}
+                                onChange={(e) => {
+                                  const next = e.target.value as Ka131TraineeshipMode;
+                                  setHedMode(next);
+                                  if (next === 'LONG_TERM_SMP') setDurationDays(hedDurationMonths * 30);
+                                  else if (durationDays > 30 || durationDays < 5) setDurationDays(14);
+                                }}
+                                className="w-full p-2 rounded-lg border border-purple-200 bg-white text-xs"
+                              >
+                                {KA131_TRAINEESHIP_MODES.map((m) => (
+                                  <option key={m.code} value={m.code}>
+                                    {locale === 'tr' ? `${m.labelTr} (${m.boundsTr})` : `${m.labelEn} (${m.boundsEn})`}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                            <div>
+                              <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                                {locale === 'tr' ? 'ECHE Belge Numarası *' : 'ECHE Charter Code *'}
+                              </label>
+                              <input
+                                type="text"
+                                value={hedEcheCode}
+                                onChange={(e) => setHedEcheCode(e.target.value)}
+                                placeholder="220001-EPP-1-2021-1-TR-EPPKA1-ECHE"
+                                className="w-full p-2 rounded-lg border border-purple-200 bg-white text-xs font-mono"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                                {locale === 'tr' ? 'Erasmus Kodu' : 'Erasmus Code'}
+                              </label>
+                              <input
+                                type="text"
+                                value={hedErasmusCode}
+                                onChange={(e) => setHedErasmusCode(e.target.value.toUpperCase())}
+                                placeholder="TR ANKARA01"
+                                className="w-full p-2 rounded-lg border border-purple-200 bg-white text-xs font-mono"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                                {locale === 'tr' ? 'ISCED-F Alanı' : 'ISCED-F Field'}
+                              </label>
+                              <select
+                                value={hedIscedF}
+                                onChange={(e) => setHedIscedF(e.target.value)}
+                                className="w-full p-2 rounded-lg border border-purple-200 bg-white text-xs"
+                              >
+                                {KA131_ISCED_F_OPTIONS.map((o) => (
+                                  <option key={o.code} value={o.code}>
+                                    {locale === 'tr' ? o.labelTr : o.labelEn}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                            {hedMode === 'LONG_TERM_SMP' && (
+                              <div>
+                                <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                                  {locale === 'tr' ? 'Staj Süresi (Ay, 2–12)' : 'Duration (Months, 2–12)'}
+                                </label>
+                                <input
+                                  type="number"
+                                  min={2}
+                                  max={12}
+                                  value={hedDurationMonths}
+                                  onChange={(e) => {
+                                    const m = Number(e.target.value) || 2;
+                                    setHedDurationMonths(m);
+                                    setDurationDays(m * 30);
+                                  }}
+                                  className="w-full p-2 rounded-lg border border-purple-200 bg-white text-xs"
+                                />
+                              </div>
+                            )}
+                            <div className="sm:col-span-2">
+                              <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                                {locale === 'tr' ? 'ESCO Becerileri (virgülle)' : 'ESCO Skills (comma-separated)'}
+                              </label>
+                              <input
+                                type="text"
+                                value={hedEscoSkillsInput}
+                                onChange={(e) => setHedEscoSkillsInput(e.target.value)}
+                                placeholder="Python, CAD, Data Analysis"
+                                className="w-full p-2 rounded-lg border border-purple-200 bg-white text-xs"
+                              />
+                            </div>
+                            <label className="sm:col-span-2 inline-flex items-center gap-2 text-[11px] font-bold text-purple-900 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={hedOlaRequired}
+                                onChange={(e) => setHedOlaRequired(e.target.checked)}
+                                className="rounded border-purple-300 text-purple-700"
+                              />
+                              <span>
+                                {locale === 'tr'
+                                  ? 'Online Learning Agreement (OLA) dijital imza süreci talep ediyorum'
+                                  : 'Request Online Learning Agreement (OLA) digital sign-off'}
+                              </span>
+                            </label>
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="sm:col-span-3">
+                        <label className="font-semibold text-slate-700 block mb-1">
+                          {isYouthInquiry
+                            ? locale === 'tr'
+                              ? 'Gençlik Projesi Teması / Eğitim Alanı *'
+                              : 'Youth Project Theme / Training Topic *'
+                            : `${t.inquiry.fieldLabel} *`}
                         </label>
                         <input
                           type="text"
@@ -400,6 +719,91 @@ export default function MobilityInquiryModal({
                           />
                         </div>
                       </div>
+
+                      {/* Youth Group Size & 18+ Group Leader Information */}
+                      {isYouthInquiry && (
+                        <div className="sm:col-span-3 p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3">
+                          <div className="font-bold text-amber-950 text-xs">
+                            🌍{' '}
+                            {locale === 'tr'
+                              ? 'Gençlik Grubu Büyüklüğü ve Grup Lideri Bilgileri'
+                              : 'Youth Group Size & Group Leader Details'}
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                              <label className="font-semibold text-slate-700 block mb-1">
+                                {locale === 'tr' ? 'Grup Lideri Adı Soyadı' : 'Group Leader Full Name'}
+                                {isKa152Inquiry ? ' *' : ''}
+                              </label>
+                              <input
+                                type="text"
+                                value={groupLeaderName}
+                                onChange={(e) => setGroupLeaderName(e.target.value)}
+                                placeholder={locale === 'tr' ? '18+ Grup lideri adı' : '18+ Group leader name'}
+                                className="w-full p-2 rounded-lg border border-slate-300 bg-white text-xs text-slate-900"
+                              />
+                            </div>
+                            <div>
+                              <label className="font-semibold text-slate-700 block mb-1">
+                                {locale === 'tr' ? 'Grup Lideri E-posta' : 'Group Leader Email'}
+                              </label>
+                              <input
+                                type="email"
+                                value={groupLeaderEmail}
+                                onChange={(e) => setGroupLeaderEmail(e.target.value)}
+                                placeholder="leader@organisation.org"
+                                className="w-full p-2 rounded-lg border border-slate-300 bg-white text-xs text-slate-900"
+                              />
+                            </div>
+                            <div>
+                              <label className="font-semibold text-slate-700 block mb-1">
+                                {locale === 'tr' ? 'Grup Lideri Yaşı (18+)' : 'Group Leader Age (18+)'}
+                                {isKa152Inquiry ? ' *' : ''}
+                              </label>
+                              <input
+                                type="number"
+                                min={18}
+                                max={99}
+                                value={groupLeaderAge}
+                                onChange={(e) => setGroupLeaderAge(Number(e.target.value) || 18)}
+                                className="w-full p-2 rounded-lg border border-slate-300 bg-white text-xs text-slate-900"
+                              />
+                            </div>
+                            <div>
+                              <label className="font-semibold text-slate-700 block mb-1">
+                                {locale === 'tr' ? 'Katılımcı Yaş Aralığı' : 'Participant Age Range'}
+                              </label>
+                              <input
+                                type="text"
+                                disabled={projectType === 'KA153-YOU'}
+                                value={
+                                  projectType === 'KA153-YOU'
+                                    ? locale === 'tr'
+                                      ? 'Yaş Sınırı Yok'
+                                      : 'No Upper Age Limit'
+                                    : youthAgeRange
+                                }
+                                onChange={(e) => setYouthAgeRange(e.target.value)}
+                                placeholder="13-30"
+                                className="w-full p-2 rounded-lg border border-slate-300 bg-white disabled:bg-slate-100 text-xs text-slate-900"
+                              />
+                            </div>
+                          </div>
+                          <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={apvRequested}
+                              onChange={(e) => setApvRequested(e.target.checked)}
+                              className="h-4 w-4 rounded accent-blue-700"
+                            />
+                            <span>
+                              {locale === 'tr'
+                                ? 'Ön Hazırlık Ziyareti (APV — 1–2 Gün) talep ediyoruz'
+                                : 'Request Advance Planning Visit (APV — 1–2 Days)'}
+                            </span>
+                          </label>
+                        </div>
+                      )}
                     </div>
                   </div>
 

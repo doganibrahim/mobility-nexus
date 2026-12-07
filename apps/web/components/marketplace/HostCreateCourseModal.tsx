@@ -1,9 +1,20 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { CreateCourseDto } from '@mobility-nexus/types';
+import {
+  CreateCourseDto,
+  SectorCode,
+  YouthMarketplaceAccommodationType,
+  YouthMarketplaceMetadata,
+} from '@mobility-nexus/types';
 import { X, Plus, BookPlus, Euro, AlertCircle, CheckCircle } from 'lucide-react';
 import { useTranslation } from '../../lib/i18n';
+import {
+  HOST_SELECTABLE_SECTORS,
+  deriveMarketplaceActions,
+  formatActionPairBadges,
+  getMarketplaceSectorMeta,
+} from '@/lib/marketplace-sector-helpers';
 
 interface HostCreateCourseModalProps {
   isOpen: boolean;
@@ -16,6 +27,14 @@ interface HostCreateCourseModalProps {
   onSuccess: () => void;
 }
 
+const COURSE_QUICK_ISCED_OPTIONS = [
+  { code: '0923', nameTr: 'Gençlik Çalışması ve Yaygın Eğitim (YOU)', nameEn: 'Youth Work & Non-Formal Education (YOU)' },
+  { code: '011', nameTr: 'Okul Eğitimi ve Pedagoji', nameEn: 'School Education & Pedagogy' },
+  { code: '092', nameTr: 'Yetişkin Eğitimi ve Yaşam Boyu Öğrenme', nameEn: 'Adult Education & Lifelong Learning' },
+  { code: '0714', nameTr: 'Elektronik ve Otomasyon', nameEn: 'Electronics & Automation' },
+  { code: '0613', nameTr: 'Bilişim ve Yazılım Geliştirme', nameEn: 'ICT & Software Development' },
+];
+
 export function HostCreateCourseModal({
   isOpen,
   onClose,
@@ -27,8 +46,15 @@ export function HostCreateCourseModal({
   onSuccess,
 }: HostCreateCourseModalProps) {
   const { locale } = useTranslation();
-  if (!isOpen) return null;
 
+  const [supportedSectors, setSupportedSectors] = useState<SectorCode[]>(['VET']);
+  const [youthProgramType, setYouthProgramType] = useState<'KA151-YOU' | 'KA152-YOU' | 'KA153-YOU'>('KA153-YOU');
+  const [youthAgeRange, setYouthAgeRange] = useState<string>('NO_AGE_LIMIT');
+  const [youthApvSupported, setYouthApvSupported] = useState<boolean>(true);
+  const [youthAccommodation, setYouthAccommodation] = useState<YouthMarketplaceAccommodationType>('YOUTH_CENTER');
+  const [youthpassCertified, setYouthpassCertified] = useState<boolean>(true);
+  const [exchangeGroupQuota, setExchangeGroupQuota] = useState<number>(20);
+  const [ka153Format, setKa153Format] = useState<'TRAINING_COURSE' | 'SEMINAR' | 'PBA' | 'STUDY_VISIT' | 'JOB_SHADOWING'>('TRAINING_COURSE');
   const [titleTr, setTitleTr] = useState('');
   const [titleEn, setTitleEn] = useState('');
   const [descriptionTr, setDescriptionTr] = useState('');
@@ -47,6 +73,30 @@ export function HostCreateCourseModal({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isDone, setIsDone] = useState(false);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  const toggleSector = (sector: SectorCode) => {
+    setSupportedSectors((prev) => {
+      if (prev.includes(sector)) {
+        return prev.length <= 1 ? prev : prev.filter((s) => s !== sector);
+      }
+      return [...prev, sector];
+    });
+  };
+
+  const isYouthSelected = supportedSectors.includes('YOU');
+  const derivedActions = deriveMarketplaceActions(supportedSectors);
+  const actionBadges = formatActionPairBadges(supportedSectors, derivedActions);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
@@ -56,6 +106,18 @@ export function HostCreateCourseModal({
       .split(',')
       .map((t) => t.trim())
       .filter(Boolean);
+
+    const youthMetadata: YouthMarketplaceMetadata | undefined = isYouthSelected
+      ? {
+          youthProgramType,
+          ageRangeLabel: youthProgramType === 'KA152-YOU' ? '13-30' : youthAgeRange,
+          apvSupported: youthApvSupported,
+          accommodationType: youthAccommodation,
+          youthpassCertified,
+          exchangeGroupQuota: youthProgramType === 'KA152-YOU' ? exchangeGroupQuota : undefined,
+          ka153ActivityFormat: youthProgramType === 'KA153-YOU' ? ka153Format : undefined,
+        }
+      : undefined;
 
     const payload: CreateCourseDto = {
       hostId,
@@ -75,6 +137,9 @@ export function HostCreateCourseModal({
       minLanguageLevel,
       targetAudience,
       tags,
+      supportedSectors,
+      supportedActions: derivedActions,
+      youthMetadata,
       learningOutcomesTr: outcomeTr ? [outcomeTr] : [],
       learningOutcomesEn: outcomeEn ? [outcomeEn] : [outcomeTr],
     };
@@ -96,6 +161,7 @@ export function HostCreateCourseModal({
 
       setIsDone(true);
       setTimeout(() => {
+        setSupportedSectors(['VET']);
         onSuccess();
         onClose();
         setIsDone(false);
@@ -109,14 +175,6 @@ export function HostCreateCourseModal({
       setIsSubmitting(false);
     }
   };
-
-  useEffect(() => {
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleEsc);
-    return () => window.removeEventListener('keydown', handleEsc);
-  }, [onClose]);
 
   return (
     <div
@@ -184,6 +242,163 @@ export function HostCreateCourseModal({
             </div>
 
             <div className="space-y-3">
+              {/* Target Sectors Multi-Selector */}
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-bold text-slate-800">
+                    {locale === 'tr'
+                      ? 'Hedef Erasmus+ Sektörleri (Çoklu Seçim) *'
+                      : 'Target Erasmus+ Sectors (Multi-Select) *'}
+                  </span>
+                  <div className="flex flex-wrap gap-1">
+                    {actionBadges.map((badge) => (
+                      <span
+                        key={badge}
+                        className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200"
+                      >
+                        {badge}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {HOST_SELECTABLE_SECTORS.map((sec) => {
+                    const meta = getMarketplaceSectorMeta(sec);
+                    const active = supportedSectors.includes(sec);
+                    return (
+                      <button
+                        key={sec}
+                        type="button"
+                        onClick={() => toggleSector(sec)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                          active
+                            ? 'bg-blue-700 text-white border-blue-700 shadow-2xs'
+                            : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
+                        }`}
+                      >
+                        {active ? '✓ ' : '+ '}
+                        {locale === 'tr' ? meta.labelTr : meta.labelEn}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Youth Programme (KA151/152/153-YOU) Listing Configuration */}
+              {isYouthSelected && (
+                <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-amber-950">
+                      🌍{' '}
+                      {locale === 'tr'
+                        ? 'Gençlik Programı İlan Ayarları (KA151 / KA152 / KA153-YOU)'
+                        : 'Youth Programme Listing Options (KA151 / KA152 / KA153-YOU)'}
+                    </span>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-100 text-purple-800 border border-purple-200">
+                      Youthpass
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                        {locale === 'tr' ? 'Gençlik Eylem Türü' : 'Youth Action Type'}
+                      </label>
+                      <select
+                        value={youthProgramType}
+                        onChange={(e) => {
+                          const next = e.target.value as 'KA151-YOU' | 'KA152-YOU' | 'KA153-YOU';
+                          setYouthProgramType(next);
+                          setYouthAgeRange(next === 'KA152-YOU' ? '13-30' : 'NO_AGE_LIMIT');
+                        }}
+                        className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs"
+                      >
+                        <option value="KA153-YOU">
+                          KA153-YOU — {locale === 'tr' ? 'Gençlik Çalışanı Eğitimi (Yaş Sınırı Yok)' : 'Youth Worker Training (No Age Cap)'}
+                        </option>
+                        <option value="KA152-YOU">
+                          KA152-YOU — {locale === 'tr' ? 'Gençlik Değişimi Ev Sahipliği (13–30 Yaş)' : 'Youth Exchange Hosting (Ages 13–30)'}
+                        </option>
+                        <option value="KA151-YOU">
+                          KA151-YOU — {locale === 'tr' ? 'Akredite Gençlik Kuruluşu' : 'Accredited Youth Organisation'}
+                        </option>
+                      </select>
+                    </div>
+
+                    {youthProgramType === 'KA152-YOU' ? (
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                          {locale === 'tr' ? 'Gençlik Değişimi Kontenjanı (16–60)' : 'Youth Exchange Quota (16–60)'}
+                        </label>
+                        <input
+                          type="number"
+                          min={4}
+                          max={60}
+                          value={exchangeGroupQuota}
+                          onChange={(e) => setExchangeGroupQuota(Math.max(4, Number(e.target.value) || 16))}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs"
+                        />
+                      </div>
+                    ) : (
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                          {locale === 'tr' ? 'KA153-YOU Faaliyet Formatı' : 'KA153-YOU Format'}
+                        </label>
+                        <select
+                          value={ka153Format}
+                          onChange={(e) => setKa153Format(e.target.value as any)}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs"
+                        >
+                          <option value="TRAINING_COURSE">{locale === 'tr' ? 'Eğitim Kursu (Training Course)' : 'Training Course'}</option>
+                          <option value="SEMINAR">{locale === 'tr' ? 'Seminer (Seminar)' : 'Seminar'}</option>
+                          <option value="PBA">{locale === 'tr' ? 'Ortaklık Kurma (PBA)' : 'Partnership-Building (PBA)'}</option>
+                          <option value="STUDY_VISIT">{locale === 'tr' ? 'Çalışma Ziyareti (Study Visit)' : 'Study Visit'}</option>
+                          <option value="JOB_SHADOWING">{locale === 'tr' ? 'İşbaşı Gözlem (Job Shadowing)' : 'Job Shadowing'}</option>
+                        </select>
+                      </div>
+                    )}
+
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                        {locale === 'tr' ? 'Konaklama Tipi' : 'Accommodation Type'}
+                      </label>
+                      <select
+                        value={youthAccommodation}
+                        onChange={(e) => setYouthAccommodation(e.target.value as YouthMarketplaceAccommodationType)}
+                        className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs"
+                      >
+                        <option value="YOUTH_CENTER">{locale === 'tr' ? 'Gençlik Merkezi' : 'Youth Centre'}</option>
+                        <option value="YOUTH_HOSTEL">{locale === 'tr' ? 'Gençlik Hosteli' : 'Youth Hostel'}</option>
+                        <option value="HOTEL">{locale === 'tr' ? 'Otel / Pansiyon' : 'Hotel / Guesthouse'}</option>
+                        <option value="CAMPUS">{locale === 'tr' ? 'Kampüs / Yurt' : 'Campus / Residence'}</option>
+                        <option value="HOST_FAMILY">{locale === 'tr' ? 'Ev Sahibi Aile' : 'Host Family'}</option>
+                      </select>
+                    </div>
+
+                    <div className="flex flex-col justify-end gap-1.5">
+                      <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={youthApvSupported}
+                          onChange={(e) => setYouthApvSupported(e.target.checked)}
+                          className="h-4 w-4 rounded accent-blue-700"
+                        />
+                        <span>{locale === 'tr' ? 'APV Ön Hazırlık Ziyareti Destekli (1–2 Gün)' : 'APV Advance Planning Visit Supported (1–2d)'}</span>
+                      </label>
+                      <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={youthpassCertified}
+                          onChange={(e) => setYouthpassCertified(e.target.checked)}
+                          className="h-4 w-4 rounded accent-purple-700"
+                        />
+                        <span>{locale === 'tr' ? 'Youthpass Sertifikası Verilir' : 'Youthpass Certificate Issued'}</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <div>
                 <label className="font-semibold text-slate-700 block mb-1">
                   {locale === 'tr' ? 'Kurs Başlığı (Türkçe):' : 'Course Title (Turkish):'}
@@ -193,7 +408,7 @@ export function HostCreateCourseModal({
                   required
                   value={titleTr}
                   onChange={(e) => setTitleTr(e.target.value)}
-                  placeholder={locale === 'tr' ? 'Örn: Endüstri 4.0 ve Yapay Zeka Odaklı Mesleki Eğitimcisi Kursu' : 'e.g. Industry 4.0 & AI Pedagogy for Vocational Educators'}
+                  placeholder={locale === 'tr' ? 'Örn: Okul Eğitimi Öğretmen Kursu veya Endüstri 4.0 Kursu' : 'e.g. School Education Teacher Course or Industry 4.0 Course'}
                   className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-hidden text-xs"
                 />
               </div>
@@ -206,9 +421,33 @@ export function HostCreateCourseModal({
                   type="text"
                   value={titleEn}
                   onChange={(e) => setTitleEn(e.target.value)}
-                  placeholder="e.g. Industry 4.0 & AI Pedagogy for Vocational Educators"
+                  placeholder="e.g. CLIL & Inclusive Pedagogy for School Teachers"
                   className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-hidden text-xs"
                 />
+              </div>
+
+              {/* Quick ISCED selector chips for SCH / ADU / VET */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] font-semibold text-slate-500 mr-1">
+                  {locale === 'tr' ? 'Hızlı ISCED:' : 'Quick ISCED:'}
+                </span>
+                {COURSE_QUICK_ISCED_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.code}
+                    type="button"
+                    onClick={() => {
+                      setIscedCode(opt.code);
+                      setIscedName(locale === 'tr' ? opt.nameTr : opt.nameEn);
+                    }}
+                    className={`text-[10px] px-2 py-0.5 rounded-full border font-semibold transition-colors cursor-pointer ${
+                      iscedCode === opt.code
+                        ? 'bg-slate-800 text-white border-slate-800'
+                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    {opt.code} • {locale === 'tr' ? opt.nameTr : opt.nameEn}
+                  </button>
+                ))}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

@@ -24,7 +24,6 @@ export default function PlatformPage() {
               href="/"
               className="inline-flex items-center gap-1 font-bold text-blue-700 hover:text-blue-900 transition-colors"
             >
-              <span>←</span>
               <span>{locale === 'tr' ? 'Ana Sayfa' : 'Home'}</span>
             </Link>
             <span className="text-slate-300">/</span>
@@ -79,7 +78,6 @@ export default function PlatformPage() {
               className="px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs transition-colors shadow-xs flex items-center gap-1.5"
             >
               <span>{locale === 'tr' ? '5 Adımlı Süreç Akışını Başlat' : 'Start 5-Step Pipeline'}</span>
-              <span>→</span>
             </Link>
 
             <Link
@@ -196,7 +194,6 @@ export default function PlatformPage() {
                 className="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 font-bold text-xs transition-colors"
               >
                 <span>{locale === 'tr' ? 'Süreç Akışına Git' : 'Open Pipeline'}</span>
-                <span>→</span>
               </Link>
             </div>
 
@@ -223,7 +220,6 @@ export default function PlatformPage() {
                 className="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs transition-colors"
               >
                 <span>{locale === 'tr' ? 'Panele Git' : 'Open Dashboard'}</span>
-                <span>→</span>
               </Link>
             </div>
 
@@ -250,7 +246,6 @@ export default function PlatformPage() {
                 className="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold text-xs transition-colors"
               >
                 <span>{locale === 'tr' ? 'Ev Sahibi Kuruluş Kaydı Yap' : 'Register Host'}</span>
-                <span>→</span>
               </Link>
             </div>
 
@@ -277,7 +272,6 @@ export default function PlatformPage() {
                 className="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs transition-colors"
               >
                 <span>{locale === 'tr' ? 'Karar Motorunu Dene' : 'Test Decision Engine'}</span>
-                <span>→</span>
               </Link>
             </div>
 
@@ -304,7 +298,6 @@ export default function PlatformPage() {
                 className="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition-colors"
               >
                 <span>{locale === 'tr' ? 'Kütüphaneyi Aç' : 'Open Library'}</span>
-                <span>→</span>
               </Link>
             </div>
 
@@ -331,7 +324,6 @@ export default function PlatformPage() {
                 className="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 font-bold text-xs transition-colors"
               >
                 <span>{locale === 'tr' ? 'Doğrulamayı İncele' : 'Review Audit'}</span>
-                <span>→</span>
               </Link>
             </div>
           </div>

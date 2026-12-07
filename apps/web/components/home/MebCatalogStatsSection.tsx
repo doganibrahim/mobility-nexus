@@ -296,7 +296,6 @@ export default function MebCatalogStatsSection({
                 className="flex-1 sm:flex-initial px-5 py-2.5 bg-blue-700 hover:bg-blue-800 active:bg-blue-900 text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shrink-0"
               >
                 <span>{locale === 'tr' ? 'Sonuçları Listele' : 'Search Directory'}</span>
-                <span>→</span>
               </button>
 
               <Link
@@ -340,7 +339,7 @@ export default function MebCatalogStatsSection({
             </div>
             {liveMatchCounts.totalMatches > 0 && (
               <span className="shrink-0 font-bold text-blue-700 underline text-[11px]">
-                {locale === 'tr' ? 'Sonuçları Aç →' : 'View Results →'}
+                {locale === 'tr' ? 'Sonuçları Aç' : 'View Results'}
               </span>
             )}
           </div>
@@ -421,7 +420,7 @@ export default function MebCatalogStatsSection({
                   <span>{locale === 'tr' ? 'Kataloğu Aç & İncele' : 'Open Reference List'}</span>
                 </span>
                 <span className="w-6 h-6 rounded-lg bg-blue-50 group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center transition-all text-xs font-black">
-                  →
+                  &gt;
                 </span>
               </div>
             </div>
@@ -450,7 +449,6 @@ export default function MebCatalogStatsSection({
           className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-extrabold rounded-xl transition-colors shadow-xs flex items-center gap-1.5 shrink-0 self-end sm:self-auto"
         >
           <span>{locale === 'tr' ? 'Tüm Atlası Görüntüle' : 'Browse Full Atlas'}</span>
-          <span>→</span>
         </Link>
       </div>
     </section>

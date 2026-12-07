@@ -20,6 +20,12 @@ import { ProviderFeedbackBreakdown } from './ProviderFeedbackBreakdown';
 import { GrantBadge } from './GrantBadge';
 import { getCountryFlagLabel } from '@/lib/countries';
 import { useTranslation } from '@/lib/i18n';
+import {
+  formatActionPairBadges,
+  getMarketplaceSectorMeta,
+  getYouthListingBadges,
+  normalizeMarketplaceSectors,
+} from '@/lib/marketplace-sector-helpers';
 
 interface JobShadowingCardProps {
   offer: JobShadowingOffer;
@@ -60,6 +66,16 @@ export function JobShadowingCard({ offer, onApply, lang }: JobShadowingCardProps
 
   // Target groups (Öğrenci, Çırak, Personel, Öğretmen)
   const targetGroups = offer.targetGroups || ['TEACHER', 'STAFF'];
+
+  // Sector & action compatibility
+  const sectors = normalizeMarketplaceSectors(offer.supportedSectors);
+  const actionBadges = formatActionPairBadges(sectors, offer.supportedActions);
+  const youthBadges = getYouthListingBadges(
+    offer.youthMetadata,
+    sectors,
+    offer.supportedActions,
+    isTr ? 'tr' : 'en',
+  );
 
   // Date formatted
   const rawDate = offer.lastUpdatedAt || offer.updatedAt || '2026-03-01T10:00:00Z';
@@ -124,6 +140,43 @@ export function JobShadowingCard({ offer, onApply, lang }: JobShadowingCardProps
           <p className="text-xs text-slate-600 mt-2.5 line-clamp-2 leading-relaxed">
             {description}
           </p>
+
+          {/* Supported Sector & Action Code Compatibility Strip */}
+          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+            {sectors.map((sec) => {
+              const meta = getMarketplaceSectorMeta(sec);
+              return (
+                <span
+                  key={sec}
+                  className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border ${meta.badgeClassName}`}
+                >
+                  {isTr ? meta.shortLabel : meta.labelEn}
+                </span>
+              );
+            })}
+            {actionBadges.map((badge) => (
+              <span
+                key={badge}
+                className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-slate-100 text-slate-700 border border-slate-200"
+              >
+                {badge}
+              </span>
+            ))}
+          </div>
+
+          {/* Youth Programme Metadata Strip */}
+          {youthBadges.length > 0 && (
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              {youthBadges.map((yb) => (
+                <span
+                  key={yb.key}
+                  className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold border ${yb.className}`}
+                >
+                  {yb.label}
+                </span>
+              ))}
+            </div>
+          )}
 
           {/* Target Groups & Accessibility Strip */}
           <div className="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-1.5 text-[11px]">
@@ -222,7 +275,6 @@ export function JobShadowingCard({ offer, onApply, lang }: JobShadowingCardProps
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold transition-all shadow-xs"
           >
             <span>{isTr ? 'İşbaşı Gözlem Başvurusu Yap' : 'Apply for Job Shadowing'}</span>
-            <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>

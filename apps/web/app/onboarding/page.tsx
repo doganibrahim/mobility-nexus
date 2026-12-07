@@ -7,7 +7,13 @@ import { useUser, SignInButton } from '@clerk/nextjs';
 import { apiClient } from '../../lib/api-client';
 import { useAppStore } from '../../lib/store';
 import { useTheme } from '../../lib/theme-context';
-import { AccreditationStatus } from '@mobility-nexus/types';
+import {
+  AccreditationStatus,
+  SectorCode,
+  OrganisationCapability,
+  SectorAccreditationRecord,
+} from '@mobility-nexus/types';
+import { ERASMUS_COUNTRIES } from '../../lib/countries';
 import HostPortfolioModal from '../../components/host/HostPortfolioModal';
 import HostVerificationModal from '../../components/host/HostVerificationModal';
 import AdminVerificationQueueModal from '../../components/admin/AdminVerificationQueueModal';
@@ -62,11 +68,11 @@ export default function OnboardingPage() {
 
   const isPlatformAdmin = Boolean(
     user &&
-      (userRoleMeta === 'SUPER_ADMIN' ||
-        userRoleMeta === 'ADMIN' ||
-        userRoleMeta === 'PLATFORM_ADMIN' ||
-        user?.publicMetadata?.isAdmin === true ||
-        (userEmail && adminEmails.includes(userEmail)))
+    (userRoleMeta === 'SUPER_ADMIN' ||
+      userRoleMeta === 'ADMIN' ||
+      userRoleMeta === 'PLATFORM_ADMIN' ||
+      user?.publicMetadata?.isAdmin === true ||
+      (userEmail && adminEmails.includes(userEmail)))
   );
 
   // 1. School Form State
@@ -77,6 +83,41 @@ export default function OnboardingPage() {
   const [accreditationStatus, setAccreditationStatus] =
     useState<AccreditationStatus | null>(null);
   const [role, setRole] = useState<'ORG_ADMIN' | 'MEMBER'>('ORG_ADMIN');
+  const [orgCapabilities, setOrgCapabilities] = useState<OrganisationCapability[]>(['SENDING']);
+  const [orgSectors, setOrgSectors] = useState<SectorCode[]>(['VET']);
+  const [sectorAccreditations, setSectorAccreditations] = useState<
+    Partial<Record<SectorCode, SectorAccreditationRecord>>
+  >({});
+
+  const toggleOrgCapability = (cap: OrganisationCapability) => {
+    setOrgCapabilities((prev) => {
+      if (prev.includes(cap)) {
+        return prev.length > 1 ? prev.filter((c) => c !== cap) : prev;
+      }
+      return [...prev, cap];
+    });
+  };
+
+  const toggleOrgSector = (sector: SectorCode) => {
+    setOrgSectors((prev) => {
+      if (prev.includes(sector)) {
+        return prev.length > 1 ? prev.filter((s) => s !== sector) : prev;
+      }
+      return [...prev, sector];
+    });
+  };
+
+  const updateSectorAccreditationCode = (sector: SectorCode, code: string) => {
+    const trimmed = code.trim().toUpperCase();
+    setSectorAccreditations((prev) => ({
+      ...prev,
+      [sector]: {
+        sector,
+        status: trimmed ? 'ACCREDITED' : 'NON_ACCREDITED',
+        accreditationCode: trimmed || undefined,
+      },
+    }));
+  };
 
   // 2. Host Form State (Tier 1: Onboarding Quick Setup)
   const [selectedPredefinedProvider, setSelectedPredefinedProvider] =
@@ -172,10 +213,10 @@ export default function OnboardingPage() {
   ]);
   const [hostLanguages, setHostLanguages] = useState<string[]>(['EN']);
 
-  // Reference Data (from API)
+  // Reference Data (from API, pre-seeded with ERASMUS_COUNTRIES)
   const [countries, setCountries] = useState<
     Array<{ code: string; nameTr: string; nameEn: string; flagEmoji?: string }>
-  >([]);
+  >(ERASMUS_COUNTRIES);
   const [sectors, setSectors] = useState<
     Array<{ code: string; nameTr: string; nameEn: string }>
   >([]);
@@ -526,6 +567,9 @@ export default function OnboardingPage() {
           city: schoolCity.trim(),
           countryCode: schoolCountryCode,
           accreditationStatus: accreditationStatus || 'UNKNOWN',
+          sectors: orgSectors,
+          capabilities: orgCapabilities,
+          sectorAccreditations,
           userId: user?.id,
           userEmail,
           userFullName,
@@ -538,6 +582,9 @@ export default function OnboardingPage() {
           city: schoolCity.trim(),
           countryCode: schoolCountryCode,
           accreditationStatus: accreditationStatus || 'UNKNOWN',
+          sectors: orgSectors,
+          capabilities: orgCapabilities,
+          sectorAccreditations,
           userId: user?.id,
           userEmail,
           userFullName,
@@ -551,9 +598,9 @@ export default function OnboardingPage() {
     } catch (err: any) {
       setErrorMessage(
         err.message ||
-          (locale === 'tr'
-            ? 'Kurum işlemi sırasında bir hata oluştu. Lütfen tekrar deneyin.'
-            : 'An error occurred during organisation action. Please try again.'),
+        (locale === 'tr'
+          ? 'Kurum işlemi sırasında bir hata oluştu. Lütfen tekrar deneyin.'
+          : 'An error occurred during organisation action. Please try again.'),
       );
     } finally {
       setIsSubmitting(false);
@@ -613,9 +660,9 @@ export default function OnboardingPage() {
     } catch (err: any) {
       setErrorMessage(
         err.message ||
-          (locale === 'tr'
-            ? 'Ev sahibi kurum kaydı sırasında bir hata oluştu. Lütfen tekrar deneyin.'
-            : 'An error occurred during host registration. Please try again.'),
+        (locale === 'tr'
+          ? 'Ev sahibi kurum kaydı sırasında bir hata oluştu. Lütfen tekrar deneyin.'
+          : 'An error occurred during host registration. Please try again.'),
       );
     } finally {
       setIsSubmitting(false);
@@ -638,7 +685,7 @@ export default function OnboardingPage() {
           onClick={() => setIsCheckingOrg(false)}
           className="text-xs text-blue-700 hover:text-blue-900 underline font-medium cursor-pointer"
         >
-          {locale === 'tr' ? 'Formu doğrudan aç →' : 'Open form directly →'}
+          {locale === 'tr' ? 'Formu doğrudan aç' : 'Open form directly'}
         </button>
       </div>
     );
@@ -763,11 +810,11 @@ export default function OnboardingPage() {
                   <div className="mt-2 text-[11px] text-slate-600">
                     {submittedOrg.accreditationStatus === 'YES'
                       ? (locale === 'tr'
-                          ? 'Yıllık bütçe talebi ve Erasmus Planı ile uyumlu'
-                          : 'Aligned with annual budget allocation and Erasmus Plan')
+                        ? 'Yıllık bütçe talebi ve Erasmus Planı ile uyumlu'
+                        : 'Aligned with annual budget allocation and Erasmus Plan')
                       : (locale === 'tr'
-                          ? 'Standart başvuru ve ihtiyaç analizi döngüsü'
-                          : 'Standard competitive call and needs analysis cycle')}
+                        ? 'Standart başvuru ve ihtiyaç analizi döngüsü'
+                        : 'Standard competitive call and needs analysis cycle')}
                   </div>
                 </div>
 
@@ -780,6 +827,38 @@ export default function OnboardingPage() {
                   </div>
                   <div className="mt-2 text-[11px] text-slate-500">
                     {locale === 'tr' ? 'Ulusal Ajans koordinasyonu' : 'National Agency coordination'}
+                  </div>
+                </div>
+
+                <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-4 sm:col-span-2 space-y-2.5">
+                  <div className="text-xs text-slate-500 font-semibold uppercase tracking-wider">
+                    {locale === 'tr' ? 'Kurumsal Roller, Sektörler & Akreditasyonlar' : 'Capabilities, Sectors & Accreditations'}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(submittedOrg.capabilities || ['SENDING']).map((cap: string) => (
+                      <span
+                        key={cap}
+                        className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-900 border border-blue-200"
+                      >
+                        {cap === 'SENDING'
+                          ? locale === 'tr' ? 'Gönderici (SENDING)' : 'Sending'
+                          : cap === 'HOSTING'
+                            ? locale === 'tr' ? 'Ev Sahibi (HOSTING)' : 'Hosting'
+                            : locale === 'tr' ? 'Proje Ortağı (PARTNER)' : 'Partner'}
+                      </span>
+                    ))}
+                    {(submittedOrg.sectors || ['VET']).map((sec: string) => {
+                      const acc = submittedOrg.sectorAccreditations?.[sec];
+                      return (
+                        <span
+                          key={sec}
+                          className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-900 border border-emerald-200"
+                        >
+                          {sec}
+                          {acc?.accreditationCode ? ` (${acc.accreditationCode})` : ''}
+                        </span>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -842,7 +921,6 @@ export default function OnboardingPage() {
                   className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-white font-bold text-sm bg-blue-600 hover:bg-blue-700 transition-all shadow-md hover:shadow-lg cursor-pointer"
                 >
                   <span>{locale === 'tr' ? "Hareketlilik Gateway'ine Başla" : 'Launch Mobility Gateway'}</span>
-                  <span>→</span>
                 </Link>
               </div>
             </div>
@@ -938,8 +1016,8 @@ export default function OnboardingPage() {
                         ? `${submittedHost.sectors.length} Sektör (${submittedHost.sectors.join(', ')})`
                         : `${submittedHost.sectors.length} Sectors (${submittedHost.sectors.join(', ')})`
                       : locale === 'tr'
-                      ? `Sektör: ${submittedHost.primarySector || 'Genel'}`
-                      : `Sector: ${submittedHost.primarySector || 'General'}`}
+                        ? `Sektör: ${submittedHost.primarySector || 'Genel'}`
+                        : `Sector: ${submittedHost.primarySector || 'General'}`}
                   </span>
                 </div>
 
@@ -1050,7 +1128,6 @@ export default function OnboardingPage() {
                     className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-white font-bold text-sm bg-slate-900 hover:bg-slate-800 transition-all shadow-md cursor-pointer"
                   >
                     <span>{locale === 'tr' ? 'Platform Ana Sayfasına Git' : 'Go to Platform Home'}</span>
-                    <span>→</span>
                   </Link>
                 </div>
               </div>
@@ -1132,11 +1209,91 @@ export default function OnboardingPage() {
                     className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl transition-all border border-slate-300 flex items-center gap-1"
                   >
                     <span>{t.onboarding.goToHomeBtn}</span>
-                    <span>→</span>
                   </Link>
                 </div>
               </div>
             )}
+
+            {/* Çoklu Rol & Yetkinlik Seçici (PKG-EXP-05) */}
+            <div className="bg-white border-2 border-blue-200 rounded-2xl p-6 shadow-sm space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-blue-700">
+                    {locale === 'tr' ? 'Çoklu Kurumsal Rol Seçimi' : 'Multi-Role Capability Selection'}
+                  </span>
+                  <h3 className="text-base font-extrabold text-slate-900 m-0 mt-0.5">
+                    {locale === 'tr'
+                      ? 'Kurumunuz platformda hangi rolleri üstlenecek? (Birden fazla seçebilirsiniz)'
+                      : 'Which roles will your organisation take? (Select one or more)'}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedRole('SCHOOL')}
+                  className="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold transition-colors cursor-pointer shrink-0"
+                >
+                  {locale === 'tr'
+                    ? `Seçili Rollerle Devam Et (${orgCapabilities.length})`
+                    : `Continue with Selected Roles (${orgCapabilities.length})`}
+                </button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {(
+                  [
+                    {
+                      code: 'SENDING' as OrganisationCapability,
+                      icon: '📤',
+                      titleTr: 'Gönderici (SENDING)',
+                      titleEn: 'Sending Institution',
+                      descTr: 'Yurt dışına öğrenci, öğretmen veya katılımcı gönderir.',
+                      descEn: 'Sends learners, teachers, or staff abroad.',
+                    },
+                    {
+                      code: 'HOSTING' as OrganisationCapability,
+                      icon: '🏢',
+                      titleTr: 'Ev Sahibi (HOSTING)',
+                      titleEn: 'Hosting Organisation',
+                      descTr: 'Yurt dışından gelen gruplara staj, kurs veya işbaşı gözlem sunar.',
+                      descEn: 'Hosts incoming mobility groups for internships or training.',
+                    },
+                    {
+                      code: 'PARTNER' as OrganisationCapability,
+                      icon: '🤝',
+                      titleTr: 'Proje Ortağı (PARTNER)',
+                      titleEn: 'Project Partner (KA2)',
+                      descTr: 'KA2 stratejik ortaklık ve konsorsiyum projelerinde yer alır.',
+                      descEn: 'Participates in KA2 cooperation partnerships and consortia.',
+                    },
+                  ] as const
+                ).map((item) => {
+                  const checked = orgCapabilities.includes(item.code);
+                  return (
+                    <label
+                      key={item.code}
+                      className={`flex items-start gap-2.5 p-3.5 rounded-xl border-2 cursor-pointer transition-all ${checked
+                        ? 'border-blue-600 bg-blue-50/70'
+                        : 'border-slate-200 hover:border-slate-300 bg-white'
+                        }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleOrgCapability(item.code)}
+                        className="mt-0.5 accent-blue-600"
+                      />
+                      <div className="space-y-0.5">
+                        <div className="text-xs font-extrabold text-slate-900">
+                          {item.icon} {locale === 'tr' ? item.titleTr : item.titleEn}
+                        </div>
+                        <p className="text-[11px] text-slate-600 m-0 leading-snug">
+                          {locale === 'tr' ? item.descTr : item.descEn}
+                        </p>
+                      </div>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
 
             {/* Çift Kart Seçimi */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
@@ -1177,7 +1334,6 @@ export default function OnboardingPage() {
 
                 <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-blue-600 font-bold text-xs group-hover:translate-x-1 transition-transform">
                   <span>{t.onboarding.schoolCardAction}</span>
-                  <span>→</span>
                 </div>
               </div>
 
@@ -1218,7 +1374,6 @@ export default function OnboardingPage() {
 
                 <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-emerald-600 font-bold text-xs group-hover:translate-x-1 transition-transform">
                   <span>{t.onboarding.hostCardAction}</span>
-                  <span>→</span>
                 </div>
               </div>
             </div>
@@ -1287,13 +1442,12 @@ export default function OnboardingPage() {
                     placeholder="E10XXXXXX"
                     value={schoolOid}
                     onChange={(e) => setSchoolOid(e.target.value.toUpperCase())}
-                    className={`w-full px-4 py-3 rounded-xl border text-sm font-mono focus:outline-hidden focus:ring-2 transition-all uppercase ${
-                      isSchoolOidEntered && !isSchoolOidFormatValid
-                        ? 'border-rose-300 bg-rose-50/40 text-rose-900 focus:ring-rose-500'
-                        : isSchoolOidEntered && isSchoolOidFormatValid
+                    className={`w-full px-4 py-3 rounded-xl border text-sm font-mono focus:outline-hidden focus:ring-2 transition-all uppercase ${isSchoolOidEntered && !isSchoolOidFormatValid
+                      ? 'border-rose-300 bg-rose-50/40 text-rose-900 focus:ring-rose-500'
+                      : isSchoolOidEntered && isSchoolOidFormatValid
                         ? 'border-emerald-300 bg-emerald-50/20 text-emerald-900 focus:ring-emerald-500'
                         : 'border-slate-200 focus:ring-blue-600'
-                    }`}
+                      }`}
                   />
                   {isSchoolOidEntered && !isSchoolOidFormatValid && (
                     <p className="text-xs text-rose-600 mt-1.5 font-medium flex items-center gap-1">
@@ -1349,17 +1503,136 @@ export default function OnboardingPage() {
                 </div>
               </div>
 
+              {/* Ülkeye Göre Opsiyonel Yardımcı Not */}
+              {schoolCountryCode === 'TR' ? (
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 flex items-center gap-2">
+                  <span>🇹🇷</span>
+                  <span>
+                    {locale === 'tr'
+                      ? 'Türkiye kurumları için MEB / e-Okul kurum bilgileri opsiyoneldir; uluslararası hareketliliklerde OID kodu yeterlidir.'
+                      : 'For Türkiye institutions, national MEB details are optional; your Erasmus OID is sufficient.'}
+                  </span>
+                </div>
+              ) : (
+                <div className="p-3 rounded-xl bg-blue-50/60 border border-blue-200 text-[11px] text-blue-900 flex items-center gap-2">
+                  <span>🇪🇺</span>
+                  <span>
+                    {locale === 'tr'
+                      ? `Uluslararası Program/Ortak Ülke Kaydı (${schoolCountryCode}): Kurumunuz AB ➔ TR ve AB ➔ AB çift yönlü hareketliliklerinde gönderici/ev sahibi olarak yer alabilir.`
+                      : `International Registration (${schoolCountryCode}): Your organisation can participate in EU ➔ TR and EU ➔ EU bidirectional mobilities.`}
+                  </span>
+                </div>
+              )}
+
+              {/* Çoklu Rol & 5 Sektör + Sektörel Akreditasyon Seçicisi (PKG-EXP-05) */}
+              <div className="space-y-4 p-4 rounded-2xl border border-slate-200 bg-slate-50/70">
+                <div>
+                  <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">
+                    {locale === 'tr' ? 'Kurumsal Roller (Çoklu Seçim)' : 'Institutional Capabilities (Multi-Select)'}
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {(
+                      [
+                        { code: 'SENDING' as OrganisationCapability, labelTr: '📤 Gönderici (SENDING)', labelEn: '📤 Sending' },
+                        { code: 'HOSTING' as OrganisationCapability, labelTr: '🏢 Ev Sahibi (HOSTING)', labelEn: '🏢 Hosting' },
+                        { code: 'PARTNER' as OrganisationCapability, labelTr: '🤝 Proje Ortağı (PARTNER)', labelEn: '🤝 Partner' },
+                      ] as const
+                    ).map((cap) => {
+                      const active = orgCapabilities.includes(cap.code);
+                      return (
+                        <button
+                          key={cap.code}
+                          type="button"
+                          onClick={() => toggleOrgCapability(cap.code)}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${active
+                            ? 'bg-blue-700 text-white border-blue-700 shadow-2xs'
+                            : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                            }`}
+                        >
+                          {locale === 'tr' ? cap.labelTr : cap.labelEn}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">
+                    {locale === 'tr' ? 'Faaliyet Gösterilen Erasmus+ Sektörleri' : 'Active Erasmus+ Sectors'}
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {(
+                      [
+                        { code: 'VET' as SectorCode, labelTr: 'VET (Mesleki Eğitim)', labelEn: 'VET (Vocational)' },
+                        { code: 'SCH' as SectorCode, labelTr: 'SCH (Okul Eğitimi)', labelEn: 'SCH (School)' },
+                        { code: 'ADU' as SectorCode, labelTr: 'ADU (Yetişkin Eğitimi)', labelEn: 'ADU (Adult)' },
+                        { code: 'YOU' as SectorCode, labelTr: 'YOU (Gençlik)', labelEn: 'YOU (Youth)' },
+                        { code: 'HED' as SectorCode, labelTr: 'HED (Yükseköğretim)', labelEn: 'HED (Higher Ed)' },
+                      ] as const
+                    ).map((sec) => {
+                      const active = orgSectors.includes(sec.code);
+                      return (
+                        <button
+                          key={sec.code}
+                          type="button"
+                          onClick={() => toggleOrgSector(sec.code)}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${active
+                            ? 'bg-emerald-700 text-white border-emerald-700 shadow-2xs'
+                            : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                            }`}
+                        >
+                          {locale === 'tr' ? sec.labelTr : sec.labelEn}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Dinamik Sektörel Akreditasyon / Beyanname Kodları */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  {orgSectors.map((sec) => {
+                    const placeholderMap: Record<SectorCode, string> = {
+                      VET: 'KA120-VET-2024-...',
+                      SCH: 'KA120-SCH-2024-...',
+                      ADU: 'KA120-ADU-2024-...',
+                      YOU: 'KA150-YOU-2024-...',
+                      HED: 'ECHE-2021-...',
+                    };
+                    const labelMap: Record<SectorCode, string> = {
+                      VET: locale === 'tr' ? 'VET Akreditasyon Kodu (KA120-VET)' : 'VET Accreditation Code',
+                      SCH: locale === 'tr' ? 'Okul Akreditasyon Kodu (KA120-SCH)' : 'School Accreditation Code',
+                      ADU: locale === 'tr' ? 'Yetişkin Eğitimi Kodu (KA120-ADU)' : 'Adult Ed Accreditation Code',
+                      YOU: locale === 'tr' ? 'Gençlik Kalite Etiketi (KA150-YOU)' : 'Youth Quality Label (KA150)',
+                      HED: locale === 'tr' ? 'Üniversite ECHE Numarası' : 'Higher Ed ECHE Charter No',
+                    };
+                    return (
+                      <div key={sec} className="bg-white p-3 rounded-xl border border-slate-200">
+                        <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                          {labelMap[sec]}
+                        </label>
+                        <input
+                          type="text"
+                          placeholder={placeholderMap[sec]}
+                          value={sectorAccreditations[sec]?.accreditationCode || ''}
+                          onChange={(e) => updateSectorAccreditationCode(sec, e.target.value)}
+                          className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs font-mono focus:outline-hidden focus:ring-2 focus:ring-emerald-600"
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div>
                 <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">
                   {locale === 'tr' ? 'Erasmus VET Akreditasyon Durumu' : 'Erasmus VET Accreditation Status'} <span className="text-rose-500">*</span>
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <label
-                    className={`flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-all ${
-                      accreditationStatus === 'YES'
-                        ? 'border-blue-600 bg-blue-50/60 shadow-xs ring-2 ring-blue-500/10'
-                        : 'border-slate-200 hover:bg-slate-50'
-                    }`}
+                    className={`flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-all ${accreditationStatus === 'YES'
+                      ? 'border-blue-600 bg-blue-50/60 shadow-xs ring-2 ring-blue-500/10'
+                      : 'border-slate-200 hover:bg-slate-50'
+                      }`}
                   >
                     <input
                       type="radio"
@@ -1382,11 +1655,10 @@ export default function OnboardingPage() {
                   </label>
 
                   <label
-                    className={`flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-all ${
-                      accreditationStatus === 'NO'
-                        ? 'border-blue-600 bg-blue-50/60 shadow-xs ring-2 ring-blue-500/10'
-                        : 'border-slate-200 hover:bg-slate-50'
-                    }`}
+                    className={`flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-all ${accreditationStatus === 'NO'
+                      ? 'border-blue-600 bg-blue-50/60 shadow-xs ring-2 ring-blue-500/10'
+                      : 'border-slate-200 hover:bg-slate-50'
+                      }`}
                   >
                     <input
                       type="radio"
@@ -1608,11 +1880,10 @@ export default function OnboardingPage() {
                 <button
                   type="submit"
                   disabled={!canSubmitSchool || isSubmitting || !legalConsentAccepted}
-                  className={`inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white transition-all shadow-sm ${
-                    !canSubmitSchool || isSubmitting || !legalConsentAccepted
-                      ? 'bg-slate-400 cursor-not-allowed opacity-70'
-                      : 'bg-blue-600 hover:bg-blue-700 hover:shadow-md'
-                  }`}
+                  className={`inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white transition-all shadow-sm ${!canSubmitSchool || isSubmitting || !legalConsentAccepted
+                    ? 'bg-slate-400 cursor-not-allowed opacity-70'
+                    : 'bg-blue-600 hover:bg-blue-700 hover:shadow-md'
+                    }`}
                 >
                   {isSubmitting ? (
                     <span>{locale === 'tr' ? 'İşleniyor...' : 'Processing...'}</span>
@@ -1649,8 +1920,8 @@ export default function OnboardingPage() {
                 <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
                   {isEditing
                     ? (locale === 'tr'
-                        ? 'Yasal unvan, resmi OID, faaliyet sektörleri, iletişim ve kontenjan bilgilerinizi güncelleyerek kaydedebilirsiniz.'
-                        : 'Update your legal name, OID, sectors, contact coordinates, and capacity quota.')
+                      ? 'Yasal unvan, resmi OID, faaliyet sektörleri, iletişim ve kontenjan bilgilerinizi güncelleyerek kaydedebilirsiniz.'
+                      : 'Update your legal name, OID, sectors, contact coordinates, and capacity quota.')
                     : t.onboarding.hostFormSubtitle}
                 </p>
               </div>
@@ -1929,11 +2200,10 @@ export default function OnboardingPage() {
                           <button
                             type="button"
                             onClick={selectAllHostSectors}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                              hostSectors.length === sectors.length
-                                ? 'bg-emerald-700 text-white shadow-2xs'
-                                : 'bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300'
-                            }`}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${hostSectors.length === sectors.length
+                              ? 'bg-emerald-700 text-white shadow-2xs'
+                              : 'bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300'
+                              }`}
                           >
                             ✓ {locale === 'tr' ? `Tümünü Seç (${sectors.length}/${sectors.length})` : `Select All (${sectors.length}/${sectors.length})`}
                           </button>
@@ -1960,27 +2230,24 @@ export default function OnboardingPage() {
                             <div
                               key={s.code}
                               onClick={() => toggleHostSector(s.code)}
-                              className={`p-3 rounded-xl border-2 transition-all cursor-pointer select-none flex items-start gap-2.5 ${
-                                isSelected
-                                  ? 'bg-emerald-50/80 border-emerald-500 shadow-2xs ring-1 ring-emerald-400/30'
-                                  : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/60'
-                              }`}
+                              className={`p-3 rounded-xl border-2 transition-all cursor-pointer select-none flex items-start gap-2.5 ${isSelected
+                                ? 'bg-emerald-50/80 border-emerald-500 shadow-2xs ring-1 ring-emerald-400/30'
+                                : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/60'
+                                }`}
                             >
                               <div
-                                className={`w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 border transition-colors ${
-                                  isSelected
-                                    ? 'bg-emerald-600 text-white border-emerald-600'
-                                    : 'bg-white border-slate-300 text-transparent'
-                                }`}
+                                className={`w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 border transition-colors ${isSelected
+                                  ? 'bg-emerald-600 text-white border-emerald-600'
+                                  : 'bg-white border-slate-300 text-transparent'
+                                  }`}
                               >
                                 ✓
                               </div>
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-1.5">
                                   <span className="text-base shrink-0">{icon}</span>
-                                  <span className={`text-xs font-extrabold leading-snug ${
-                                    isSelected ? 'text-emerald-950' : 'text-slate-800'
-                                  }`}>
+                                  <span className={`text-xs font-extrabold leading-snug ${isSelected ? 'text-emerald-950' : 'text-slate-800'
+                                    }`}>
                                     {label}
                                   </span>
                                 </div>
@@ -2198,74 +2465,74 @@ export default function OnboardingPage() {
                 </div>
               </div>
 
-                {/* İKİ AYRI CANLI METRİK: FORM DOLULUK ORANI & DOĞRULAMA / GÜVEN PUANI */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl border border-slate-200 bg-slate-50/80">
-                  {/* METRİK 1: Form Doluluk Oranı */}
-                  <div className="p-3.5 rounded-xl border border-slate-200 bg-white shadow-2xs space-y-2">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-slate-700 flex items-center gap-1.5">
-                        <span>📋</span>
-                        <span>{locale === 'tr' ? 'Form Doluluk Oranı' : 'Form Completeness'}:</span>
-                      </span>
-                      <span className="font-extrabold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-md text-xs font-mono">
-                        %{hostFormCompletionRate}
-                      </span>
-                    </div>
-                    <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden border border-slate-200/60">
-                      <div
-                        className="h-full rounded-full bg-blue-600 transition-all duration-300"
-                        style={{ width: `${hostFormCompletionRate}%` }}
-                      />
-                    </div>
-                    <div className="text-[11px] text-slate-500 leading-snug">
-                      {isHostOidEntered && !isHostOidFormatValid ? (
-                        <span className="text-rose-600 font-semibold flex items-center gap-1">
-                          <span>⚠️</span>
-                          <span>{locale === 'tr' ? 'Geçersiz OID girildi, doluluk puanına eklenmedi.' : 'Invalid OID entered, not counted in completeness.'}</span>
-                        </span>
-                      ) : (
-                        <span>{locale === 'tr' ? 'Kurumsal iletişim ve faaliyet alanlarının geçerlilik oranı.' : 'Completion rate of verified institutional details.'}</span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* METRİK 2: Doğrulama & Güven Puanı */}
-                  <div className="p-3.5 rounded-xl border border-slate-200 bg-white shadow-2xs space-y-2">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-slate-700 flex items-center gap-1.5">
-                        <span>🛡️</span>
-                        <span>{locale === 'tr' ? 'Doğrulama & Güven Puanı' : 'Trust & Verification Score'}:</span>
-                      </span>
-                      <span className="font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md text-xs font-mono">
-                        %{hostTrustScore}
-                      </span>
-                    </div>
-                    <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden border border-slate-200/60">
-                      <div
-                        className="h-full rounded-full bg-emerald-500 transition-all duration-300"
-                        style={{ width: `${hostTrustScore}%` }}
-                      />
-                    </div>
-                    <div className="text-[11px] text-slate-500 leading-snug">
-                      {locale === 'tr'
-                        ? 'Resmi OID ve iletişim teyidine dayalı güven skoru. Boş formda başlangıç puanı %0\'dır.'
-                        : 'Trust score based on verified OID and registered contact points. Initial empty score is 0%.'}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Bilgilendirme Notu */}
-                <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-600 flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <span className="text-base">💡</span>
-                    <span>
-                      {t.onboarding.kycNotice}
+              {/* İKİ AYRI CANLI METRİK: FORM DOLULUK ORANI & DOĞRULAMA / GÜVEN PUANI */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl border border-slate-200 bg-slate-50/80">
+                {/* METRİK 1: Form Doluluk Oranı */}
+                <div className="p-3.5 rounded-xl border border-slate-200 bg-white shadow-2xs space-y-2">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-bold text-slate-700 flex items-center gap-1.5">
+                      <span>📋</span>
+                      <span>{locale === 'tr' ? 'Form Doluluk Oranı' : 'Form Completeness'}:</span>
+                    </span>
+                    <span className="font-extrabold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-md text-xs font-mono">
+                      %{hostFormCompletionRate}
                     </span>
                   </div>
-                  <span className="font-bold text-slate-800 text-[11px] bg-slate-200 border border-slate-300/80 px-2 py-0.5 rounded-md">
-                    {locale === 'tr' ? 'Kayıt Sonrası Portföy & KYC ile %100 Doğrulama' : 'Post-registration KYC for 100% Verification'}
+                  <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden border border-slate-200/60">
+                    <div
+                      className="h-full rounded-full bg-blue-600 transition-all duration-300"
+                      style={{ width: `${hostFormCompletionRate}%` }}
+                    />
+                  </div>
+                  <div className="text-[11px] text-slate-500 leading-snug">
+                    {isHostOidEntered && !isHostOidFormatValid ? (
+                      <span className="text-rose-600 font-semibold flex items-center gap-1">
+                        <span>⚠️</span>
+                        <span>{locale === 'tr' ? 'Geçersiz OID girildi, doluluk puanına eklenmedi.' : 'Invalid OID entered, not counted in completeness.'}</span>
+                      </span>
+                    ) : (
+                      <span>{locale === 'tr' ? 'Kurumsal iletişim ve faaliyet alanlarının geçerlilik oranı.' : 'Completion rate of verified institutional details.'}</span>
+                    )}
+                  </div>
+                </div>
+
+                {/* METRİK 2: Doğrulama & Güven Puanı */}
+                <div className="p-3.5 rounded-xl border border-slate-200 bg-white shadow-2xs space-y-2">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-bold text-slate-700 flex items-center gap-1.5">
+                      <span>🛡️</span>
+                      <span>{locale === 'tr' ? 'Doğrulama & Güven Puanı' : 'Trust & Verification Score'}:</span>
+                    </span>
+                    <span className="font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md text-xs font-mono">
+                      %{hostTrustScore}
+                    </span>
+                  </div>
+                  <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden border border-slate-200/60">
+                    <div
+                      className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+                      style={{ width: `${hostTrustScore}%` }}
+                    />
+                  </div>
+                  <div className="text-[11px] text-slate-500 leading-snug">
+                    {locale === 'tr'
+                      ? 'Resmi OID ve iletişim teyidine dayalı güven skoru. Boş formda başlangıç puanı %0\'dır.'
+                      : 'Trust score based on verified OID and registered contact points. Initial empty score is 0%.'}
+                  </div>
+                </div>
+              </div>
+
+              {/* Bilgilendirme Notu */}
+              <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-600 flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <span className="text-base">💡</span>
+                  <span>
+                    {t.onboarding.kycNotice}
                   </span>
                 </div>
+                <span className="font-bold text-slate-800 text-[11px] bg-slate-200 border border-slate-300/80 px-2 py-0.5 rounded-md">
+                  {locale === 'tr' ? 'Kayıt Sonrası Portföy & KYC ile %100 Doğrulama' : 'Post-registration KYC for 100% Verification'}
+                </span>
+              </div>
 
               <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
                 {isEditing ? (
@@ -2289,11 +2556,10 @@ export default function OnboardingPage() {
                 <button
                   type="submit"
                   disabled={!canSubmitHost || isSubmitting || !legalConsentAccepted}
-                  className={`inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white transition-all shadow-sm cursor-pointer ${
-                    !canSubmitHost || isSubmitting || !legalConsentAccepted
-                      ? 'bg-slate-400 cursor-not-allowed opacity-70'
-                      : 'bg-emerald-600 hover:bg-emerald-700 hover:shadow-md'
-                  }`}
+                  className={`inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white transition-all shadow-sm cursor-pointer ${!canSubmitHost || isSubmitting || !legalConsentAccepted
+                    ? 'bg-slate-400 cursor-not-allowed opacity-70'
+                    : 'bg-emerald-600 hover:bg-emerald-700 hover:shadow-md'
+                    }`}
                 >
                   {isSubmitting ? (
                     <span>{locale === 'tr' ? 'Kaydediliyor...' : 'Saving...'}</span>

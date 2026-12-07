@@ -736,7 +736,7 @@ export default function BeneficiariesModal({
                       onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                       className="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed"
                     >
-                      ←
+                      &lt;
                     </button>
                     <span className="px-2 text-xs font-bold text-slate-800">
                       {currentPage} / {totalPages}
@@ -747,7 +747,7 @@ export default function BeneficiariesModal({
                       onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                       className="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed"
                     >
-                      →
+                      &gt;
                     </button>
                   </div>
                 </div>

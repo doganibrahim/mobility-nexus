@@ -81,13 +81,10 @@ export default function GuestOnboardingModal({
         console.warn('LocalStorage write failed:', err);
       }
     }
-    if (selectedRolePreview === 'HOST') {
-      store.loadHostDemoData(locale);
-    } else {
-      store.loadDemoData(locale);
-    }
     if (onStartDemo) {
       onStartDemo(selectedRolePreview);
+    } else if (typeof window !== 'undefined') {
+      window.location.href = selectedRolePreview === 'HOST' ? '/onboarding?role=HOST' : '/school/pipeline';
     }
     onClose();
   };
@@ -386,7 +383,6 @@ export default function GuestOnboardingModal({
                 className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-all shadow-xs flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
               >
                 <span>{locale === 'tr' ? 'Randevu Al' : 'Book Appointment'}</span>
-                <span>→</span>
               </button>
             </div>
           </div>
@@ -544,13 +540,16 @@ export default function GuestOnboardingModal({
                     onClick={(e) => {
                       e.stopPropagation();
                       setSelectedRolePreview('HOST');
-                      store.loadHostDemoData(locale);
-                      if (onStartDemo) onStartDemo('HOST');
+                      if (onStartDemo) {
+                        onStartDemo('HOST');
+                      } else if (typeof window !== 'undefined') {
+                        window.location.href = '/onboarding?role=HOST';
+                      }
                       onClose();
                     }}
                     className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors shadow-2xs cursor-pointer"
                   >
-                    🚀 {locale === 'tr' ? 'Ev Sahibi Kuruluş Demosuyla Başla' : 'Start Host Demo'}
+                    🚀 {locale === 'tr' ? 'Ev Sahibi Kaydına Başla' : 'Start Host Onboarding'}
                   </button>
                 </div>
               </div>
@@ -760,7 +759,6 @@ export default function GuestOnboardingModal({
                       ? locale === 'tr' ? 'Ev Sahibi Panelini Aç' : 'Launch Host Dashboard'
                       : locale === 'tr' ? 'Okul Karar Motorunu Aç' : 'Launch School Pipeline'}
                   </span>
-                  <span>→</span>
                 </div>
               </button>
 
@@ -782,7 +780,6 @@ export default function GuestOnboardingModal({
                   </div>
                   <div className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-blue-300 group-hover:text-white">
                     <span>{locale === 'tr' ? 'Ücretsiz Hesap Aç' : 'Register for Free'}</span>
-                    <span>→</span>
                   </div>
                 </button>
               </SignUpButton>
@@ -861,7 +858,7 @@ export default function GuestOnboardingModal({
                 onClick={() => setCurrentStep((prev) => Math.max(1, prev - 1))}
                 className="px-4 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-100 transition-colors shadow-2xs cursor-pointer"
               >
-                ← {t.guestOnboarding.btnPrev}
+                {t.guestOnboarding.btnPrev}
               </button>
             )}
 
@@ -871,7 +868,7 @@ export default function GuestOnboardingModal({
                 onClick={() => setCurrentStep((prev) => Math.min(totalSteps, prev + 1))}
                 className="px-5 py-2 text-xs font-bold text-white bg-blue-600 rounded-xl hover:bg-blue-700 transition-colors shadow-xs cursor-pointer"
               >
-                {t.guestOnboarding.btnNext} →
+                {t.guestOnboarding.btnNext}
               </button>
             ) : (
               <button

@@ -38,7 +38,7 @@ export default function HostInquiriesSection({ hostId }: HostInquiriesSectionPro
   const [actionAlert, setActionAlert] = useState<string | null>(null);
 
   // Filter inquiries strictly for this active host organisation
-  const targetHostId = hostId || store.currentHost?.id || 'demo-host-berlin';
+  const targetHostId = hostId || store.currentHost?.id || '';
   const allInquiries = store.inquiries || [];
   const inquiries = allInquiries.filter((inq) => inq.hostId === targetHostId);
 
@@ -782,7 +782,7 @@ export default function HostInquiriesSection({ hostId }: HostInquiriesSectionPro
               </div>
               <div className="flex justify-between border-b border-slate-100 pb-1.5">
                 <span>{locale === 'tr' ? 'İletişim E-Postası:' : 'Contact Email:'}</span>
-                <strong className="text-blue-700 font-mono">{selectedInquiryForDetails.schoolContactEmail || 'erasmus@kapadokyateknik.k12.tr'}</strong>
+                <strong className="text-blue-700 font-mono">{selectedInquiryForDetails.schoolContactEmail || '-'}</strong>
               </div>
               <div className="flex justify-between border-b border-slate-100 pb-1.5">
                 <span>{locale === 'tr' ? 'Talep Tarihi:' : 'Submission Date:'}</span>

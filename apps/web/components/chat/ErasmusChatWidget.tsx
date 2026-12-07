@@ -365,7 +365,6 @@ export default function ErasmusChatWidget() {
                     className="shrink-0 sm:shrink text-left text-[11px] bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 px-2.5 py-1.5 rounded-lg border border-slate-200 transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap sm:whitespace-normal max-w-[280px] sm:max-w-none"
                   >
                     <span className="truncate sm:whitespace-normal">{q}</span>
-                    <ArrowRight className="w-2.5 h-2.5 opacity-60 shrink-0" />
                   </button>
                 ))}
               </div>
@@ -446,7 +445,6 @@ export default function ErasmusChatWidget() {
             <div className="flex flex-col text-left">
               <span className="text-xs font-semibold tracking-tight text-white flex items-center gap-1">
                 {cb.title}
-                <Sparkles className="w-3 h-3 text-amber-400" />
               </span>
               <span className="text-[10px] text-slate-300">{cb.triggerSubtitle}</span>
             </div>

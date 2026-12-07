@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
-import { ExternalLink, Search, Sparkles, BookOpen, Filter, X } from 'lucide-react';
+import React, { useState, useMemo, useEffect } from 'react';
+import Link from 'next/link';
+import { ArrowRight, ExternalLink, Search, Sparkles, BookOpen, Filter, X } from 'lucide-react';
 import {
   KNOWLEDGE_LIBRARY_CATEGORIES,
   KnowledgeCategory,
@@ -11,6 +12,7 @@ import { useTranslation } from '../../lib/i18n';
 
 interface KnowledgeLibrarySectionProps {
   initialCategoryId?: string;
+  initialSearchQuery?: string;
 }
 
 const BADGE_TRANSLATIONS: Record<string, { tr: string; en: string }> = {
@@ -35,12 +37,27 @@ const BADGE_TRANSLATIONS: Record<string, { tr: string; en: string }> = {
   'FAQ': { tr: 'SSS', en: 'FAQ' },
 };
 
-export default function KnowledgeLibrarySection({ initialCategoryId }: KnowledgeLibrarySectionProps) {
+export default function KnowledgeLibrarySection({
+  initialCategoryId,
+  initialSearchQuery,
+}: KnowledgeLibrarySectionProps) {
   const { locale } = useTranslation();
   const isTr = locale === 'tr';
 
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(initialSearchQuery || '');
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategoryId || 'all');
+
+  useEffect(() => {
+    if (initialCategoryId) {
+      setSelectedCategory(initialCategoryId);
+    }
+  }, [initialCategoryId]);
+
+  useEffect(() => {
+    if (typeof initialSearchQuery === 'string' && initialSearchQuery.length > 0) {
+      setSearchQuery(initialSearchQuery);
+    }
+  }, [initialSearchQuery]);
 
   // Total count of resources
   const totalResourceCount = useMemo(() => {
@@ -258,19 +275,19 @@ export default function KnowledgeLibrarySection({ initialCategoryId }: Knowledge
 
               {/* Items List */}
               <ul className="space-y-3.5 p-0 m-0 list-none">
-                {category.items.map((item) => (
-                  <li key={item.id} className="group/item">
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="block p-2.5 -mx-2.5 rounded-xl hover:bg-blue-50/70 border border-transparent hover:border-blue-200 transition-all text-left"
-                    >
+                {category.items.map((item) => {
+                  const isInternal = item.url.startsWith('/');
+                  const innerContent = (
+                    <>
                       <div className="flex items-start justify-between gap-2">
                         <span className="text-xs font-bold text-blue-700 group-hover/item:text-blue-900 group-hover/item:underline leading-snug">
                           {isTr ? item.titleTr : item.titleEn}
                         </span>
-                        <ExternalLink className="w-3.5 h-3.5 text-blue-500 opacity-70 group-hover/item:opacity-100 group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 transition-all shrink-0 mt-0.5" />
+                        {isInternal ? (
+                          <ArrowRight className="w-3.5 h-3.5 text-blue-600 opacity-75 group-hover/item:opacity-100 group-hover/item:translate-x-0.5 transition-all shrink-0 mt-0.5" />
+                        ) : (
+                          <ExternalLink className="w-3.5 h-3.5 text-blue-500 opacity-70 group-hover/item:opacity-100 group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 transition-all shrink-0 mt-0.5" />
+                        )}
                       </div>
 
                       {(item.descriptionTr || item.descriptionEn) && (
@@ -288,12 +305,38 @@ export default function KnowledgeLibrarySection({ initialCategoryId }: Knowledge
                           </span>
                         )}
                         <span className="text-[10px] text-slate-400 font-mono truncate max-w-[200px]">
-                          {item.url.replace(/^https?:\/\//, '').split('/')[0]}
+                          {isInternal
+                            ? isTr
+                              ? 'Bilgilendirme Rehberi'
+                              : 'Informational Guide'
+                            : item.url.replace(/^https?:\/\//, '').split('/')[0]}
                         </span>
                       </div>
-                    </a>
-                  </li>
-                ))}
+                    </>
+                  );
+
+                  return (
+                    <li key={item.id} className="group/item">
+                      {isInternal ? (
+                        <Link
+                          href={item.url}
+                          className="block p-2.5 -mx-2.5 rounded-xl hover:bg-blue-50/70 border border-transparent hover:border-blue-200 transition-all text-left"
+                        >
+                          {innerContent}
+                        </Link>
+                      ) : (
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block p-2.5 -mx-2.5 rounded-xl hover:bg-blue-50/70 border border-transparent hover:border-blue-200 transition-all text-left"
+                        >
+                          {innerContent}
+                        </a>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
 

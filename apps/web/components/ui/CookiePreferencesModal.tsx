@@ -328,14 +328,14 @@ export default function CookiePreferencesModal({
                 }}
                 className="font-bold text-blue-700 hover:text-blue-900 hover:underline cursor-pointer"
               >
-                {locale === 'tr' ? 'Çerez Politikası Metni →' : 'Read Cookie Policy →'}
+                {locale === 'tr' ? 'Çerez Politikası Metni' : 'Read Cookie Policy'}
               </button>
             ) : (
               <a
                 href="/cookies"
                 className="font-bold text-blue-700 hover:text-blue-900 hover:underline"
               >
-                {locale === 'tr' ? 'Çerez Politikası Metni →' : 'Read Cookie Policy →'}
+                {locale === 'tr' ? 'Çerez Politikası Metni' : 'Read Cookie Policy'}
               </a>
             )}
           </div>

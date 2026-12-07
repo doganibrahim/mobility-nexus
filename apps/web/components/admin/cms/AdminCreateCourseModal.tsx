@@ -23,17 +23,17 @@ export function AdminCreateCourseModal({
   const [titleEn, setTitleEn] = useState('');
   const [descriptionTr, setDescriptionTr] = useState('');
   const [descriptionEn, setDescriptionEn] = useState('');
-  const [hostName, setHostName] = useState('CAPPINNO European Mobility Consortium');
-  const [hostCountry, setHostCountry] = useState(locale === 'tr' ? 'Almanya' : 'Germany');
-  const [hostCity, setHostCity] = useState('Berlin');
-  const [hostOid, setHostOid] = useState('E10009988');
-  const [iscedCode, setIscedCode] = useState('0714');
-  const [iscedName, setIscedName] = useState(locale === 'tr' ? 'Elektronik ve Otomasyon' : 'Electronics and Automation');
+  const [hostName, setHostName] = useState('');
+  const [hostCountry, setHostCountry] = useState('');
+  const [hostCity, setHostCity] = useState('');
+  const [hostOid, setHostOid] = useState('');
+  const [iscedCode, setIscedCode] = useState('');
+  const [iscedName, setIscedName] = useState('');
   const [durationDays, setDurationDays] = useState(5);
   const [dailyFeeEur, setDailyFeeEur] = useState(80);
   const [language, setLanguage] = useState('English');
   const [minLanguageLevel, setMinLanguageLevel] = useState<'A2' | 'B1' | 'B2' | 'C1'>('B1');
-  const [tagsInput, setTagsInput] = useState(locale === 'tr' ? 'Erasmus+, Mesleki Eğitim, İnovasyon' : 'Erasmus+, VET, Innovation');
+  const [tagsInput, setTagsInput] = useState('');
 
   // Initial session dates
   const [sessionStartDate, setSessionStartDate] = useState('');
@@ -53,8 +53,14 @@ export function AdminCreateCourseModal({
       .map((t) => t.trim())
       .filter(Boolean);
 
+    const hostSlug = hostName
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
+
     const payload: AdminCreateCourseWithSessionsDto = {
-      hostId: 'admin-cappinno',
+      hostId: hostSlug ? `host-${hostSlug}` : 'host-custom',
       hostName,
       hostCountry,
       hostCity,

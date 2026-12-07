@@ -1,9 +1,20 @@
 'use client';
 
 import React, { useState } from 'react';
-import { CreateJobShadowingOfferDto } from '@mobility-nexus/types';
+import {
+  CreateJobShadowingOfferDto,
+  SectorCode,
+  YouthMarketplaceAccommodationType,
+  YouthMarketplaceMetadata,
+} from '@mobility-nexus/types';
 import { X, Briefcase, CheckCircle, AlertCircle, Eye, Users, Calendar, Globe } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n';
+import {
+  HOST_SELECTABLE_SECTORS,
+  deriveMarketplaceActions,
+  formatActionPairBadges,
+  getMarketplaceSectorMeta,
+} from '@/lib/marketplace-sector-helpers';
 
 interface HostCreateJobShadowingModalProps {
   isOpen: boolean;
@@ -16,6 +27,9 @@ interface HostCreateJobShadowingModalProps {
 }
 
 const COMMON_ISCED_FIELDS = [
+  { code: '0923', nameTr: 'Gençlik Çalışması ve Yaygın Eğitim (YOU)', nameEn: 'Youth Work & Non-Formal Education (YOU)' },
+  { code: '011', nameTr: 'Okul Eğitimi ve K-12 Sınıf Pedagojisi', nameEn: 'School Education & K-12 Pedagogy' },
+  { code: '092', nameTr: 'Yetişkin Eğitimi, Halk Eğitimi ve Yaşam Boyu Öğrenme', nameEn: 'Adult Education & Lifelong Learning' },
   { code: '0714', nameTr: 'Elektronik ve Otomasyon', nameEn: 'Electronics and Automation' },
   { code: '0716', nameTr: 'Motorlu Araçlar ve Otomotiv', nameEn: 'Motor Vehicles and Automotive' },
   { code: '0713', nameTr: 'Elektrik ve Yenilenebilir Enerji', nameEn: 'Electricity and Renewable Energy' },
@@ -38,8 +52,10 @@ export function HostCreateJobShadowingModal({
   const { locale } = useTranslation();
   const isTr = locale === 'tr';
 
-  if (!isOpen) return null;
-
+  const [supportedSectors, setSupportedSectors] = useState<SectorCode[]>(['VET']);
+  const [youthApvSupported, setYouthApvSupported] = useState<boolean>(false);
+  const [youthAccommodation, setYouthAccommodation] = useState<YouthMarketplaceAccommodationType>('YOUTH_CENTER');
+  const [youthpassCertified, setYouthpassCertified] = useState<boolean>(true);
   const [titleTr, setTitleTr] = useState('');
   const [titleEn, setTitleEn] = useState('');
   const [selectedIsced, setSelectedIsced] = useState(COMMON_ISCED_FIELDS[0].code);
@@ -50,13 +66,28 @@ export function HostCreateJobShadowingModal({
   const [descriptionEn, setDescriptionEn] = useState('');
   const [durationDays, setDurationDays] = useState(5);
   const [maxCapacity, setMaxCapacity] = useState(4);
-  const [staffTypesInput, setStaffTypesInput] = useState('Vocational Teachers, Workshop Instructors');
+  const [staffTypesInput, setStaffTypesInput] = useState('Teachers, Adult Educators, Workshop Instructors');
   const [languagesInput, setLanguagesInput] = useState('English');
   const [workEnvDetails, setWorkEnvDetails] = useState('');
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isDone, setIsDone] = useState(false);
+
+  if (!isOpen) return null;
+
+  const toggleSector = (sector: SectorCode) => {
+    setSupportedSectors((prev) => {
+      if (prev.includes(sector)) {
+        return prev.length <= 1 ? prev : prev.filter((s) => s !== sector);
+      }
+      return [...prev, sector];
+    });
+  };
+
+  const isYouthSelected = supportedSectors.includes('YOU');
+  const derivedActions = deriveMarketplaceActions(supportedSectors);
+  const actionBadges = formatActionPairBadges(supportedSectors, derivedActions);
 
   const handleIscedChange = (code: string) => {
     setSelectedIsced(code);
@@ -81,6 +112,17 @@ export function HostCreateJobShadowingModal({
       .map((l) => l.trim())
       .filter(Boolean);
 
+    const youthMetadata: YouthMarketplaceMetadata | undefined = isYouthSelected
+      ? {
+          youthProgramType: 'KA153-YOU',
+          ageRangeLabel: 'NO_AGE_LIMIT',
+          apvSupported: youthApvSupported,
+          accommodationType: youthAccommodation,
+          youthpassCertified,
+          ka153ActivityFormat: 'JOB_SHADOWING',
+        }
+      : undefined;
+
     const payload: CreateJobShadowingOfferDto = {
       hostId,
       hostName,
@@ -92,11 +134,14 @@ export function HostCreateJobShadowingModal({
       titleEn: titleEn || titleTr,
       descriptionTr,
       descriptionEn: descriptionEn || descriptionTr,
-      eligibleStaffTypes: eligibleStaffTypes.length > 0 ? eligibleStaffTypes : ['Vocational Teachers'],
+      eligibleStaffTypes: eligibleStaffTypes.length > 0 ? eligibleStaffTypes : ['Teachers', 'Educators'],
       durationDays: Number(durationDays),
       maxCapacityPerSlot: Number(maxCapacity),
       languages: languages.length > 0 ? languages : ['English'],
       workingEnvironmentDetails: workEnvDetails || undefined,
+      supportedSectors,
+      supportedActions: derivedActions,
+      youthMetadata,
     };
 
     try {
@@ -113,6 +158,7 @@ export function HostCreateJobShadowingModal({
 
       setIsDone(true);
       setTimeout(() => {
+        setSupportedSectors(['VET']);
         onSuccess();
         onClose();
         setIsDone(false);
@@ -170,18 +216,100 @@ export function HostCreateJobShadowingModal({
               </div>
             )}
 
+            {/* Target Sectors Multi-Selector */}
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-bold text-slate-800">
+                  {isTr
+                    ? 'Hedef Erasmus+ Sektörleri (Çoklu Seçim) *'
+                    : 'Target Erasmus+ Sectors (Multi-Select) *'}
+                </span>
+                <div className="flex flex-wrap gap-1">
+                  {actionBadges.map((badge) => (
+                    <span
+                      key={badge}
+                      className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200"
+                    >
+                      {badge}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {HOST_SELECTABLE_SECTORS.map((sec) => {
+                  const meta = getMarketplaceSectorMeta(sec);
+                  const active = supportedSectors.includes(sec);
+                  return (
+                    <button
+                      key={sec}
+                      type="button"
+                      onClick={() => toggleSector(sec)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                        active
+                          ? 'bg-blue-700 text-white border-blue-700 shadow-2xs'
+                          : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
+                      }`}
+                    >
+                      {active ? '✓ ' : '+ '}
+                      {isTr ? meta.labelTr : meta.labelEn}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {isYouthSelected && (
+              <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    {isTr ? 'KA153-YOU Konaklama Tipi' : 'KA153-YOU Accommodation Type'}
+                  </label>
+                  <select
+                    value={youthAccommodation}
+                    onChange={(e) => setYouthAccommodation(e.target.value as YouthMarketplaceAccommodationType)}
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs"
+                  >
+                    <option value="YOUTH_CENTER">{isTr ? 'Gençlik Merkezi' : 'Youth Centre'}</option>
+                    <option value="YOUTH_HOSTEL">{isTr ? 'Gençlik Hosteli' : 'Youth Hostel'}</option>
+                    <option value="HOTEL">{isTr ? 'Otel / Pansiyon' : 'Hotel / Guesthouse'}</option>
+                    <option value="CAMPUS">{isTr ? 'Kampüs / Yurt' : 'Campus / Residence'}</option>
+                  </select>
+                </div>
+                <div className="flex flex-col justify-end gap-1.5">
+                  <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={youthApvSupported}
+                      onChange={(e) => setYouthApvSupported(e.target.checked)}
+                      className="h-4 w-4 rounded accent-blue-700"
+                    />
+                    <span>{isTr ? 'APV Ön Hazırlık Ziyareti Destekli' : 'APV Supported'}</span>
+                  </label>
+                  <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={youthpassCertified}
+                      onChange={(e) => setYouthpassCertified(e.target.checked)}
+                      className="h-4 w-4 rounded accent-purple-700"
+                    />
+                    <span>{isTr ? 'Youthpass Sertifikası Verilir' : 'Youthpass Certified'}</span>
+                  </label>
+                </div>
+              </div>
+            )}
+
             {/* Title TR */}
             <div className="space-y-1">
               <label className="font-semibold text-slate-800 flex items-center justify-between">
                 <span>{isTr ? 'İşbaşı Gözlem Başlığı (Türkçe) *' : 'Job Shadowing Title (Turkish) *'}</span>
-                <span className="text-[11px] text-slate-400">{isTr ? 'Okul koordinatörlerinin göreceği ana başlık' : 'Main title visible to coordinators'}</span>
+                <span className="text-[11px] text-slate-400">{isTr ? 'Koordinatörlerin göreceği ana başlık' : 'Main title visible to coordinators'}</span>
               </label>
               <input
                 type="text"
                 required
                 value={titleTr}
                 onChange={(e) => setTitleTr(e.target.value)}
-                placeholder={isTr ? 'Örn: Elektrikli Araçlar Batarya Teşhis Laboratuvarı Saha Gözlemi' : 'e.g. EV Battery Diagnostic Lab Practical Job Shadowing (TR)'}
+                placeholder={isTr ? 'Örn: Halk Eğitim İşbaşı Gözlem veya Okul Eğitimi STEM Gözlemi' : 'e.g. Adult Learning Center Observation or K-12 STEM Job Shadowing'}
                 className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-hidden text-xs"
               />
             </div>
@@ -197,7 +325,7 @@ export function HostCreateJobShadowingModal({
                 required
                 value={titleEn}
                 onChange={(e) => setTitleEn(e.target.value)}
-                placeholder={isTr ? 'Örn: EV Battery Diagnostic Lab Practical Job Shadowing' : 'e.g. EV Battery Diagnostic Lab Practical Job Shadowing'}
+                placeholder={isTr ? 'Örn: Adult Education & Non-Formal Pedagogy Job Shadowing' : 'e.g. Adult Education & Non-Formal Pedagogy Job Shadowing'}
                 className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-hidden text-xs"
               />
             </div>
@@ -205,7 +333,7 @@ export function HostCreateJobShadowingModal({
             {/* ISCED Field and Sector */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="font-semibold text-slate-800">{isTr ? 'ISCED Meslek Alanı Kodu' : 'ISCED Vocational Field Code'}</label>
+                <label className="font-semibold text-slate-800">{isTr ? 'ISCED Alan Kodu' : 'ISCED Field Code'}</label>
                 <select
                   value={selectedIsced}
                   onChange={(e) => handleIscedChange(e.target.value)}
@@ -220,13 +348,13 @@ export function HostCreateJobShadowingModal({
               </div>
 
               <div className="space-y-1">
-                <label className="font-semibold text-slate-800">{isTr ? 'VET Sektör / Atölye Branşı *' : 'VET Sector / Workshop Field *'}</label>
+                <label className="font-semibold text-slate-800">{isTr ? 'Sektör / Branş / Uygulama Alanı *' : 'Sector / Field / Practice Area *'}</label>
                 <input
                   type="text"
                   required
                   value={customVetField}
                   onChange={(e) => setCustomVetField(e.target.value)}
-                  placeholder={isTr ? 'Örn: Mekatronik ve Endüstriyel Robotik' : 'e.g. Mechatronics & Industrial Robotics'}
+                  placeholder={isTr ? 'Örn: Yaygın Eğitim, Okul Eğitimi veya Mekatronik' : 'e.g. Non-Formal Adult Education, School STEM, or Mechatronics'}
                   className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-hidden text-xs"
                 />
               </div>

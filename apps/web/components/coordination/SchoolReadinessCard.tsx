@@ -156,7 +156,6 @@ export function SchoolReadinessCard({ school, onSelect, onAddNote }: SchoolReadi
             className="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs transition-colors shadow-xs flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <span>{locale === 'tr' ? 'Radar & Profil' : 'Radar & Profile'}</span>
-            <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>

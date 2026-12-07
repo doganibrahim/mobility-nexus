@@ -10,21 +10,43 @@ import MebSchoolsWidget from '../../components/ui/MebSchoolsWidget';
 import { useTranslation } from '../../lib/i18n';
 import DistinctSectionPurposeCard from '../../components/ui/DistinctSectionPurposeCard';
 import KnowledgeLibrarySection from '../../components/library/KnowledgeLibrarySection';
-import { FileText, Tag, ExternalLink } from 'lucide-react';
+import { getTotalKnowledgeResourceCount } from '../../lib/knowledge-library-data';
+import { INFORMATIONAL_PROGRAMMES } from '../../lib/informational-programmes-data';
+import { ArrowRight, FileText, Info, Tag, ExternalLink } from 'lucide-react';
 
-type LibraryTab = 'RESOURCES' | 'FORMS' | 'DATA' | 'LEGAL';
+type LibraryTab = 'RESOURCES' | 'OTHER_PROGRAMMES' | 'FORMS' | 'DATA' | 'LEGAL';
 
 export default function LibraryPage() {
   const { t, locale } = useTranslation();
   const [activeTab, setActiveTab] = useState<LibraryTab>('RESOURCES');
+  const [initialCategoryId, setInitialCategoryId] = useState<string | undefined>(undefined);
+  const [initialSearchQuery, setInitialSearchQuery] = useState<string | undefined>(undefined);
   const [isLegalModalOpen, setIsLegalModalOpen] = useState(false);
   const [legalModalTab, setLegalModalTab] = useState<LegalTabType>('LEGAL');
   const [isHibeWidgetOpen, setIsHibeWidgetOpen] = useState(false);
   const [isMebWidgetOpen, setIsMebWidgetOpen] = useState(false);
+  const totalResources = getTotalKnowledgeResourceCount();
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.location.hash === '#knowledge-library') {
-      setActiveTab('RESOURCES');
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const catParam = params.get('category');
+      const qParam = params.get('q');
+      const tabParam = params.get('tab');
+      if (tabParam === 'programmes') {
+        setActiveTab('OTHER_PROGRAMMES');
+      }
+      if (catParam) {
+        setInitialCategoryId(catParam);
+        setActiveTab('RESOURCES');
+      }
+      if (qParam) {
+        setInitialSearchQuery(qParam);
+        setActiveTab('RESOURCES');
+      }
+      if (window.location.hash === '#knowledge-library') {
+        setActiveTab('RESOURCES');
+      }
     }
   }, []);
 
@@ -48,7 +70,6 @@ export default function LibraryPage() {
               href="/"
               className="inline-flex items-center gap-1 font-bold text-blue-700 hover:text-blue-900 transition-colors"
             >
-              <span>←</span>
               <span>{locale === 'tr' ? 'Ana Sayfa' : 'Home'}</span>
             </Link>
             <span className="text-slate-300">/</span>
@@ -106,7 +127,32 @@ export default function LibraryPage() {
             >
               <span>🏛️</span>
               <span>{locale === 'tr' ? 'Bilgi Kütüphanesi & Kaynaklar' : 'Knowledge Library & Resources'}</span>
-              <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${activeTab === 'RESOURCES' ? 'bg-blue-800 text-white' : 'bg-slate-200 text-slate-700'}`}>34</span>
+              <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${activeTab === 'RESOURCES' ? 'bg-blue-800 text-white' : 'bg-slate-200 text-slate-700'}`}>{totalResources}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('OTHER_PROGRAMMES')}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+                activeTab === 'OTHER_PROGRAMMES'
+                  ? 'bg-amber-600 text-white shadow-xs'
+                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+              }`}
+            >
+              <span>🧭</span>
+              <span>
+                {locale === 'tr'
+                  ? 'Diğer Programlar (Bilgilendirme)'
+                  : 'Other Programmes (Info)'}
+              </span>
+              <span
+                className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
+                  activeTab === 'OTHER_PROGRAMMES'
+                    ? 'bg-amber-700 text-white'
+                    : 'bg-slate-200 text-slate-700'
+                }`}
+              >
+                {INFORMATIONAL_PROGRAMMES.length}
+              </span>
             </button>
             <button
               type="button"
@@ -173,10 +219,10 @@ export default function LibraryPage() {
               title: locale === 'tr' ? 'ErasmusMobility Bilgi Kütüphanesi' : 'ErasmusMobility Knowledge Library',
               description:
                 locale === 'tr'
-                  ? '34 doğrulanmış resmi kaynak: AB rehberleri, Europass, ESCO becerileri, EQAVET kalite döngüsü ve Türkiye sektörel kurumları.'
-                  : '34 verified resources: EU guides, Europass tools, ESCO taxonomy, EQAVET quality cycle and national VET directories.',
+                  ? `${totalResources} doğrulanmış resmi kaynak: VET, Okul (SCH), Yetişkin (ADU/EPALE), Gençlik (Youthpass/KA151-154) ve Yükseköğretim (ECHE/OLA).`
+                  : `${totalResources} verified official sources: VET, School (SCH), Adult (ADU/EPALE), Youth (Youthpass/KA151-154) and Higher Education (ECHE/OLA).`,
               href: '#knowledge-library',
-              badge: locale === 'tr' ? '34 Resmi Kaynak' : '34 Verified Sources',
+              badge: locale === 'tr' ? `${totalResources} Resmi Kaynak` : `${totalResources} Verified Sources`,
               onClick: () => setActiveTab('RESOURCES'),
             },
             {
@@ -209,9 +255,94 @@ export default function LibraryPage() {
           }
         />
 
-        {/* TAB 0: ErasmusMobility Knowledge Library (34 Official Resources) */}
+        {/* TAB 0: ErasmusMobility Knowledge Library */}
         {activeTab === 'RESOURCES' && (
-          <KnowledgeLibrarySection />
+          <KnowledgeLibrarySection
+            initialCategoryId={initialCategoryId}
+            initialSearchQuery={initialSearchQuery}
+          />
+        )}
+
+        {/* TAB 0.5: Diğer Erasmus+ Programları (Bilgilendirme — PKG-EXP-30) */}
+        {activeTab === 'OTHER_PROGRAMMES' && (
+          <section id="other-programmes" className="space-y-6 animate-fadeIn">
+            <div className="bg-white border-2 border-slate-300 rounded-2xl p-6 sm:p-8 shadow-xs space-y-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-amber-50 text-amber-900 border border-amber-300">
+                  <Info className="w-3.5 h-3.5 text-amber-700" />
+                  <span>
+                    {locale === 'tr' ? 'Salt Bilgilendirme Bölümü' : 'Informational Guides Only'}
+                  </span>
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700 border border-slate-200 font-mono">
+                  {INFORMATIONAL_PROGRAMMES.length}{' '}
+                  {locale === 'tr' ? 'Erasmus+ Programı' : 'Erasmus+ Programmes'}
+                </span>
+              </div>
+              <h2 className="text-xl sm:text-2xl font-black text-slate-950 tracking-tight m-0">
+                {locale === 'tr'
+                  ? 'Diğer Erasmus+ Programları (Bilgilendirme)'
+                  : 'Other Erasmus+ Programmes (Informational Guides)'}
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-3xl m-0">
+                {locale === 'tr'
+                  ? 'Aşağıdaki 5 Erasmus+ eylemi merkezi yönetim, AB dışı bölge bütçesi veya özel spor/akreditasyon kuralları nedeniyle platformun aktif eşleştirme akışları dışında tutulmaktadır. Her programın resmi kurallarını, uygunluk şartlarını ve platform içi alternatiflerini kendi rehber sayfasında inceleyebilirsiniz.'
+                  : 'The 5 Erasmus+ actions below are kept outside active matching workflows due to centralised EACEA calls, non-EU regional budgets, or dedicated sport/accreditation rules. Explore official rules, eligibility criteria, and supported platform alternatives on each guide page.'}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {INFORMATIONAL_PROGRAMMES.map((prog) => (
+                <article
+                  key={prog.slug}
+                  className="bg-white rounded-2xl border-2 border-slate-200 hover:border-blue-400 p-6 shadow-xs transition-all flex flex-col justify-between gap-4"
+                >
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-900 text-white font-mono">
+                        {prog.code}
+                      </span>
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${prog.sectorBadge.colorClass}`}
+                      >
+                        {locale === 'tr' ? prog.sectorBadge.labelTr : prog.sectorBadge.labelEn}
+                      </span>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <h3 className="text-sm sm:text-base font-extrabold text-slate-950 leading-snug m-0">
+                        {locale === 'tr' ? prog.titleTr : prog.titleEn}
+                      </h3>
+                      <p className="text-xs text-slate-600 leading-relaxed m-0">
+                        {locale === 'tr' ? prog.subtitleTr : prog.subtitleEn}
+                      </p>
+                    </div>
+
+                    <div className="rounded-xl bg-amber-50/70 border border-amber-200 p-3 text-[11px] text-amber-950 leading-relaxed">
+                      <strong className="font-bold">
+                        {locale === 'tr' ? 'Kapsam Notu: ' : 'Scope Note: '}
+                      </strong>
+                      <span className="line-clamp-3">
+                        {locale === 'tr' ? prog.exclusionReasonTr : prog.exclusionReasonEn}
+                      </span>
+                    </div>
+                  </div>
+
+                  <Link
+                    href={`/library/programmes/${prog.slug}`}
+                    className="inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold transition-colors shadow-xs"
+                  >
+                    <span>
+                      {locale === 'tr'
+                        ? 'Bilgilendirme Rehberini İncele'
+                        : 'Read Informational Guide'}
+                    </span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </article>
+              ))}
+            </div>
+          </section>
         )}
 
         {/* TAB 1: KA121 & KA122 Form Guides */}
@@ -285,7 +416,6 @@ export default function LibraryPage() {
                     className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs transition-colors shadow-xs"
                   >
                     <span>{locale === 'tr' ? 'KA121 Planlama Aracına Git' : 'Open KA121 Planner'}</span>
-                    <span>→</span>
                   </Link>
                 </div>
               </div>
@@ -357,7 +487,6 @@ export default function LibraryPage() {
                     className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs transition-colors shadow-xs"
                   >
                     <span>{locale === 'tr' ? 'KA122 Uygunluk Analizini Başlat' : 'Open KA122 Eligibility Tool'}</span>
-                    <span>→</span>
                   </Link>
                 </div>
               </div>
@@ -383,7 +512,7 @@ export default function LibraryPage() {
                 onClick={() => setActiveTab('RESOURCES')}
                 className="shrink-0 px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs transition-colors shadow-xs"
               >
-                {locale === 'tr' ? 'Bilgi Kütüphanesini Aç' : 'Open Knowledge Library'} →
+                {locale === 'tr' ? 'Bilgi Kütüphanesini Aç' : 'Open Knowledge Library'}
               </button>
             </div>
           </section>
@@ -426,7 +555,7 @@ export default function LibraryPage() {
                   onClick={() => setIsHibeWidgetOpen(true)}
                   className="w-full py-2 px-3 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs transition-colors shadow-2xs"
                 >
-                  {locale === 'tr' ? 'Hibe Sonuçları Kataloğunu Aç' : 'Launch Grant Analytics'} →
+                  {locale === 'tr' ? 'Hibe Sonuçları Kataloğunu Aç' : 'Launch Grant Analytics'}
                 </button>
               </div>
 
@@ -450,7 +579,7 @@ export default function LibraryPage() {
                   onClick={() => setIsMebWidgetOpen(true)}
                   className="w-full py-2 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs transition-colors shadow-2xs"
                 >
-                  {locale === 'tr' ? 'Okul Kataloğunu Aç' : 'Launch School Directory'} →
+                  {locale === 'tr' ? 'Okul Kataloğunu Aç' : 'Launch School Directory'}
                 </button>
               </div>
             </div>
@@ -495,7 +624,7 @@ export default function LibraryPage() {
                   </p>
                 </div>
                 <span className="text-blue-700 font-bold text-xs inline-flex items-center gap-1">
-                  {locale === 'tr' ? 'Metni İncele' : 'View Notice'} →
+                  {locale === 'tr' ? 'Metni İncele' : 'View Notice'}
                 </span>
               </button>
 
@@ -522,7 +651,7 @@ export default function LibraryPage() {
                   </p>
                 </div>
                 <span className="text-blue-700 font-bold text-xs inline-flex items-center gap-1">
-                  {locale === 'tr' ? 'Metni İncele' : 'View Terms'} →
+                  {locale === 'tr' ? 'Metni İncele' : 'View Terms'}
                 </span>
               </button>
             </div>

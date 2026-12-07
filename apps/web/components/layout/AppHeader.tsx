@@ -301,7 +301,6 @@ export default function AppHeader() {
                         {t.header.nav.platform.pipelineDesc}
                       </div>
                     </div>
-                    <span className="text-slate-400 group-hover:text-slate-700">→</span>
                   </Link>
 
                   <Link
@@ -320,7 +319,6 @@ export default function AppHeader() {
                           : 'Official KA121 & KA122 application draft questionnaire'}
                       </div>
                     </div>
-                    <span className="text-slate-400 group-hover:text-slate-700">→</span>
                   </Link>
 
                   <Link
@@ -339,7 +337,42 @@ export default function AppHeader() {
                           : 'Courses, job shadowing slots & application management'}
                       </div>
                     </div>
-                    <span className="text-slate-400 group-hover:text-slate-700">→</span>
+                  </Link>
+
+                  <Link
+                    href="/partner-search"
+                    onClick={() => setActiveDropdown(null)}
+                    className="w-full px-3 py-2 text-left text-xs font-bold text-slate-800 hover:bg-slate-100 flex items-center justify-between group transition-colors block"
+                  >
+                    <div>
+                      <div className="flex items-center gap-1.5 text-blue-900 font-extrabold">
+                        <span>🤝</span>
+                        <span>{locale === 'tr' ? 'Proje Ortağı Arama (Partner Search)' : 'Partner Search Network'}</span>
+                      </div>
+                      <div className="text-[10px] font-normal text-slate-500">
+                        {locale === 'tr'
+                          ? 'KA121–KA220 konsorsiyum ilanları ve PIF/OID mandat başvuruları'
+                          : 'KA121–KA220 consortium listings & PIF/OID mandate requests'}
+                      </div>
+                    </div>
+                  </Link>
+
+                  <Link
+                    href="/demand-pool"
+                    onClick={() => setActiveDropdown(null)}
+                    className="w-full px-3 py-2 text-left text-xs font-bold text-slate-800 hover:bg-slate-100 flex items-center justify-between group transition-colors block"
+                  >
+                    <div>
+                      <div className="flex items-center gap-1.5 text-emerald-900 font-extrabold">
+                        <span>📥</span>
+                        <span>{locale === 'tr' ? 'Açık Talep Havuzu (Demand Pool)' : 'Open Demand Pool'}</span>
+                      </div>
+                      <div className="text-[10px] font-normal text-slate-500">
+                        {locale === 'tr'
+                          ? 'Açık hareketlilik talepleri ve ev sahibi / ortak teklif panosu'
+                          : 'Open mobility demand board & host/partner offer workflow'}
+                      </div>
+                    </div>
                   </Link>
 
                   <Link
@@ -358,7 +391,6 @@ export default function AppHeader() {
                           : 'Student & staff micro-learning LMS and pre-departure readiness'}
                       </div>
                     </div>
-                    <span className="text-slate-400 group-hover:text-slate-700">→</span>
                   </Link>
 
                   <Link
@@ -377,7 +409,6 @@ export default function AppHeader() {
                           : 'Learning Agreement, Europass & bilateral agreements'}
                       </div>
                     </div>
-                    <span className="text-slate-400 group-hover:text-slate-700">→</span>
                   </Link>
 
                   <Link
@@ -394,7 +425,6 @@ export default function AppHeader() {
                         {t.header.nav.platform.schoolDashboardDesc}
                       </div>
                     </div>
-                    <span className="text-slate-400 group-hover:text-slate-700">→</span>
                   </Link>
 
                   <Link
@@ -411,7 +441,6 @@ export default function AppHeader() {
                         {t.header.nav.platform.hostPortalDesc}
                       </div>
                     </div>
-                    <span className="text-slate-400 group-hover:text-slate-700">→</span>
                   </Link>
 
                   <Link
@@ -430,7 +459,6 @@ export default function AppHeader() {
                           : 'Manage courses, job offers and library documents'}
                       </div>
                     </div>
-                    <span className="text-slate-400 group-hover:text-slate-700">→</span>
                   </Link>
 
                   <Link
@@ -449,7 +477,6 @@ export default function AppHeader() {
                           : 'SLA p95 metrics, hardening lock & automated test runs'}
                       </div>
                     </div>
-                    <span className="text-slate-400 group-hover:text-slate-700">→</span>
                   </Link>
 
                   <Link
@@ -466,12 +493,22 @@ export default function AppHeader() {
                         {t.header.nav.platform.onboardingDesc}
                       </div>
                     </div>
-                    <span className="text-slate-400 group-hover:text-slate-700">→</span>
                   </Link>
                 </div>
               </div>
             )}
           </div>
+
+          {/* 3. Partner Search (Direct Top-Level Navigation) */}
+          <Link
+            href="/partner-search"
+            className={`inline-flex items-center gap-1 px-2 2xl:px-2.5 py-1.5 text-xs font-bold rounded-lg transition-all ${pathname.startsWith('/partner-search')
+                ? 'bg-blue-700 text-white shadow-xs'
+                : 'text-slate-700 hover:text-blue-900 hover:bg-blue-50'
+              }`}
+          >
+            <span>{locale === 'tr' ? 'Proje Ortağı' : 'Partner Search'}</span>
+          </Link>
 
           {/* 4. Library (with Dropdown) */}
           <div className="relative">
@@ -565,7 +602,6 @@ export default function AppHeader() {
                         {t.header.nav.library.userManualDesc}
                       </div>
                     </div>
-                    <span className="text-blue-600 group-hover:translate-x-0.5 transition-transform">→</span>
                   </Link>
 
                   <Link
@@ -582,7 +618,6 @@ export default function AppHeader() {
                         {t.header.nav.library.ka121GuideDesc}
                       </div>
                     </div>
-                    <span className="text-slate-400 group-hover:text-slate-700">→</span>
                   </Link>
 
                   <Link
@@ -599,7 +634,6 @@ export default function AppHeader() {
                         {t.header.nav.library.ka122GuideDesc}
                       </div>
                     </div>
-                    <span className="text-slate-400 group-hover:text-slate-700">→</span>
                   </Link>
 
                   <button
@@ -619,7 +653,6 @@ export default function AppHeader() {
                         {t.header.nav.library.grantResultsDesc}
                       </div>
                     </div>
-                    <span className="text-slate-400 group-hover:text-slate-700">→</span>
                   </button>
 
                   <button
@@ -640,7 +673,6 @@ export default function AppHeader() {
                         {t.header.nav.library.mebAtlasDesc}
                       </div>
                     </div>
-                    <span className="text-slate-400 group-hover:text-slate-700">→</span>
                   </button>
 
                   <button
@@ -661,7 +693,6 @@ export default function AppHeader() {
                         {t.header.nav.library.legalDesc}
                       </div>
                     </div>
-                    <span className="text-slate-400 group-hover:text-slate-700">→</span>
                   </button>
                 </div>
               </div>
@@ -779,7 +810,6 @@ export default function AppHeader() {
                         {locale === 'tr' ? 'Ulusal Ajans yıllık bütçe ve başvuru takvimi' : 'National Agency budget allocations & calendar'}
                       </div>
                     </div>
-                    <span className="text-slate-400 group-hover:text-slate-700">→</span>
                   </Link>
 
                   <Link
@@ -796,7 +826,6 @@ export default function AppHeader() {
                         {locale === 'tr' ? 'Yeşil beceriler ve dijitalleşme seminerleri' : 'Green skills and digitalization workshops'}
                       </div>
                     </div>
-                    <span className="text-slate-400 group-hover:text-slate-700">→</span>
                   </Link>
 
                   <Link
@@ -813,7 +842,6 @@ export default function AppHeader() {
                         {locale === 'tr' ? 'Süresi dolmuş çağrı ve emsal denetim kayıtları' : 'Concluded calls & archival records'}
                       </div>
                     </div>
-                    <span className="text-amber-600 group-hover:text-amber-800">→</span>
                   </Link>
                 </div>
 
@@ -823,7 +851,7 @@ export default function AppHeader() {
                     onClick={() => setActiveDropdown(null)}
                     className="w-full px-2.5 py-1.5 rounded-lg text-xs font-bold text-center text-blue-700 hover:text-blue-900 hover:bg-white border border-transparent hover:border-slate-200 transition-all block"
                   >
-                    {locale === 'tr' ? 'Tüm Haber ve Etkinlikleri Gör →' : 'View All News & Events →'}
+                    {locale === 'tr' ? 'Tüm Haber ve Etkinlikleri Gör' : 'View All News & Events'}
                   </Link>
                 </div>
               </div>
@@ -922,7 +950,6 @@ export default function AppHeader() {
                         {locale === 'tr' ? 'Google Meet üzerinden birebir uzman görüşmesi' : '1-on-1 video conference with VET specialists'}
                       </div>
                     </div>
-                    <span className="text-slate-400 group-hover:text-slate-700">→</span>
                   </button>
 
                   <Link
@@ -939,7 +966,6 @@ export default function AppHeader() {
                         {locale === 'tr' ? 'Okul OID ve talep detaylarıyla doğrudan mesaj' : 'Submit direct inquiries with school OID'}
                       </div>
                     </div>
-                    <span className="text-slate-400 group-hover:text-slate-700">→</span>
                   </Link>
 
                   <Link
@@ -956,7 +982,6 @@ export default function AppHeader() {
                         {locale === 'tr' ? 'Destek masası ve yanıt taahhüdü detayları' : 'Support desk details and response SLA'}
                       </div>
                     </div>
-                    <span className="text-slate-400 group-hover:text-slate-700">→</span>
                   </Link>
                 </div>
 
@@ -966,7 +991,7 @@ export default function AppHeader() {
                     onClick={() => setActiveDropdown(null)}
                     className="w-full px-2.5 py-1.5 rounded-lg text-xs font-bold text-center text-blue-700 hover:text-blue-900 hover:bg-white border border-transparent hover:border-slate-200 transition-all block"
                   >
-                    {locale === 'tr' ? 'İletişim & Destek Merkezine Git →' : 'Go to Contact Center →'}
+                    {locale === 'tr' ? 'İletişim & Destek Merkezine Git' : 'Go to Contact Center'}
                   </Link>
                 </div>
               </div>
@@ -1076,12 +1101,29 @@ export default function AppHeader() {
                 <span className="text-xs font-bold text-slate-900 leading-tight group-hover:text-blue-900">
                   {user?.firstName || user?.fullName || 'Profilim'}
                 </span>
-                <span className="text-[10px] text-slate-500 font-medium leading-none">
-                  {isAdmin
-                    ? locale === 'en' ? 'Admin' : 'Yönetici'
-                    : orgType === 'HOST'
-                    ? locale === 'en' ? 'Host' : 'Ev Sahibi'
-                    : locale === 'en' ? 'School' : 'Okul'}
+                <span className="text-[10px] text-slate-500 font-medium leading-none flex items-center gap-1 flex-wrap">
+                  <span>
+                    {isAdmin
+                      ? locale === 'en' ? 'Admin' : 'Yönetici'
+                      : currentOrg?.capabilities?.length
+                        ? currentOrg.capabilities
+                            .map((cap: string) =>
+                              cap === 'SENDING'
+                                ? locale === 'en' ? 'Sending' : 'Gönderici'
+                                : cap === 'HOSTING'
+                                  ? locale === 'en' ? 'Host' : 'Ev Sahibi'
+                                  : locale === 'en' ? 'Partner' : 'Ortak'
+                            )
+                            .join(' · ')
+                        : orgType === 'HOST'
+                          ? locale === 'en' ? 'Host' : 'Ev Sahibi'
+                          : locale === 'en' ? 'School' : 'Okul'}
+                  </span>
+                  {currentOrg?.sectors?.length ? (
+                    <span className="px-1 py-0.2 rounded bg-blue-50 text-blue-800 border border-blue-200 text-[9px] font-bold">
+                      {currentOrg.sectors.join('·')}
+                    </span>
+                  ) : null}
                 </span>
               </div>
             </Link>
@@ -1169,7 +1211,6 @@ export default function AppHeader() {
               className="w-full py-2.5 px-3 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs transition-colors"
             >
               <span>{locale === 'tr' ? '5 Adımlı Hareketlilik Planı' : '5-Step Mobility Planning'}</span>
-              <span>→</span>
             </Link>
           </div>
 
@@ -1222,7 +1263,6 @@ export default function AppHeader() {
                 className="w-full px-3 py-2 rounded-lg text-xs font-bold text-blue-900 bg-blue-50/70 hover:bg-blue-100 flex items-center justify-between"
               >
                 <span>🚀 1. {t.header.nav.platform.pipeline}</span>
-                <span className="text-blue-600">→</span>
               </Link>
               <Link
                 href="/marketplace"
@@ -1230,15 +1270,27 @@ export default function AppHeader() {
                 className="w-full px-3 py-2 rounded-lg text-xs font-bold text-indigo-900 bg-indigo-50/60 hover:bg-indigo-100 flex items-center justify-between"
               >
                 <span>🎓 2. {locale === 'tr' ? 'Hareketlilik Pazaryeri' : 'Mobility Marketplace'}</span>
-                <span className="text-indigo-600">→</span>
+              </Link>
+              <Link
+                href="/partner-search"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="w-full px-3 py-2 rounded-lg text-xs font-bold text-blue-900 bg-blue-50/60 hover:bg-blue-100 flex items-center justify-between"
+              >
+                <span>🤝 3. {locale === 'tr' ? 'Proje Ortağı Arama (Partner Search)' : 'Partner Search'}</span>
+              </Link>
+              <Link
+                href="/demand-pool"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="w-full px-3 py-2 rounded-lg text-xs font-bold text-teal-900 bg-teal-50/60 hover:bg-teal-100 flex items-center justify-between"
+              >
+                <span>📥 4. {locale === 'tr' ? 'Açık Talep Havuzu (Demand Pool)' : 'Open Demand Pool'}</span>
               </Link>
               <Link
                 href="/school/application-draft"
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="w-full px-3 py-2 rounded-lg text-xs font-bold text-emerald-900 bg-emerald-50/60 hover:bg-emerald-100 flex items-center justify-between"
               >
-                <span>📋 3. {locale === 'tr' ? 'Başvuru Taslağı Modülü' : 'Application Draft'}</span>
-                <span className="text-emerald-600">→</span>
+                <span>📋 5. {locale === 'tr' ? 'Başvuru Taslağı Modülü' : 'Application Draft'}</span>
               </Link>
               <Link
                 href="/platform"
@@ -1246,7 +1298,6 @@ export default function AppHeader() {
                 className="w-full px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-100 flex items-center justify-between"
               >
                 <span>{locale === 'tr' ? 'Platform Genel Bakış & Tüm Modüller' : 'Platform Overview & All Modules'}</span>
-                <span className="text-slate-400">→</span>
               </Link>
             </div>
           </div>
@@ -1274,7 +1325,6 @@ export default function AppHeader() {
                 className="w-full px-3 py-2 rounded-lg text-xs font-bold text-emerald-900 bg-emerald-50/70 hover:bg-emerald-100 flex items-center justify-between"
               >
                 <span>📝 1. {locale === 'tr' ? 'KA121 / KA122 Form Soru Rehberleri' : 'KA121 / KA122 Form Guides'}</span>
-                <span className="text-emerald-600">→</span>
               </Link>
               <button
                 type="button"
@@ -1285,7 +1335,6 @@ export default function AppHeader() {
                 className="w-full text-left px-3 py-2 rounded-lg text-xs font-bold text-blue-900 bg-blue-50/60 hover:bg-blue-100 flex items-center justify-between cursor-pointer"
               >
                 <span>📊 2. {t.header.nav.library.grantResults}</span>
-                <span className="text-blue-600">→</span>
               </button>
               <Link
                 href="/guide"
@@ -1293,7 +1342,6 @@ export default function AppHeader() {
                 className="w-full text-left px-3 py-2 rounded-lg text-xs font-bold text-purple-900 bg-purple-50/60 hover:bg-purple-100 flex items-center justify-between"
               >
                 <span>📖 3. {t.header.nav.library.userManual}</span>
-                <span className="text-purple-600">→</span>
               </Link>
               <button
                 type="button"
@@ -1305,7 +1353,6 @@ export default function AppHeader() {
                 className="w-full text-left px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-100 flex items-center justify-between cursor-pointer"
               >
                 <span>⚖️ {t.header.nav.library.legal}</span>
-                <span className="text-slate-400">→</span>
               </button>
             </div>
           </div>
@@ -1335,7 +1382,6 @@ export default function AppHeader() {
                 className="w-full px-3 py-2 rounded-lg text-xs font-bold text-blue-900 bg-blue-50/60 hover:bg-blue-100 flex items-center justify-between"
               >
                 <span>🗓️ 1. {locale === 'tr' ? 'Resmi Çağrı Duyuruları & Hibe Tahsisatı' : 'Call Notices & Allocations'}</span>
-                <span className="text-blue-600">→</span>
               </Link>
               <Link
                 href="/news-and-events?filter=EVENTS"
@@ -1343,7 +1389,6 @@ export default function AppHeader() {
                 className="w-full px-3 py-2 rounded-lg text-xs font-bold text-emerald-900 bg-emerald-50/60 hover:bg-emerald-100 flex items-center justify-between"
               >
                 <span>🌍 2. {locale === 'tr' ? 'Uluslararası Çalıştaylar & Erasmus Days' : 'Workshops & Events'}</span>
-                <span className="text-emerald-600">→</span>
               </Link>
               <Link
                 href="/news-and-events?filter=ARCHIVE"
@@ -1351,7 +1396,6 @@ export default function AppHeader() {
                 className="w-full px-3 py-2 rounded-lg text-xs font-bold text-amber-950 bg-amber-50/70 hover:bg-amber-100 flex items-center justify-between"
               >
                 <span>🗄️ 3. {locale === 'tr' ? 'Geçmiş Çağrılar & Arşiv Deposu' : 'Archive & Concluded Calls'}</span>
-                <span className="text-amber-700">→</span>
               </Link>
               <Link
                 href="/news-and-events"
@@ -1359,7 +1403,6 @@ export default function AppHeader() {
                 className="w-full px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-100 flex items-center justify-between"
               >
                 <span>{locale === 'tr' ? 'Tüm Haber ve Etkinlikler Akışı' : 'View Full Feed'}</span>
-                <span className="text-slate-400">→</span>
               </Link>
             </div>
           </div>
@@ -1390,7 +1433,6 @@ export default function AppHeader() {
                 className="w-full text-left px-3 py-2 rounded-lg text-xs font-bold text-blue-900 bg-blue-50/70 hover:bg-blue-100 flex items-center justify-between cursor-pointer"
               >
                 <span>📅 1. {locale === 'tr' ? 'Ücretsiz 30 Dk Çevrimiçi Danışmanlık' : 'Free 30-Min Consultation Booking'}</span>
-                <span className="text-blue-600">→</span>
               </button>
               <Link
                 href="/contact#contact-form"
@@ -1398,7 +1440,6 @@ export default function AppHeader() {
                 className="w-full px-3 py-2 rounded-lg text-xs font-bold text-emerald-900 bg-emerald-50/60 hover:bg-emerald-100 flex items-center justify-between"
               >
                 <span>✉️ 2. {locale === 'tr' ? 'Kurumsal Talep & İletişim Formu' : 'Institutional Inquiry Form'}</span>
-                <span className="text-emerald-600">→</span>
               </Link>
               <Link
                 href="/contact#faq-section"
@@ -1406,7 +1447,6 @@ export default function AppHeader() {
                 className="w-full px-3 py-2 rounded-lg text-xs font-bold text-slate-800 bg-slate-100 hover:bg-slate-200 flex items-center justify-between"
               >
                 <span>❓ 3. {locale === 'tr' ? 'İrtibat Noktaları & Çalışma Saatleri' : 'Desks & Working Hours'}</span>
-                <span className="text-slate-600">→</span>
               </Link>
               <Link
                 href="/contact"
@@ -1414,7 +1454,6 @@ export default function AppHeader() {
                 className="w-full px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-100 flex items-center justify-between"
               >
                 <span>{locale === 'tr' ? 'İletişim & Destek Merkezine Git' : 'Go to Contact Center'}</span>
-                <span className="text-slate-400">→</span>
               </Link>
             </div>
           </div>
@@ -1442,12 +1481,29 @@ export default function AppHeader() {
                   <span className="text-xs font-bold text-slate-900">
                     {user?.firstName || user?.fullName || 'Profilim'}
                   </span>
-                  <span className="text-[10px] text-slate-500 font-medium">
-                    {isAdmin
-                      ? locale === 'en' ? 'Admin' : 'Yönetici'
-                      : orgType === 'HOST'
-                      ? locale === 'en' ? 'Host' : 'Ev Sahibi'
-                      : locale === 'en' ? 'School' : 'Okul'}
+                  <span className="text-[10px] text-slate-500 font-medium flex items-center gap-1 flex-wrap">
+                    <span>
+                      {isAdmin
+                        ? locale === 'en' ? 'Admin' : 'Yönetici'
+                        : currentOrg?.capabilities?.length
+                          ? currentOrg.capabilities
+                              .map((cap: string) =>
+                                cap === 'SENDING'
+                                  ? locale === 'en' ? 'Sending' : 'Gönderici'
+                                  : cap === 'HOSTING'
+                                    ? locale === 'en' ? 'Host' : 'Ev Sahibi'
+                                    : locale === 'en' ? 'Partner' : 'Ortak'
+                              )
+                              .join(' · ')
+                          : orgType === 'HOST'
+                            ? locale === 'en' ? 'Host' : 'Ev Sahibi'
+                            : locale === 'en' ? 'School' : 'Okul'}
+                    </span>
+                    {currentOrg?.sectors?.length ? (
+                      <span className="px-1 py-0.2 rounded bg-blue-50 text-blue-800 border border-blue-200 text-[9px] font-bold">
+                        {currentOrg.sectors.join('·')}
+                      </span>
+                    ) : null}
                   </span>
                 </div>
               </Link>

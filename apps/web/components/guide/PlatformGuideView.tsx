@@ -455,16 +455,10 @@ export default function PlatformGuideView({
   }, [activeTopic, currentCategory]);
 
   const handleDemoLaunch = (role: 'SCHOOL' | 'HOST') => {
-    if (role === 'HOST') {
-      store.loadHostDemoData(locale);
-    } else {
-      store.loadDemoData(locale);
-    }
-
     if (onSelectRole) {
       onSelectRole(role);
     } else {
-      router.push('/');
+      router.push(role === 'HOST' ? '/onboarding?role=HOST' : '/school/pipeline');
     }
   };
 
@@ -663,7 +657,6 @@ export default function PlatformGuideView({
                             ? step.directRouteLabelEn || 'Open'
                             : step.directRouteLabelTr || 'Aç'}
                         </span>
-                        <span>→</span>
                       </Link>
                     ) : (
                       <div />
@@ -1013,7 +1006,6 @@ export default function PlatformGuideView({
                           ? activeTopic.routeLabelEn || 'Open Module'
                           : activeTopic.routeLabelTr || 'Modülü Aç'}
                       </span>
-                      <span>→</span>
                     </Link>
                   )}
                 </div>
@@ -1117,7 +1109,6 @@ export default function PlatformGuideView({
                               className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-700 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg border border-blue-200 transition-colors shadow-2xs"
                             >
                               <span>{locale === 'en' ? 'Open Screen' : 'Bu Ekranı Aç'}</span>
-                              <span>→</span>
                             </Link>
                           )}
                         </div>
@@ -1171,7 +1162,6 @@ export default function PlatformGuideView({
                     onClick={() => setSelectedTopicId(prevTopic.id)}
                     className="px-4 py-2 text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5"
                   >
-                    <span>←</span>
                     <span className="hidden sm:inline">
                       {locale === 'en' ? prevTopic.titleEn : prevTopic.titleTr}
                     </span>
@@ -1191,7 +1181,6 @@ export default function PlatformGuideView({
                       {locale === 'en' ? nextTopic.titleEn : nextTopic.titleTr}
                     </span>
                     <span className="sm:hidden">{locale === 'en' ? 'Next' : 'Sonraki'}</span>
-                    <span>→</span>
                   </button>
                 ) : (
                   <div />

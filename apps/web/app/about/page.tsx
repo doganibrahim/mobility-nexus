@@ -29,7 +29,6 @@ export default function AboutPage() {
               href="/"
               className="inline-flex items-center gap-1 font-bold text-blue-700 hover:text-blue-900 transition-colors"
             >
-              <span>←</span>
               <span>{locale === 'tr' ? 'Ana Sayfa' : 'Home'}</span>
             </Link>
             <span className="text-slate-300">/</span>
@@ -80,7 +79,6 @@ export default function AboutPage() {
               className="px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs transition-colors shadow-xs flex items-center gap-1.5"
             >
               <span>{locale === 'tr' ? 'Hareketlilik Merkezi Modüllerini İncele' : 'Explore Mobility Hub Modules'}</span>
-              <span>→</span>
             </Link>
 
             <Link
@@ -355,7 +353,6 @@ export default function AboutPage() {
             className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition-colors shadow-xs shrink-0"
           >
             <span>{locale === 'tr' ? '5 Adımlı Süreç Akışını Başlat' : 'Launch 5-Step Pipeline'}</span>
-            <span>→</span>
           </Link>
         </section>
       </main>

@@ -214,7 +214,6 @@ export function MicroLearningCard({
                 ? 'Modülü Başlat'
                 : 'Start Module'}
             </span>
-            <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
@@ -354,7 +353,6 @@ export function MicroLearningCard({
                           ? 'Konuyu Anladım, Teste Geç'
                           : 'I Understand, Proceed to Quiz'}
                       </span>
-                      <ChevronRight className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
@@ -482,7 +480,7 @@ export function MicroLearningCard({
                       onClick={() => setActiveTab('CONTENT')}
                       className="px-4 py-2 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl hover:bg-slate-50 transition-colors"
                     >
-                      {locale === 'tr' ? '← Rehbere Dön' : '← Back to Guide'}
+                      {locale === 'tr' ? 'Rehbere Dön' : 'Back to Guide'}
                     </button>
 
                     {!quizSubmitted ? (

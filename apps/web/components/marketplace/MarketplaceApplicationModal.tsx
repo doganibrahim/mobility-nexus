@@ -21,6 +21,8 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useTranslation } from '../../lib/i18n';
+import { useAppStore } from '../../lib/store';
+import { validateYouthApplicationOrInquiry } from '../../lib/marketplace-sector-helpers';
 
 interface MarketplaceApplicationModalProps {
   isOpen: boolean;
@@ -40,39 +42,97 @@ export function MarketplaceApplicationModal({
   onSuccess,
 }: MarketplaceApplicationModalProps) {
   const { locale } = useTranslation();
-  if (!isOpen || (!course && !jobShadowing)) return null;
+  const store = useAppStore();
 
   const isCourse = Boolean(course);
   const durationDays = course?.durationDays || jobShadowing?.durationDays || 5;
-
-  // Form State with sensible defaults for quick demo & testing
-  const [schoolName, setSchoolName] = useState('İstanbul Pendik Borsa İstanbul MTAL');
-  const [schoolOid, setSchoolOid] = useState('E10384729');
-  const [schoolCity, setSchoolCity] = useState('İstanbul');
-  const [contactName, setContactName] = useState('Ahmet Yılmaz');
-  const [contactEmail, setContactEmail] = useState('a.yilmaz@pendikmtal.k12.tr');
-  const [contactPhone, setContactPhone] = useState('+90 532 111 2233');
-  const [projectType, setProjectType] = useState<MarketplaceProjectType>('KA121');
-  const [participantCount, setParticipantCount] = useState<number>(2);
-  const [specialNotes, setSpecialNotes] = useState(
-    locale === 'tr'
-      ? 'Okulumuz KA121 akredite kurumudur. Belirtilen tarihlerdeki seansa 2 meslek öğretmenimiz ile katılım sağlamak ve resmi kabul belgesi almak istiyoruz.'
-      : 'Our school is a KA121 accredited institution. We wish to participate in the scheduled session with 2 vocational teachers and receive an official acceptance letter.'
+  const activeYouthMeta = course?.youthMetadata || jobShadowing?.youthMetadata;
+  const isYouthListing = Boolean(
+    activeYouthMeta ||
+      course?.supportedSectors?.includes('YOU') ||
+      jobShadowing?.supportedSectors?.includes('YOU'),
   );
+
+  // Form State initialized from active store profile (no silent mock defaults)
+  const [schoolName, setSchoolName] = useState(
+    store.currentOrg?.name || store.schoolProfile.schoolName || '',
+  );
+  const [schoolOid, setSchoolOid] = useState(
+    store.currentOrg?.oid || store.schoolProfile.oid || '',
+  );
+  const [schoolCity, setSchoolCity] = useState(
+    store.currentOrg?.city || store.schoolProfile.city || '',
+  );
+  const [contactName, setContactName] = useState(
+    store.currentOrg?.settings?.userFullName || '',
+  );
+  const [contactEmail, setContactEmail] = useState(
+    store.currentOrg?.settings?.userEmail || '',
+  );
+  const [contactPhone, setContactPhone] = useState('');
+  const [projectType, setProjectType] = useState<MarketplaceProjectType>(
+    isYouthListing
+      ? activeYouthMeta?.youthProgramType || 'KA153-YOU'
+      : store.schoolProfile.accredited === 'yes'
+        ? 'KA121'
+        : 'KA122',
+  );
+  const [participantCount, setParticipantCount] = useState<number>(
+    store.participantProfile.participantCount || 1,
+  );
+  const [youthAgeRange, setYouthAgeRange] = useState<string>(
+    activeYouthMeta?.ageRangeLabel || '13-30',
+  );
+  const [groupLeaderName, setGroupLeaderName] = useState<string>('');
+  const [groupLeaderAge, setGroupLeaderAge] = useState<number>(24);
+  const [apvRequested, setApvRequested] = useState<boolean>(
+    Boolean(activeYouthMeta?.apvSupported),
+  );
+  const [specialNotes, setSpecialNotes] = useState('');
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isDone, setIsDone] = useState(false);
 
+  if (!isOpen || (!course && !jobShadowing)) return null;
+
+  const isYouthAction = projectType.endsWith('-YOU');
+  const isKa152Action = projectType === 'KA152-YOU';
+  const isKa153Action = projectType === 'KA153-YOU';
+  const maxSelectablePax = isKa152Action ? 60 : isKa153Action ? 50 : 10;
+
   // Live Erasmus+ Grant Calculation
-  // Courses: Official course fee grant is 80 €/day per participant, capped at max 10 days (800 €)
-  // Job Shadowing: No course fee; funding comes from Individual Support (Subsistence) and Travel Grant
   const cappedDays = Math.min(Math.max(durationDays, 1), 10);
-  const feePerPerson = isCourse ? cappedDays * 80 : 0;
-  const totalGrantEur = isCourse ? participantCount * feePerPerson : participantCount * durationDays * 160; // Estimated 160 €/day avg individual support for job shadowing
+  const feePerPerson = isCourse && !isYouthAction ? cappedDays * 80 : 0;
+  const totalGrantEur = isYouthAction
+    ? participantCount * durationDays * 45 + (apvRequested ? 680 : 0)
+    : isCourse
+      ? participantCount * feePerPerson
+      : participantCount * durationDays * 160;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!schoolName.trim() || !schoolOid.trim() || !contactName.trim() || !contactEmail.trim()) {
+      setErrorMsg(
+        locale === 'tr'
+          ? 'Lütfen kurum adı, OID, iletişim sorumlusu ve e-posta alanlarını doldurun.'
+          : 'Please fill in organisation name, OID, contact person, and email.',
+      );
+      return;
+    }
+
+    const youthCheck = validateYouthApplicationOrInquiry({
+      projectType,
+      groupSize: participantCount,
+      groupLeaderName,
+      groupLeaderAge,
+      locale: locale === 'en' ? 'en' : 'tr',
+    });
+    if (!youthCheck.isValid) {
+      setErrorMsg(youthCheck.error || null);
+      return;
+    }
+
     setIsSubmitting(true);
     setErrorMsg(null);
 
@@ -93,6 +153,15 @@ export function MarketplaceApplicationModal({
       participantCount,
       durationDays,
       specialNotes,
+      ...(isYouthAction
+        ? {
+            youthGroupSize: participantCount,
+            youthAgeRange: isKa153Action ? 'NO_AGE_LIMIT' : youthAgeRange,
+            groupLeaderName: groupLeaderName.trim() || undefined,
+            groupLeaderAge: isKa152Action ? groupLeaderAge : undefined,
+            apvRequested,
+          }
+        : {}),
     };
 
     try {
@@ -312,6 +381,15 @@ export function MarketplaceApplicationModal({
                   <option value="KA122">
                     {locale === 'tr' ? 'KA122 - Kısa Dönemli Hareketlilik Projesi' : 'KA122 - Short-term Mobility Project'}
                   </option>
+                  <option value="KA151-YOU">
+                    {locale === 'tr' ? 'KA151-YOU - Akredite Gençlik Kuruluşu' : 'KA151-YOU - Accredited Youth Organisation'}
+                  </option>
+                  <option value="KA152-YOU">
+                    {locale === 'tr' ? 'KA152-YOU - Gençlik Değişimleri (13–30 Yaş)' : 'KA152-YOU - Youth Exchanges (Ages 13–30)'}
+                  </option>
+                  <option value="KA153-YOU">
+                    {locale === 'tr' ? 'KA153-YOU - Gençlik Çalışanlarının Hareketliliği (Yaş Sınırı Yok)' : 'KA153-YOU - Mobility of Youth Workers (No Age Cap)'}
+                  </option>
                   <option value="NOT_YET_APPLIED">
                     {locale === 'tr' ? 'Henüz Proje Başvurusu Yapılmadı (Ön Mutabakat)' : 'Project Not Yet Submitted (Pre-agreement)'}
                   </option>
@@ -345,10 +423,94 @@ export function MarketplaceApplicationModal({
               </div>
             </div>
 
+            {/* Youth-Specific Fields (KA151/152/153-YOU) */}
+            {isYouthAction && (
+              <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3">
+                <div className="font-bold text-amber-950 flex items-center justify-between">
+                  <span>
+                    🌍{' '}
+                    {isKa152Action
+                      ? locale === 'tr'
+                        ? 'KA152-YOU Gençlik Değişimi Grup ve 18+ Lider Bilgileri'
+                        : 'KA152-YOU Youth Exchange Group & 18+ Leader Details'
+                      : locale === 'tr'
+                        ? 'KA151/KA153-YOU Gençlik Hareketliliği Detayları'
+                        : 'KA151/KA153-YOU Youth Mobility Details'}
+                  </span>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-100 text-purple-800 border border-purple-200">
+                    Youthpass
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="font-semibold text-slate-700 block mb-1">
+                      {locale === 'tr' ? 'Yaş Aralığı' : 'Age Range'}
+                    </label>
+                    <input
+                      type="text"
+                      disabled={isKa153Action}
+                      value={isKa153Action ? (locale === 'tr' ? 'Yaş Sınırı Yok' : 'No Upper Age Limit') : youthAgeRange}
+                      onChange={(e) => setYouthAgeRange(e.target.value)}
+                      placeholder="13-30"
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white disabled:bg-slate-100 text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="font-semibold text-slate-700 block mb-1">
+                      {locale === 'tr' ? 'Grup Lideri Adı' : 'Group Leader Name'}
+                      {isKa152Action ? ' *' : ''}
+                    </label>
+                    <input
+                      type="text"
+                      required={isKa152Action}
+                      value={groupLeaderName}
+                      onChange={(e) => setGroupLeaderName(e.target.value)}
+                      placeholder={locale === 'tr' ? '18+ Grup lideri adı soyadı' : '18+ Group leader full name'}
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="font-semibold text-slate-700 block mb-1">
+                      {locale === 'tr' ? 'Grup Lideri Yaşı (18+)' : 'Group Leader Age (18+)'}
+                      {isKa152Action ? ' *' : ''}
+                    </label>
+                    <input
+                      type="number"
+                      min={18}
+                      max={99}
+                      required={isKa152Action}
+                      value={groupLeaderAge}
+                      onChange={(e) => setGroupLeaderAge(Number(e.target.value) || 18)}
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs"
+                    />
+                  </div>
+                </div>
+                <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={apvRequested}
+                    onChange={(e) => setApvRequested(e.target.checked)}
+                    className="h-4 w-4 rounded accent-blue-700"
+                  />
+                  <span>
+                    {locale === 'tr'
+                      ? 'Ön Hazırlık Ziyareti (APV — 1–2 Gün) talep ediyorum'
+                      : 'Request Advance Planning Visit (APV — 1–2 Days)'}
+                  </span>
+                </label>
+              </div>
+            )}
+
             {/* Participants Stepper */}
             <div>
               <label className="font-semibold text-slate-700 block mb-1">
-                {locale === 'tr' ? 'Katılacak Öğretmen / Personel Sayısı:' : 'Number of Participating Teachers / Staff:'}
+                {isYouthAction
+                  ? locale === 'tr'
+                    ? 'Katılımcı / Gençlik Grubu Büyüklüğü:'
+                    : 'Participant / Youth Group Size:'
+                  : locale === 'tr'
+                    ? 'Katılacak Öğretmen / Personel Sayısı:'
+                    : 'Number of Participating Teachers / Staff:'}
               </label>
               <div className="flex items-center gap-3">
                 <div className="flex items-center border border-slate-300 rounded-lg overflow-hidden">
@@ -364,7 +526,7 @@ export function MarketplaceApplicationModal({
                   </span>
                   <button
                     type="button"
-                    onClick={() => setParticipantCount((prev) => Math.min(10, prev + 1))}
+                    onClick={() => setParticipantCount((prev) => Math.min(maxSelectablePax, prev + 1))}
                     className="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold"
                   >
                     +
@@ -372,8 +534,8 @@ export function MarketplaceApplicationModal({
                 </div>
                 <span className="text-slate-500 text-xs">
                   {locale === 'tr'
-                    ? '(Kontenjana ve Erasmus+ bütçenize göre maksimum 10 kişi seçebilirsiniz)'
-                    : '(You may select up to 10 participants based on quota and Erasmus+ budget)'}
+                    ? `(Kontenjana göre maksimum ${maxSelectablePax} kişi seçebilirsiniz)`
+                    : `(You may select up to ${maxSelectablePax} participants based on quota)`}
                 </span>
               </div>
             </div>

@@ -402,7 +402,6 @@ function NewsAndEventsContent() {
               href="/"
               className="inline-flex items-center gap-1 font-bold text-blue-700 hover:text-blue-900 transition-colors"
             >
-              <span>←</span>
               <span>{locale === 'tr' ? 'Ana Sayfa' : 'Home'}</span>
             </Link>
             <span className="text-slate-300">/</span>
@@ -735,7 +734,6 @@ function NewsAndEventsContent() {
                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold text-blue-600 hover:text-blue-800 hover:bg-blue-50 transition-colors cursor-pointer group"
                   >
                     <span>{t.newsModal.detailsBtn}</span>
-                    <span className="transition-transform group-hover:translate-x-0.5">→</span>
                   </button>
 
                   {/* Archive Toggle Button (Acceptance Criteria 3) */}

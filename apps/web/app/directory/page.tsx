@@ -16,6 +16,8 @@ import osbData from '../../lib/data/osb.json';
 import ttsoData from '../../lib/data/ttso.json';
 import esnafData from '../../lib/data/esnaf.json';
 import { trSearchMatch } from '../../lib/locale-case';
+import { ZeroResultDemandCard } from '../../components/demand-pool/ZeroResultDemandCard';
+import { buildDemandSnapshotFromDirectory } from '../../lib/demand-pool-ui-helpers';
 
 
 interface SortConfig {
@@ -40,6 +42,9 @@ function DirectoryContent() {
   const [selectedCity, setSelectedCity] = useState('');
   const [selectedDistrict, setSelectedDistrict] = useState('');
   const [selectedType, setSelectedType] = useState('all');
+  const [selectedSector, setSelectedSector] = useState<'ALL' | 'VET' | 'SCH' | 'ADU' | 'YOU' | 'HED'>('ALL');
+  const [selectedRole, setSelectedRole] = useState<'ALL' | 'SENDING' | 'HOSTING' | 'PARTNER'>('ALL');
+  const [selectedDirection, setSelectedDirection] = useState<'ALL' | 'TR_EU' | 'EU_EU'>('ALL');
   const [sortConfig, setSortConfig] = useState<SortConfig | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
@@ -206,6 +211,48 @@ function DirectoryContent() {
       result = result.filter((item: any) => item.okulTuru === selectedType);
     }
 
+    if (selectedSector !== 'ALL') {
+      const categorySectorMap: Record<string, string[]> = {
+        MESLEK_LISELERI: ['VET', 'SCH'],
+        HALK_EGITIM: ['ADU', 'VET'],
+        OSB: ['VET', 'HED'],
+        TTSO: ['VET', 'ADU'],
+        ESNAF: ['VET'],
+        MEM: ['SCH', 'VET', 'ADU'],
+        OLGUNLASMA: ['ADU', 'VET'],
+      };
+      const defaultSectors = categorySectorMap[activeCategory] || ['VET'];
+      result = result.filter((item: any) => {
+        const itemSectors: string[] = Array.isArray(item.sectors) ? item.sectors : defaultSectors;
+        return itemSectors.includes(selectedSector);
+      });
+    }
+
+    if (selectedRole !== 'ALL') {
+      const categoryRoleMap: Record<string, string[]> = {
+        MESLEK_LISELERI: ['SENDING', 'HOSTING', 'PARTNER'],
+        HALK_EGITIM: ['SENDING', 'PARTNER'],
+        OSB: ['HOSTING', 'PARTNER'],
+        TTSO: ['HOSTING', 'PARTNER'],
+        ESNAF: ['HOSTING', 'PARTNER'],
+        MEM: ['SENDING', 'PARTNER'],
+        OLGUNLASMA: ['SENDING', 'HOSTING', 'PARTNER'],
+      };
+      const defaultRoles = categoryRoleMap[activeCategory] || ['SENDING', 'PARTNER'];
+      result = result.filter((item: any) => {
+        const itemRoles: string[] = Array.isArray(item.capabilities) ? item.capabilities : defaultRoles;
+        return itemRoles.includes(selectedRole);
+      });
+    }
+
+    if (selectedDirection !== 'ALL') {
+      result = result.filter((item: any) => {
+        const country = (item.countryCode || 'TR').toUpperCase();
+        if (selectedDirection === 'TR_EU') return country === 'TR' || item.routeDirection === 'TR_EU';
+        return country !== 'TR' || item.routeDirection === 'EU_EU';
+      });
+    }
+
     if (sortConfig) {
       result.sort((a: any, b: any) => {
         const valA = a[sortConfig.key] || '';
@@ -217,7 +264,7 @@ function DirectoryContent() {
     }
 
     return result;
-  }, [rawData, searchTerm, selectedCity, selectedDistrict, selectedType, sortConfig]);
+  }, [rawData, searchTerm, selectedCity, selectedDistrict, selectedType, selectedSector, selectedRole, selectedDirection, activeCategory, sortConfig]);
 
 
   // Export CSV
@@ -288,7 +335,6 @@ function DirectoryContent() {
               href="/"
               className="inline-flex items-center gap-1 font-bold text-blue-700 hover:text-blue-900 transition-colors"
             >
-              <span>←</span>
               <span>{locale === 'tr' ? 'Ana Sayfa' : 'Home'}</span>
             </Link>
             <span className="text-slate-300">/</span>
@@ -313,12 +359,12 @@ function DirectoryContent() {
               <span>{locale === 'tr' ? 'Doğrulanmış Referans Veri Tabanı' : 'Verified Open Directory'}</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight m-0">
-              {locale === 'tr' ? 'MEB Açık Veri Referans Kataloğu' : 'MoNE Open Data Reference Directory'}
+              {locale === 'tr' ? 'Çok Sektörlü Kurum Rehberi & Açık Veri Atlası' : 'Multi-Sector Partner & Open Data Directory'}
             </h1>
             <p className="text-sm text-slate-600 leading-relaxed m-0">
               {locale === 'tr'
-                ? 'Erasmus+ Mesleki Eğitim (VET) ve Yetişkin Eğitimi için 81 ilde yer alan 4.800+ resmi okul, oda, birlik ve müdürlük iletişim atlası.'
-                : 'Comprehensive directory of 4,800+ vocational schools, chambers, and provincial directorates eligible for Erasmus+ projects.'}
+                ? 'Erasmus+ VET, Okul (SCH), Yetişkin (ADU), Gençlik (YOU) ve Yükseköğretim (HED) sektörleri için çift yönlü (TR <-> AB <-> AB) gönderici, ev sahibi ve proje ortağı iletişim atlası.'
+                : 'Bidirectional (TR <-> EU <-> EU) sending, hosting, and partner directory across VET, School (SCH), Adult (ADU), Youth (YOU), and Higher Education (HED).'}
             </p>
           </div>
 
@@ -456,6 +502,55 @@ function DirectoryContent() {
               </select>
             )}
 
+            {/* Sector Filter (VET/SCH/ADU/YOU/HED) */}
+            <select
+              value={selectedSector}
+              onChange={(e) => {
+                setSelectedSector(e.target.value as any);
+                setCurrentPage(1);
+              }}
+              aria-label={locale === 'tr' ? 'Sektör Filtresi' : 'Sector Filter'}
+              className="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 font-semibold focus:bg-white focus:border-blue-600 transition-all cursor-pointer"
+            >
+              <option value="ALL">{locale === 'tr' ? 'Tüm Sektörler (5 Sektör)' : 'All 5 Sectors'}</option>
+              <option value="VET">VET — {locale === 'tr' ? 'Mesleki Eğitim' : 'Vocational'}</option>
+              <option value="SCH">SCH — {locale === 'tr' ? 'Okul Eğitimi' : 'School'}</option>
+              <option value="ADU">ADU — {locale === 'tr' ? 'Yetişkin Eğitimi' : 'Adult'}</option>
+              <option value="YOU">YOU — {locale === 'tr' ? 'Gençlik' : 'Youth'}</option>
+              <option value="HED">HED — {locale === 'tr' ? 'Yükseköğretim' : 'Higher Ed'}</option>
+            </select>
+
+            {/* Role Filter (SENDING/HOSTING/PARTNER) */}
+            <select
+              value={selectedRole}
+              onChange={(e) => {
+                setSelectedRole(e.target.value as any);
+                setCurrentPage(1);
+              }}
+              aria-label={locale === 'tr' ? 'Rol Filtresi' : 'Role Filter'}
+              className="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 font-semibold focus:bg-white focus:border-blue-600 transition-all cursor-pointer"
+            >
+              <option value="ALL">{locale === 'tr' ? 'Tüm Kurum Rolleri' : 'All Roles'}</option>
+              <option value="SENDING">{locale === 'tr' ? 'Gönderici (Sending)' : 'Sending'}</option>
+              <option value="HOSTING">{locale === 'tr' ? 'Ev Sahibi (Hosting)' : 'Hosting'}</option>
+              <option value="PARTNER">{locale === 'tr' ? 'Proje Ortağı (Partner)' : 'Partner'}</option>
+            </select>
+
+            {/* Bidirectional Route Direction Filter */}
+            <select
+              value={selectedDirection}
+              onChange={(e) => {
+                setSelectedDirection(e.target.value as any);
+                setCurrentPage(1);
+              }}
+              aria-label={locale === 'tr' ? 'Ülke Yönü Filtresi' : 'Route Direction Filter'}
+              className="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-800 font-semibold focus:bg-white focus:border-blue-600 transition-all cursor-pointer"
+            >
+              <option value="ALL">{locale === 'tr' ? 'Tüm Rotalar (TR <-> AB <-> AB)' : 'All Routes (TR <-> EU <-> EU)'}</option>
+              <option value="TR_EU">{locale === 'tr' ? 'TR <-> AB İkili Rota' : 'TR <-> EU Bilateral'}</option>
+              <option value="EU_EU">{locale === 'tr' ? 'AB <-> AB Çok Taraflı' : 'EU <-> EU Multilateral'}</option>
+            </select>
+
             {/* Actions: Reset & Export */}
             <div className="flex items-center gap-2">
               {(searchTerm || selectedCity || selectedDistrict || selectedType !== 'all') && (
@@ -559,15 +654,31 @@ function DirectoryContent() {
               <tbody className="divide-y divide-slate-100">
                 {paginatedData.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-12 text-center text-slate-500">
+                    <td colSpan={7} className="p-6 text-center text-slate-500 bg-slate-50/40">
                       <div className="text-3xl mb-2">🔍</div>
                       <div className="font-bold text-slate-700 text-sm">
                         {locale === 'tr' ? 'Kayıt bulunamadı' : 'No records found'}
                       </div>
                       <div className="text-xs text-slate-500 mt-1">
                         {locale === 'tr'
-                          ? 'Arama kriterlerinizi değiştirip tekrar deneyin.'
-                          : 'Try adjusting your search filters.'}
+                          ? 'Arama kriterlerinizi değiştirip tekrar deneyebilir veya aşağıdaki kartla talebinizi doğrudan Talep Havuzunda yayınlayabilirsiniz.'
+                          : 'Adjust your filters or publish your active search criteria directly to the Open Demand Pool below.'}
+                      </div>
+                      <div className="max-w-3xl mx-auto mt-4">
+                        <ZeroResultDemandCard
+                          locale={locale}
+                          compact
+                          draft={buildDemandSnapshotFromDirectory({
+                            activeCategory,
+                            searchTerm,
+                            selectedCity,
+                            selectedDistrict,
+                            selectedType,
+                            selectedSector,
+                            selectedRole,
+                            selectedDirection,
+                          })}
+                        />
                       </div>
                     </td>
                   </tr>
@@ -666,7 +777,7 @@ function DirectoryContent() {
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
-                  ← {locale === 'tr' ? 'Önceki' : 'Prev'}
+                  {locale === 'tr' ? 'Önceki' : 'Prev'}
                 </button>
 
                 <span className="px-3 py-1.5 font-bold text-slate-800">
@@ -679,7 +790,7 @@ function DirectoryContent() {
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                   className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
-                  {locale === 'tr' ? 'Sonraki' : 'Next'} →
+                  {locale === 'tr' ? 'Sonraki' : 'Next'}
                 </button>
               </div>
             </div>
