@@ -1,7 +1,11 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Ka120ExtractedData } from '../../lib/application-draft-schema';
+import {
+  Ka120ExtractedData,
+  Ka121ActionCode,
+  Ka121SectorCode,
+} from '../../lib/application-draft-schema';
 import { useTranslation } from '../../lib/i18n';
 
 interface Ka120ImportPreviewModalProps {
@@ -89,7 +93,8 @@ export default function Ka120ImportPreviewModal({
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold px-2 py-0.5 rounded bg-blue-600 text-white uppercase tracking-wider">
-                {locale === 'tr' ? 'KA120 Mesleki Akreditasyon' : 'KA120 VET Accreditation'}
+                {`KA120-${formData.sectorCode || 'VET'}`}{' '}
+                {locale === 'tr' ? 'Akreditasyon' : 'Accreditation'}
               </span>
               <span className="text-xs text-slate-300">
                 {locale === 'tr' ? `${detectedFieldsCount} alan tespit edildi` : `${detectedFieldsCount} fields detected`}
@@ -142,10 +147,32 @@ export default function Ka120ImportPreviewModal({
           {/* TAB 1: CONTEXT */}
           {activeTab === 'context' && (
             <div className="space-y-4">
-              <div className="p-3 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-900 leading-relaxed">
-                {locale === 'tr'
-                  ? 'Belgeden çekilen kurum adı, OID ve akreditasyon kodu resmi KA121 başvuru formunuzun bağlam alanlarına aktarılacaktır.'
-                  : 'Institution name, OID, and accreditation code extracted from the document will be transferred to your KA121 application form context fields.'}
+              <div className="p-3 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-900 leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <span>
+                  {locale === 'tr'
+                    ? 'Belgeden çekilen kurum adı, OID ve akreditasyon kodu resmi KA121 başvuru formunuzun bağlam alanlarına aktarılacaktır.'
+                    : 'Institution name, OID, and accreditation code extracted from the document will be transferred to your KA121 application form context fields.'}
+                </span>
+                <select
+                  value={formData.sectorCode || 'VET'}
+                  onChange={(e) => {
+                    const sec = e.target.value as Ka121SectorCode;
+                    setFormData((prev) =>
+                      prev
+                        ? {
+                            ...prev,
+                            sectorCode: sec,
+                            actionCode: `KA121-${sec}` as Ka121ActionCode,
+                          }
+                        : prev
+                    );
+                  }}
+                  className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-blue-300 bg-white text-blue-950 shrink-0"
+                >
+                  <option value="VET">KA121-VET</option>
+                  <option value="SCH">KA121-SCH</option>
+                  <option value="ADU">KA121-ADU</option>
+                </select>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

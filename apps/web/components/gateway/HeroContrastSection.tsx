@@ -23,15 +23,7 @@ export default function HeroContrastSection({
         <div className="flex items-center gap-2 flex-wrap">
           <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-blue-500/20 text-blue-300 border border-blue-400/30">
             <span>🇪🇺</span>
-            <span>{locale === 'tr' ? 'Erasmus+ Mesleki Eğitim (VET) Planlama Ağı' : 'Erasmus+ VET Mobility Planning Network'}</span>
-          </span>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30">
-            <span>🇹🇷 ➔ 🇪🇺</span>
-            <span>
-              {locale === 'tr'
-                ? "Türkiye'den Avrupa'ya Hareketlilik"
-                : 'Türkiye-to-Europe Mobility'}
-            </span>
+            <span>{locale === 'tr' ? 'Erasmus+ Çok Sektörlü Hareketlilik Ağı (VET • SCH • ADU • YOU • HED)' : 'Erasmus+ Multi-Sector Mobility Network (VET • SCH • ADU • YOU • HED)'}</span>
           </span>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -40,7 +32,7 @@ export default function HeroContrastSection({
         </div>
 
         <span className="text-xs font-mono text-slate-400">
-          KA121 • KA122 • Europass
+          KA121 • KA122 • KA131 • KA152 • Europass
         </span>
       </div>
 
@@ -48,13 +40,13 @@ export default function HeroContrastSection({
       <div className="max-w-3xl space-y-3">
         <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight leading-tight">
           {locale === 'tr'
-            ? "Türkiye'den Avrupa'ya Mesleki Hareketlilik Planlama ve Ortak Ağı"
-            : 'Plan Your Türkiye-to-Europe Mobility: Verified Host Network & Planning Platform'}
+            ? 'Avrupa ve Ortak Ülkeler Arası Çift Yönlü Erasmus+ Hareketlilik Ağı'
+            : 'Bidirectional Erasmus+ Mobility & Partner Network Across Europe'}
         </h1>
         <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-normal">
           {locale === 'tr'
-            ? "Platformumuz; Türkiye'den Avrupa'ya KA121 ve KA122 hareketliliği planlayan meslek liseleri, konsorsiyumlar ve eğitim kurumlarını; kurumsal ihtiyaç analizi, onaylı Avrupa ev sahibi eşleşmesi ve resmi AB evrak otomasyonu ile uçtan uca destekler."
-            : 'Our platform supports organisations and vocational schools planning Türkiye-to-Europe KA121/KA122 mobility through needs assessment, verified European host matching, distance band grants, and official EU documentation.'}
+            ? 'Platformumuz; Mesleki Eğitim (VET), Okul Eğitimi (SCH), Yetişkin Eğitimi (ADU), Gençlik (YOU) ve Yükseköğretim (HED / KA131) alanlarında KA121, KA122, KA131 ve KA152 projeleri planlayan tüm gönderici, ev sahibi ve ortak kurumları çift yönlü (TR <-> AB <-> AB) tek hesapta buluşturur.'
+            : 'Our platform connects sending, host, and partner institutions across VET, School (SCH), Adult (ADU), Youth (YOU), and Higher Education (HED / KA131) for bidirectional KA121, KA122, KA131, and KA152 mobilities.'}
         </p>
       </div>
 
@@ -77,14 +69,14 @@ export default function HeroContrastSection({
                 </div>
               </div>
               <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-600/40 text-blue-200 border border-blue-500/40 shrink-0">
-                {locale === 'tr' ? 'VET Okulları' : 'VET Schools'}
+                {locale === 'tr' ? '5 Sektör • KA121/122/131/152' : '5 Sectors • KA121/122/131/152'}
               </span>
             </div>
 
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed m-0">
               {locale === 'tr'
-                ? "Türkiye'den Avrupa'ya hareketlilik planlayan meslek liseleri ve konsorsiyumlar için proje hazırlığı, ihtiyaç analizi, ev sahibi eşleşmesi ve resmi evrak ihracı."
-                : 'Project preparation, needs assessment, verified host matching, and official dossier export for vocational schools planning Türkiye-to-Europe mobility.'}
+                ? 'VET, Okul (SCH), Yetişkin (ADU), Gençlik (YOU) ve Yükseköğretim (HED) kurumları için çift yönlü proje hazırlığı, ihtiyaç analizi, ev sahibi eşleşmesi ve resmi AB evrak ihracı.'
+                : 'Bidirectional project preparation, needs assessment, verified host matching, and official EU dossier export for VET, School, Adult, Youth, and Higher Education institutions.'}
             </p>
 
             {/* 3 Value Points */}
@@ -112,7 +104,6 @@ export default function HeroContrastSection({
                 className="w-full sm:flex-1 py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-black text-xs sm:text-sm text-center shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer focus:ring-2 focus:ring-blue-400"
               >
                 <span>{locale === 'tr' ? 'Hareketliliğinizi Planlayın' : 'Plan Your Mobility'}</span>
-                <span>→</span>
               </Link>
 
               {onStartSchoolDemo && (
@@ -134,7 +125,6 @@ export default function HeroContrastSection({
                   className="text-blue-300 hover:text-white font-semibold hover:underline flex items-center gap-1 text-[11px] cursor-pointer"
                 >
                   <span>{locale === 'tr' ? 'Yararlanıcı / Okul Kaydı Oluştur' : 'Register Beneficiary School'}</span>
-                  <span>→</span>
                 </button>
               </SignUpButton>
               <span className="text-slate-400 text-[11px]">
@@ -156,26 +146,26 @@ export default function HeroContrastSection({
                     {locale === 'tr' ? '2. Kapı: Ev Sahibi Kurumlar' : 'Gate 2: Hosting Organisations'}
                   </span>
                   <h2 className="text-lg sm:text-xl font-black text-white m-0">
-                    {locale === 'tr' ? 'Avrupa Ev Sahibi Masası' : 'European Host Desk'}
+                    {locale === 'tr' ? 'Ev Sahibi & Proje Ortağı Masası' : 'Host & Partner Desk'}
                   </h2>
                 </div>
               </div>
               <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-600/40 text-emerald-200 border border-emerald-500/40 shrink-0">
-                {locale === 'tr' ? 'Ev Sahibi Kuruluşlar ve Staj' : 'Hosts & Internships'}
+                {locale === 'tr' ? 'Çift Yönlü Ağ' : 'Bidirectional Network'}
               </span>
             </div>
 
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed m-0">
               {locale === 'tr'
-                ? 'Avrupa’daki işletmeler ve eğitim merkezleri için stajyer kabulü, işbaşı gözlem kontenjanları ve doğrudan okul iletişimi.'
-                : 'Direct intern placement and structured courses across Europe with verified sending schools and zero agency fees.'}
+                ? 'Tüm Erasmus+ ülkelerindeki okullar, işletmeler, STK’lar ve eğitim merkezleri için kurs, işbaşı gözlem, staj kabulü ve konsorsiyum ortaklığı yönetimi.'
+                : 'Course hosting, job shadowing, traineeship placement, and consortium partnership management across all Erasmus+ programme and partner countries.'}
             </p>
 
             {/* 3 Value Points */}
             <ul className="space-y-2 pt-1">
               <li className="flex items-center gap-2 text-xs text-slate-300">
                 <span className="w-4 h-4 rounded-full bg-emerald-500/30 text-emerald-300 flex items-center justify-center font-bold text-[10px] shrink-0">✓</span>
-                <span>{locale === 'tr' ? 'Akredite meslek liselerinden doğrudan stajyer talepleri' : 'Direct intern requests from accredited VET schools'}</span>
+                <span>{locale === 'tr' ? 'Tüm sektörlerden (VET/SCH/ADU/YOU/HED) doğrudan talepler' : 'Direct requests across VET, SCH, ADU, YOU & HED'}</span>
               </li>
               <li className="flex items-center gap-2 text-xs text-slate-300">
                 <span className="w-4 h-4 rounded-full bg-emerald-500/30 text-emerald-300 flex items-center justify-center font-bold text-[10px] shrink-0">✓</span>
@@ -196,7 +186,6 @@ export default function HeroContrastSection({
                 className="w-full sm:flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm text-center shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>{locale === 'tr' ? 'Pazaryerini İncele' : 'Explore Marketplace'}</span>
-                <span>→</span>
               </Link>
 
               {onStartHostDemo && (
@@ -218,7 +207,6 @@ export default function HeroContrastSection({
                   className="text-emerald-300 hover:text-white font-semibold hover:underline flex items-center gap-1 text-[11px] cursor-pointer"
                 >
                   <span>{locale === 'tr' ? 'Ev Sahibi Kurum Kaydı Oluştur' : 'Register Host Organisation'}</span>
-                  <span>→</span>
                 </button>
               </SignUpButton>
               <span className="text-slate-400 text-[11px]">
@@ -247,7 +235,6 @@ export default function HeroContrastSection({
           className="text-slate-300 hover:text-white font-bold flex items-center gap-1 transition-colors"
         >
           <span>{locale === 'tr' ? 'Platform Kullanım Kılavuzu' : 'Platform Guide'}</span>
-          <span>→</span>
         </Link>
       </div>
     </section>

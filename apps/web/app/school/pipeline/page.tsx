@@ -592,7 +592,6 @@ export default function SchoolPipelinePage() {
               href="/"
               className="inline-flex items-center gap-1 font-bold text-blue-700 hover:text-blue-900 transition-colors"
             >
-              <span>←</span>
               <span>{locale === 'tr' ? 'Okul Paneline Dön' : 'Back to School Dashboard'}</span>
             </Link>
             <span className="text-slate-300">/</span>
@@ -698,15 +697,6 @@ export default function SchoolPipelinePage() {
             </div>
 
             <div className="flex items-center gap-2 justify-end shrink-0 pt-1 md:pt-0 border-t md:border-t-0 border-slate-100">
-              <button
-                onClick={() => {
-                  store.loadDemoData(locale);
-                  handleRefreshReport();
-                }}
-                className="text-xs font-bold px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition-colors shadow-xs"
-              >
-                ✨ {locale === 'tr' ? 'Demo Verisi' : 'Demo Data'}
-              </button>
               <button
                 onClick={() => {
                   store.resetData();
@@ -1024,7 +1014,6 @@ export default function SchoolPipelinePage() {
                         <span>
                           {recommendedType}-VET {locale === 'tr' ? 'Başvuru Taslağını Başlat' : 'Start Application Draft'}
                         </span>
-                        <span>→</span>
                       </Link>
                     );
                   })()}
@@ -1096,7 +1085,7 @@ export default function SchoolPipelinePage() {
               currentTabIndex === 0 ? 'opacity-40 cursor-not-allowed' : ''
             }`}
           >
-            ← {t.nav.prev.replace(/[←→]/g, '').trim()}
+            {t.nav.prev.replace(/[←→]/g, '').trim()}
           </button>
 
           <div className="text-xs font-semibold text-slate-500">
@@ -1111,7 +1100,7 @@ export default function SchoolPipelinePage() {
               onClick={goToNextTab}
               className="edu-btn-primary text-xs"
             >
-              {t.nav.next.replace(/[←→]/g, '').trim()} →
+              {t.nav.next.replace(/[←→]/g, '').trim()}
             </button>
           ) : (
             <button

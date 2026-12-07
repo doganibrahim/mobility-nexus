@@ -3,7 +3,9 @@
 import React from 'react';
 import {
   ApplicationDraftActivityDetails,
+  DraftSectorCode,
   FormType,
+  SECTOR_ACTIVITY_OPTIONS,
   INCLUSION_CATEGORY_OPTIONS,
   INCLUSION_CATEGORY_OPTIONS_EN,
 } from '../../../lib/application-draft-schema';
@@ -13,12 +15,14 @@ import { useTranslation } from '../../../lib/i18n';
 interface ActivityDetailsSectionProps {
   data: ApplicationDraftActivityDetails;
   formType: FormType;
+  sectorCode?: DraftSectorCode;
   onChange: (updated: Partial<ApplicationDraftActivityDetails>) => void;
 }
 
 export default function ActivityDetailsSection({
   data,
   formType,
+  sectorCode = 'VET',
   onChange,
 }: ActivityDetailsSectionProps) {
   const { locale } = useTranslation();
@@ -30,9 +34,14 @@ export default function ActivityDetailsSection({
     onChange({ inclusionCategories: updated });
   };
 
+  const activeSector: DraftSectorCode =
+    formType === 'KA151' ? 'YOU' : formType === 'KA121' ? sectorCode : 'VET';
+  const availableActivities = SECTOR_ACTIVITY_OPTIONS[activeSector] || SECTOR_ACTIVITY_OPTIONS.VET;
+  const currentActivityMeta = availableActivities.find((a) => a.value === data.activityType);
+
   const isVetShortTerm = data.activityType === 'VET_SHORT_TERM';
-  const minDuration = isVetShortTerm ? 10 : 2;
-  const maxDuration = isVetShortTerm ? 89 : 365;
+  const minDuration = currentActivityMeta ? currentActivityMeta.minDays : isVetShortTerm ? 10 : 2;
+  const maxDuration = currentActivityMeta ? currentActivityMeta.maxDays : isVetShortTerm ? 89 : 365;
 
   const isGreenTravelActive =
     data.greenTravelParticipantsCount > 0 ||
@@ -73,26 +82,11 @@ export default function ActivityDetailsSection({
             onChange={(e) => onChange({ activityType: e.target.value as any })}
             className="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
           >
-            <option value="VET_SHORT_TERM">
-              {locale === 'tr'
-                ? 'Öğrenicilerin Kısa Dönemli Mesleki Eğitimi ve Stajı (10-89 gün)'
-                : 'Short-term learning mobility of VET learners (10-89 days)'}
-            </option>
-            <option value="VET_LONG_TERM">
-              {locale === 'tr'
-                ? 'ErasmusPro - Uzun Dönemli Mesleki Eğitim ve Staj (90-365 gün)'
-                : 'ErasmusPro - Long-term mobility of VET learners (90-365 days)'}
-            </option>
-            <option value="JOB_SHADOWING">
-              {locale === 'tr'
-                ? 'Personel İşbaşı Gözlem ve Mesleki Gelişim (Job Shadowing)'
-                : 'Staff Job Shadowing (2-60 days)'}
-            </option>
-            <option value="TEACHING_ASSIGNMENT">
-              {locale === 'tr'
-                ? 'Personel Eğitici / Öğretici Görevlendirmesi'
-                : 'Teaching or training assignments (2-365 days)'}
-            </option>
+            {availableActivities.map((act) => (
+              <option key={act.value} value={act.value}>
+                {locale === 'tr' ? act.labelTr : act.labelEn}
+              </option>
+            ))}
           </select>
         </div>
 
@@ -107,9 +101,17 @@ export default function ActivityDetailsSection({
             value={data.activityGoalSummary}
             onChange={(e) => onChange({ activityGoalSummary: e.target.value })}
             placeholder={
-              locale === 'tr'
-                ? "Örn: Otomasyon öğrencilerine Almanya'da akıllı üretim hatlarında 14 günlük staj"
-                : 'e.g. 14-day traineeship in smart production lines for VET automation learners'
+              activeSector === 'SCH'
+                ? locale === 'tr'
+                  ? 'Örn: Okul öğrencileri grup hareketliliği ve öğretmen işbaşı gözlem programı'
+                  : 'e.g. School pupil group mobility and teacher job shadowing programme'
+                : activeSector === 'ADU'
+                  ? locale === 'tr'
+                    ? 'Örn: Yetişkin öğreniciler için dijital okuryazarlık ve personel eğitimi'
+                    : 'e.g. Adult learner digital literacy mobility and staff training'
+                  : locale === 'tr'
+                    ? "Örn: Otomasyon öğrencilerine Almanya'da akıllı üretim hatlarında 14 günlük staj"
+                    : 'e.g. 14-day traineeship in smart production lines for VET automation learners'
             }
             className="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
           />

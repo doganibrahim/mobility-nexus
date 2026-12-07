@@ -2,29 +2,56 @@
 
 import React, { useState } from 'react';
 import {
+  ADULT_EDUCATION_ORG_TYPES,
+  ADULT_LEARNER_PROFILES,
   ApplicationDraftState,
   GeneratedQuestionAnswer,
-  DEFAULT_OFFICIAL_QUESTIONS_KA122,
-  DEFAULT_OFFICIAL_QUESTIONS_KA121,
+  OFFICIAL_ADU_ACTIVITIES,
+  OFFICIAL_SCH_ACTIVITIES,
+  SCHOOL_EDUCATION_LEVELS,
+  isAduLearnerActivity,
+  isSchPupilActivity,
 } from '../../../lib/application-draft-schema';
+import {
+  DraftNarrativeOutputLanguage,
+  resolveNarrativeQuestions,
+} from '../../../lib/draft-narrative-prompt';
 import { useTranslation } from '../../../lib/i18n';
 
 interface AiOfficialQuestionsSectionProps {
   draft: ApplicationDraftState;
   schoolProfile?: any;
   onChangeAnswers: (answers: GeneratedQuestionAnswer[]) => void;
+  onExportJson?: () => void;
+  onExportPdf?: () => void;
 }
 
 export default function AiOfficialQuestionsSection({
   draft,
   schoolProfile,
   onChangeAnswers,
+  onExportJson,
+  onExportPdf,
 }: AiOfficialQuestionsSectionProps) {
   const { locale } = useTranslation();
   const isKa121 = draft.formType === 'KA121';
-  const defaultQuestions = isKa121
-    ? DEFAULT_OFFICIAL_QUESTIONS_KA121
-    : DEFAULT_OFFICIAL_QUESTIONS_KA122;
+  const isKa151 = draft.formType === 'KA151';
+  const isKa152 = draft.formType === 'KA152';
+  const isKa153 = draft.formType === 'KA153';
+  const isKa154 = draft.formType === 'KA154';
+  const sectorCode = isKa151 || isKa152 || isKa153 || isKa154 ? 'YOU' : draft.context.sectorCode || 'VET';
+  const isSch = !isKa121 && !isKa151 && !isKa152 && !isKa153 && !isKa154 && sectorCode === 'SCH';
+  const isAdu = !isKa121 && !isKa151 && !isKa152 && !isKa153 && !isKa154 && sectorCode === 'ADU';
+  const actionCode = isKa154
+    ? 'KA154-YOU'
+    : isKa153
+      ? 'KA153-YOU'
+      : isKa152
+        ? 'KA152-YOU'
+        : isKa151
+          ? 'KA151-YOU'
+          : draft.context.actionCode || `${draft.formType}-${sectorCode}`;
+  const defaultQuestions = resolveNarrativeQuestions(draft);
 
   // Initialize or fallback to existing generatedAnswers
   const answers: GeneratedQuestionAnswer[] =
@@ -45,9 +72,71 @@ export default function AiOfficialQuestionsSection({
   const [generateProgress, setGenerateProgress] = useState<{ current: number; total: number } | null>(null);
   const [showSourceQuestions, setShowSourceQuestions] = useState(false);
   const [expandedSourceCardIds, setExpandedSourceCardIds] = useState<Record<string, boolean>>({});
+  const [outputLanguage, setOutputLanguage] = useState<DraftNarrativeOutputLanguage>(
+    (isSch || isAdu || isKa151 || isKa152 || isKa153 || isKa154) && draft.context.applicationLanguage === 'tr' ? 'tr' : 'en',
+  );
 
   // 1. Temel Başvuru Bilgileri (Okul, Proje, Faaliyet)
   const notSpecified = locale === 'tr' ? 'Belirtilmedi' : 'Not specified';
+  const schOrg = draft.schOrgProfile;
+  const schPrimaryMeta = schOrg?.primarySchoolLevel
+    ? SCHOOL_EDUCATION_LEVELS[schOrg.primarySchoolLevel]
+    : undefined;
+  const schActivitiesSummary =
+    isSch && draft.schActivities && draft.schActivities.length > 0
+      ? draft.schActivities
+          .map((a) => {
+            const cfg = OFFICIAL_SCH_ACTIVITIES[a.activityType];
+            return `${locale === 'tr' ? cfg.nameTr : cfg.nameEn}: ${a.participantCount} pax × ${a.durationDays}d (${a.targetCountry})`;
+          })
+          .join(' | ')
+      : '';
+  const hasSchPupilActivity = isSch && (draft.schActivities || []).some((a) => isSchPupilActivity(a.activityType));
+  const schSafetyConfirmed = isSch && hasSchPupilActivity
+    ? (draft.schActivities || [])
+        .filter((a) => isSchPupilActivity(a.activityType))
+        .every(
+          (a) =>
+            a.pupilSafety?.parentalConsentProtocolConfirmed &&
+            (a.pupilSafety?.accompanyingTeachersCount ?? 0) >= 1 &&
+            a.pupilSafety?.minorSafeguardingPolicyConfirmed &&
+            a.pupilSafety?.emergencyContact24hAvailable,
+        )
+    : false;
+
+  const aduOrg = draft.aduOrgProfile;
+  const aduOrgTypeMeta = aduOrg?.organisationType
+    ? ADULT_EDUCATION_ORG_TYPES[aduOrg.organisationType]
+    : undefined;
+  const aduProfilesSummary =
+    isAdu && aduOrg?.adultLearnerProfiles?.length
+      ? aduOrg.adultLearnerProfiles
+          .map((p) =>
+            locale === 'tr' ? ADULT_LEARNER_PROFILES[p]?.labelTr : ADULT_LEARNER_PROFILES[p]?.labelEn,
+          )
+          .filter(Boolean)
+          .join(', ')
+      : '';
+  const aduActivitiesSummary =
+    isAdu && draft.aduActivities && draft.aduActivities.length > 0
+      ? draft.aduActivities
+          .map((a) => {
+            const cfg = OFFICIAL_ADU_ACTIVITIES[a.activityType];
+            return `${locale === 'tr' ? cfg.nameTr : cfg.nameEn}: ${a.participantCount} pax × ${a.durationDays}d (${a.targetCountry})`;
+          })
+          .join(' | ')
+      : '';
+  const hasAduLearnerActivity = isAdu && (draft.aduActivities || []).some((a) => isAduLearnerActivity(a.activityType));
+  const aduInclusionConfirmed = isAdu && hasAduLearnerActivity
+    ? (draft.aduActivities || [])
+        .filter((a) => isAduLearnerActivity(a.activityType))
+        .every(
+          (a) =>
+            (a.learnerInclusion?.inclusionAndBasicSkillsJustification?.trim().length ?? 0) >= 15 &&
+            a.learnerInclusion?.learningAgreementAndRecognitionConfirmed,
+        )
+    : false;
+
   const directFields = [
     {
       id: 'df-applicant-name',
@@ -159,6 +248,108 @@ export default function AiOfficialQuestionsSection({
       label: locale === 'tr' ? 'Proje Koordinatörü / İrtibat Kişisi (Contact Person)' : 'Project Coordinator / Contact Person',
       value: `${draft.qualityTeam.coordinatorName || (locale === 'tr' ? 'Proje Koordinatörü' : 'Coordinator')} (${draft.qualityTeam.coordinatorRole || (locale === 'tr' ? 'Koordinatör' : 'Coordinator')} - ${draft.qualityTeam.coordinatorEmail || (locale === 'tr' ? 'E-posta belirtilmedi' : 'Email not specified')})`,
     },
+    ...(isSch
+      ? [
+          {
+            id: 'df-sch-level',
+            category: locale === 'tr' ? 'Temel Bilgiler' : 'Core Details',
+            label: locale === 'tr' ? 'Okul Kademesi ve Yaş Grubu (KA122-SCH)' : 'School Education Level & Age Group',
+            value: schPrimaryMeta
+              ? `${locale === 'tr' ? schPrimaryMeta.labelTr : schPrimaryMeta.labelEn} (ISCED ${schPrimaryMeta.iscedLevel}, ${schOrg?.pupilAgeRange || schPrimaryMeta.typicalAgeRange})`
+              : notSpecified,
+          },
+          {
+            id: 'df-sch-scale',
+            category: locale === 'tr' ? 'Temel Bilgiler' : 'Core Details',
+            label: locale === 'tr' ? 'Okul Ölçeği ve Geçmiş KA122-SCH' : 'School Scale & Past KA122-SCH Grants',
+            value: `${schOrg?.totalPupilsCount ?? 0} ${locale === 'tr' ? 'Öğrenci' : 'Pupils'} • ${schOrg?.totalTeachersCount ?? 0} ${locale === 'tr' ? 'Öğretmen' : 'Teachers'} • ${schOrg?.pastKa122SchGrantsCount ?? 0}/3 ${locale === 'tr' ? 'Geçmiş Proje' : 'Past Grants'}`,
+          },
+          ...(schActivitiesSummary
+            ? [
+                {
+                  id: 'df-sch-activities',
+                  category: locale === 'tr' ? 'Temel Bilgiler' : 'Core Details',
+                  label: locale === 'tr' ? 'Planlanan KA122-SCH Faaliyetleri' : 'Planned KA122-SCH Activities',
+                  value: schActivitiesSummary,
+                },
+              ]
+            : []),
+          ...(hasSchPupilActivity
+            ? [
+                {
+                  id: 'df-sch-safety',
+                  category: locale === 'tr' ? 'Temel Bilgiler' : 'Core Details',
+                  label: locale === 'tr' ? 'Veli Onayı ve Reşit Olmayan Güvenliği' : 'Parental Consent & Minor Safeguarding',
+                  value: schSafetyConfirmed
+                    ? locale === 'tr'
+                      ? 'Veli muvafakatı, refakatçi öğretmen, konaklama güvenliği ve 7/24 acil iletişim onaylı'
+                      : 'Parental consent, accompanying teachers, vetted accommodation & 24/7 emergency confirmed'
+                    : locale === 'tr'
+                      ? 'Güvenlik ve refakatçi alanları tamamlanmalı'
+                      : 'Safety & supervision fields need completion',
+                },
+              ]
+            : []),
+        ]
+      : []),
+    ...(isAdu
+      ? [
+          {
+            id: 'df-adu-orgtype',
+            category: locale === 'tr' ? 'Temel Bilgiler' : 'Core Details',
+            label: locale === 'tr' ? 'Yetişkin Eğitimi Kurum Türü (KA122-ADU)' : 'Adult Education Org Type',
+            value: aduOrgTypeMeta
+              ? `${locale === 'tr' ? aduOrgTypeMeta.labelTr : aduOrgTypeMeta.labelEn} (${aduOrg?.nonFormalEducationYears ?? 0} ${locale === 'tr' ? 'yıl deneyim' : 'yrs exp'})`
+              : notSpecified,
+          },
+          ...(aduProfilesSummary
+            ? [
+                {
+                  id: 'df-adu-profiles',
+                  category: locale === 'tr' ? 'Temel Bilgiler' : 'Core Details',
+                  label: locale === 'tr' ? 'Hedef Yetişkin Öğrenici Profilleri' : 'Target Adult Learner Profiles',
+                  value: aduProfilesSummary,
+                },
+              ]
+            : []),
+          ...(aduActivitiesSummary
+            ? [
+                {
+                  id: 'df-adu-activities',
+                  category: locale === 'tr' ? 'Temel Bilgiler' : 'Core Details',
+                  label: locale === 'tr' ? 'Planlanan KA122-ADU Faaliyetleri' : 'Planned KA122-ADU Activities',
+                  value: aduActivitiesSummary,
+                },
+              ]
+            : []),
+          ...(hasAduLearnerActivity
+            ? [
+                {
+                  id: 'df-adu-inclusion',
+                  category: locale === 'tr' ? 'Temel Bilgiler' : 'Core Details',
+                  label: locale === 'tr' ? 'Kapsayıcılık, Refakat ve EPALE Durumu' : 'Inclusion, Accompanying & EPALE Status',
+                  value: `${
+                    aduInclusionConfirmed
+                      ? locale === 'tr'
+                        ? 'Kapsayıcılık gerekçesi & tanınma onaylı'
+                        : 'Inclusion & recognition confirmed'
+                      : locale === 'tr'
+                        ? 'Kapsayıcılık alanları tamamlanmalı'
+                        : 'Inclusion fields need completion'
+                  } | EPALE: ${
+                    draft.aduDissemination?.epalePublicationPlanned !== false
+                      ? locale === 'tr'
+                        ? 'Planlandı'
+                        : 'Planned'
+                      : locale === 'tr'
+                        ? 'Bekliyor'
+                        : 'Pending'
+                  }`,
+                },
+              ]
+            : []),
+        ]
+      : []),
   ];
 
   // Kategoriler (Temel Bilgiler + Anlatısal Sorular)
@@ -205,17 +396,20 @@ export default function AiOfficialQuestionsSection({
           category: q.category,
           charLimit: q.charLimit,
           evaluatorCriteria: q.evaluatorCriteria,
+          outputLanguage,
           draft,
           schoolProfile,
         }),
       });
 
       const data = await res.json();
-      if (!res.ok || !data.success) {
+      const generatedText =
+        data.narrative || data.answers?.find((a: any) => a.id === id)?.answer;
+      if (!res.ok || !data.success || !generatedText) {
         throw new Error(data.error || (locale === 'tr' ? 'Yapay zeka yanıtı üretilemedi' : 'Failed to generate AI response'));
       }
 
-      handleAnswerChange(id, data.narrative);
+      handleAnswerChange(id, generatedText);
       showToast(locale === 'tr' ? 'Yanıt başarıyla üretildi.' : 'Response generated successfully.');
     } catch (err: any) {
       setErrorMessage(err.message);
@@ -230,9 +424,10 @@ export default function AiOfficialQuestionsSection({
     setShowSuccessBanner(false);
 
     try {
-      for (let i = 0; i < answers.length; i++) {
-        const q = answers[i];
-        setGenerateProgress({ current: i + 1, total: answers.length });
+      let workingAnswers = [...answers];
+      for (let i = 0; i < workingAnswers.length; i++) {
+        const q = workingAnswers[i];
+        setGenerateProgress({ current: i + 1, total: workingAnswers.length });
         setGeneratingQuestionId(q.id);
 
         const res = await fetch('/api/generate-draft-narrative', {
@@ -244,14 +439,21 @@ export default function AiOfficialQuestionsSection({
             category: q.category,
             charLimit: q.charLimit,
             evaluatorCriteria: q.evaluatorCriteria,
+            outputLanguage,
             draft,
             schoolProfile,
           }),
         });
 
         const data = await res.json();
-        if (res.ok && data.success) {
-          handleAnswerChange(q.id, data.narrative);
+        const generatedText =
+          data.narrative || data.answers?.find((a: any) => a.id === q.id)?.answer;
+        if (res.ok && data.success && generatedText) {
+          const nowIso = new Date().toISOString();
+          workingAnswers = workingAnswers.map((item) =>
+            item.id === q.id ? { ...item, answer: generatedText, lastGeneratedAt: nowIso } : item,
+          );
+          onChangeAnswers(workingAnswers);
         }
       }
       setShowSuccessBanner(true);
@@ -273,7 +475,7 @@ export default function AiOfficialQuestionsSection({
 
   const handleExportTxt = () => {
     let content = `============================================================\n`;
-    content += `ERASMUS+ ${draft.formType}-VET OFFICIAL APPLICATION PROPOSAL DOSSIER\n`;
+    content += `ERASMUS+ ${actionCode} OFFICIAL APPLICATION PROPOSAL DOSSIER\n`;
     content += `============================================================\n\n`;
 
     content += `PART 1: APPLICANT AND PROJECT DATA\n`;
@@ -283,7 +485,7 @@ export default function AiOfficialQuestionsSection({
     });
     content += `\n`;
 
-    content += `PART 2: OFFICIAL PROPOSAL NARRATIVE (ENGLISH)\n`;
+    content += `PART 2: OFFICIAL PROPOSAL NARRATIVE (${outputLanguage.toUpperCase()})\n`;
     content += `------------------------------------------------------------\n\n`;
     answers.forEach((q, idx) => {
       content += `[QUESTION ${idx + 1}/${answers.length}] ${q.categoryEn || q.category}\n`;
@@ -294,7 +496,7 @@ export default function AiOfficialQuestionsSection({
       if (q.evaluatorCriteria) {
         content += `EVALUATOR CRITERIA: ${q.evaluatorCriteria}\n`;
       }
-      content += `\nOFFICIAL NARRATIVE ANSWER (ENGLISH):\n${q.answer || '(No answer generated yet.)'}\n\n`;
+      content += `\nOFFICIAL NARRATIVE ANSWER:\n${q.answer || '(No answer generated yet.)'}\n\n`;
       content += `------------------------------------------------------------\n`;
     });
 
@@ -302,12 +504,12 @@ export default function AiOfficialQuestionsSection({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `Erasmus_${draft.formType}_English_Application_Proposal.txt`;
+    link.download = `Erasmus_${actionCode}_${outputLanguage.toUpperCase()}_Application_Proposal.txt`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    showToast(locale === 'tr' ? 'Tam başvuru dosyası (İngilizce) indirildi.' : 'Application dossier (English) downloaded.');
+    showToast(locale === 'tr' ? 'Tam başvuru dosyası indirildi.' : 'Application dossier downloaded.');
   };
 
   const answeredCount = answers.filter((a) => a.answer && a.answer.trim().length > 10).length;
@@ -358,14 +560,62 @@ export default function AiOfficialQuestionsSection({
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            className="inline-flex rounded-lg border border-slate-300 bg-white p-0.5"
+            title={locale === 'tr' ? 'Yapay zeka anlatı çıktı dili' : 'AI narrative output language'}
+          >
+            <button
+              type="button"
+              onClick={() => setOutputLanguage('tr')}
+              className={`px-2 py-1 text-[11px] font-bold rounded-md transition-colors cursor-pointer ${
+                outputLanguage === 'tr'
+                  ? 'bg-blue-700 text-white'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              TR
+            </button>
+            <button
+              type="button"
+              onClick={() => setOutputLanguage('en')}
+              className={`px-2 py-1 text-[11px] font-bold rounded-md transition-colors cursor-pointer ${
+                outputLanguage === 'en'
+                  ? 'bg-blue-700 text-white'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              EN
+            </button>
+          </div>
+
           <button
             type="button"
             onClick={handleExportTxt}
-            className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition-colors"
+            className="px-3 py-2 text-xs font-semibold rounded-lg bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition-colors cursor-pointer"
           >
-            {locale === 'tr' ? 'Metin Olarak İndir' : 'Download as Text'}
+            {locale === 'tr' ? 'TXT İndir' : 'Download TXT'}
           </button>
+
+          {onExportJson && (
+            <button
+              type="button"
+              onClick={onExportJson}
+              className="px-3 py-2 text-xs font-semibold rounded-lg bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition-colors cursor-pointer"
+            >
+              JSON
+            </button>
+          )}
+
+          {onExportPdf && (
+            <button
+              type="button"
+              onClick={onExportPdf}
+              className="px-3 py-2 text-xs font-semibold rounded-lg bg-white text-blue-700 border border-blue-200 hover:bg-blue-50 transition-colors cursor-pointer"
+            >
+              {locale === 'tr' ? 'PDF / Yazdır' : 'PDF / Print'}
+            </button>
+          )}
 
           {isGeneratingAll && (
             <button

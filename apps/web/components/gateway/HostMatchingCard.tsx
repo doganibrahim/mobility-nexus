@@ -10,6 +10,8 @@ import { apiClient } from '../../lib/api-client';
 import MobilityInquiryModal from '../inquiry/MobilityInquiryModal';
 import { useAppStore } from '../../lib/store';
 import { ERASMUS_COUNTRIES, getCountryFlagLabel } from '../../lib/countries';
+import { ZeroResultDemandCard } from '../demand-pool/ZeroResultDemandCard';
+import { buildDemandSnapshotFromMatching } from '../../lib/demand-pool-ui-helpers';
 
 interface HostMatchingCardProps {
   data: {
@@ -528,7 +530,7 @@ export default function HostMatchingCard({
                                           <tr className="border-b border-blue-200 text-blue-900 uppercase font-bold text-[9px]">
                                             <th className="py-1 px-1.5">{locale === 'en' ? 'Criterion (%Weight)' : 'Kriter (%Ağırlık)'}</th>
                                             <th className="py-1 px-1.5">{locale === 'en' ? 'School Request' : 'Okul Talebi'}</th>
-                                            <th className="py-1 px-1.5">{locale === 'en' ? 'Host Provision' : 'Ev Sahibi İmkânı'}</th>
+                                            <th className="py-1 px-1.5">{locale === 'en' ? 'Host Provision' : 'Ev Sahibi İmkanı'}</th>
                                             <th className="py-1 px-1.5 text-center">{locale === 'en' ? 'Status' : 'Durum'}</th>
                                             <th className="py-1 px-1.5">{locale === 'en' ? 'Description & Advice' : 'Açıklama & Tavsiye'}</th>
                                           </tr>
@@ -692,16 +694,48 @@ export default function HostMatchingCard({
                     })}
                   </div>
                 ) : (
-                  <div className="p-6 rounded-xl border border-amber-200 bg-amber-50/50 text-center space-y-2">
-                    <div className="text-2xl">⚠️</div>
-                    <div className="text-xs font-bold text-amber-900">
-                      {t.host.noMatchesFound}
+                  <div className="space-y-4">
+                    <div className="p-5 rounded-xl border border-amber-200 bg-amber-50/50 text-center space-y-2">
+                      <div className="text-2xl">⚠️</div>
+                      <div className="text-xs font-bold text-amber-900">
+                        {t.host.noMatchesFound}
+                      </div>
+                      <div className="text-xs text-amber-700 max-w-md mx-auto leading-relaxed">
+                        {locale === 'en'
+                          ? 'No institutions met all mandatory criteria for the selected country or activity type. Try selecting \'Any Eligible Country\' or publish your exact criteria to the Open Demand Pool below.'
+                          : 'Seçilen ülke veya faaliyet türü için zorunlu kriterleri karşılayan kurum bulunamadı. Filtrelerinizi gevşetebilir veya aşağıdaki 1 tıkla Talep Havuzu kartıyla aradığınız kriterleri doğrudan yayınlayabilirsiniz.'}
+                      </div>
                     </div>
-                    <div className="text-xs text-amber-700 max-w-md mx-auto leading-relaxed">
-                      {locale === 'en'
-                        ? 'No institutions met all mandatory criteria for the selected country or activity type. Try selecting \'Any Eligible Country\' or adjust your participant quota.'
-                        : 'Seçilen ülke veya faaliyet türü için zorunlu kriterleri karşılayan kurum bulunamadı. Hedef ülke filtresini \'Tüm Ülkeler\' yapabilir veya kontenjan sayınızı güncelleyebilirsiniz.'}
-                    </div>
+
+                    <ZeroResultDemandCard
+                      locale={locale as 'tr' | 'en'}
+                      compact
+                      draft={buildDemandSnapshotFromMatching({
+                        projectType: schoolProfile?.projectType || 'KA122',
+                        sectorCode: 'VET',
+                        sendingCountry: store.currentOrg?.countryCode || 'TR',
+                        targetCountries: schoolProfile?.targetCountries || [],
+                        mobilityGoal: schoolProfile?.mobilityGoal || 'VET_SHORT_TERM',
+                        participantType: schoolProfile?.participantType || 'student',
+                        participantCount: schoolProfile?.participantCount || 6,
+                        accompanyingPersonsCount: schoolProfile?.accompanyingPersonsCount || 0,
+                        durationDays: schoolProfile?.durationDays || 14,
+                        startDate: store.participantProfile?.startDate,
+                        endDate: store.participantProfile?.endDate,
+                        ageGroup: schoolProfile?.ageGroup || 'under_18',
+                        vetField: schoolProfile?.vetField,
+                        iscedCode: schoolProfile?.iscedCode,
+                        languages: schoolProfile?.languages || ['EN'],
+                        logisticsRequired: {
+                          accommodation: reqAccommodation,
+                          meals: reqMeals,
+                          transfers: reqTransfers,
+                        },
+                        specialNeeds: {
+                          wheelchairAccessible: reqWheelchair,
+                        },
+                      })}
+                    />
                   </div>
                 )}
 

@@ -62,7 +62,6 @@ export default function DualActionGateways({
             className="flex-1 md:flex-initial px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs transition-colors shadow-xs flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <span>{locale === 'tr' ? 'Kılavuzu Aç (10 Bölüm)' : 'Open User Guide'}</span>
-            <span>→</span>
           </Link>
           <Link
             href="/library"

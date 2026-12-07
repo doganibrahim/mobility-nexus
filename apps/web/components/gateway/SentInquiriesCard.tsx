@@ -178,7 +178,6 @@ export default function SentInquiriesCard() {
                 onClick={scrollToMatching}
                 className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer inline-flex items-center gap-1.5"
               >
-                <span>🚀</span>
                 <span>{t.sentInquiries.emptyCtaBtn}</span>
               </button>
             </div>
@@ -331,7 +330,6 @@ export default function SentInquiriesCard() {
                             onClick={() => setSelectedInquiryForLoI(inq)}
                             className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
                           >
-                            <span>📄</span>
                             <span>{t.sentInquiries.viewLoIBtn}</span>
                           </button>
                         )}
@@ -378,7 +376,6 @@ export default function SentInquiriesCard() {
                             onClick={scrollToMatching}
                             className="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-800 font-bold text-xs rounded-xl border border-blue-200 transition-colors cursor-pointer flex items-center gap-1"
                           >
-                            <span>🔍</span>
                             <span>{t.sentInquiries.findAlternativeBtn}</span>
                           </button>
                         )}

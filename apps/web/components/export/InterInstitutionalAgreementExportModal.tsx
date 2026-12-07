@@ -136,7 +136,7 @@ export function InterInstitutionalAgreementExportModal({
               </div>
               <div>
                 <strong>{locale === 'tr' ? 'Yasal Temsilci:' : 'Legal Representative:'}</strong>{' '}
-                {payload.partnerA?.legalRep || (locale === 'tr' ? 'Metin Demir (Okul Müdürü)' : 'Metin Demir (Headmaster)')}
+                {payload.partnerA?.legalRep || '-'}
               </div>
               <div>
                 <strong>{locale === 'tr' ? 'Adres:' : 'Address:'}</strong> {payload.partnerA?.address || (locale === 'tr' ? 'Bursa, Türkiye' : 'Bursa, Turkey')}
@@ -277,7 +277,7 @@ export function InterInstitutionalAgreementExportModal({
               <div className="border-t border-slate-300 pt-2">
                 <div className="font-bold text-slate-900">{dossier.schoolName}</div>
                 <div className="text-[10px] text-slate-500">
-                  {payload.partnerA?.legalRep || 'Metin Demir (Okul Müdürü)'}
+                  {payload.partnerA?.legalRep || '-'}
                 </div>
                 <div className="mt-10 font-mono text-[11px] text-slate-400">
                   Mühür & İmza (Seal & Signature)

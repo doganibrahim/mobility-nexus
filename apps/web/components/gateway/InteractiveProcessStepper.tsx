@@ -304,7 +304,6 @@ export default function InteractiveProcessStepper() {
             }`}
           >
             <span>{locale === 'tr' ? activeStep.ctaTextTr : activeStep.ctaTextEn}</span>
-            <span>→</span>
           </Link>
 
           <Link
@@ -312,7 +311,6 @@ export default function InteractiveProcessStepper() {
             className="text-xs font-bold text-slate-700 hover:text-slate-950 hover:underline flex items-center gap-1"
           >
             <span>{locale === 'tr' ? activeStep.secondaryTextTr : activeStep.secondaryTextEn}</span>
-            <span>→</span>
           </Link>
         </div>
       </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import NeoCard from '../ui/NeoCard';
 import { calculateReadinessScore } from '../../lib/calculations';
 import { useTranslation } from '../../lib/i18n';
@@ -36,14 +37,50 @@ export default function SchoolProfileCard({
     >
       <div className="space-y-4">
         {isOnboarded && currentOrg && (
-          <div className="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800">
-            <span className="font-semibold flex items-center gap-1.5">
-              <span>🏛️</span>
-              <span>{locale === 'tr' ? 'Kayıtlı Kurum:' : 'Registered Organisation:'} <strong>{currentOrg.name}</strong></span>
-            </span>
-            <span className="text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
-              {locale === 'tr' ? 'Aktif Profil' : 'Active Profile'}
-            </span>
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="font-semibold flex items-center gap-1.5">
+                <span>🏛️</span>
+                <span>{locale === 'tr' ? 'Kayıtlı Kurum:' : 'Registered Organisation:'} <strong>{currentOrg.name}</strong></span>
+              </span>
+              {(currentOrg.capabilities || ['SENDING']).map((cap: string) => (
+                <span
+                  key={cap}
+                  className={`px-1.5 py-0.5 rounded text-[10px] font-bold border ${
+                    cap === 'HOSTING'
+                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                      : cap === 'PARTNER'
+                        ? 'bg-amber-50 text-amber-800 border-amber-200'
+                        : 'bg-blue-50 text-blue-800 border-blue-200'
+                  }`}
+                >
+                  {cap === 'SENDING'
+                    ? locale === 'tr' ? 'Gönderici' : 'Sending'
+                    : cap === 'HOSTING'
+                      ? locale === 'tr' ? 'Ev Sahibi' : 'Host'
+                      : locale === 'tr' ? 'Ortak' : 'Partner'}
+                </span>
+              ))}
+              {(currentOrg.sectors || []).map((sec: string) => (
+                <span
+                  key={sec}
+                  className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-200/70 text-slate-700"
+                >
+                  {sec}
+                </span>
+              ))}
+            </div>
+            <div className="flex items-center gap-2">
+              <Link
+                href="/profile"
+                className="text-[11px] font-bold text-blue-700 hover:underline"
+              >
+                {locale === 'tr' ? 'Rol & Sektör Yönet' : 'Manage Roles'}
+              </Link>
+              <span className="text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+                {locale === 'tr' ? 'Aktif Profil' : 'Active Profile'}
+              </span>
+            </div>
           </div>
         )}
         {/* Row 1: School Name & City */}

@@ -17,6 +17,10 @@ export default function DeclarationsSection({
 }: DeclarationsSectionProps) {
   const { locale } = useTranslation();
   const isKa121 = formType === 'KA121';
+  const isKa151 = formType === 'KA151';
+  const isKa152 = formType === 'KA152';
+  const isKa153 = formType === 'KA153';
+  const isKa154 = formType === 'KA154';
 
   return (
     <div className="space-y-6">
@@ -52,12 +56,28 @@ export default function DeclarationsSection({
           />
           <div className="text-xs">
             <span className="font-bold text-slate-900">
-              {isKa121
+              {isKa154
                 ? (locale === 'tr'
-                    ? 'Kurumsal Akreditasyon ve Erasmus Planı Uygunluğu (FIN-01 / FIN-02)'
-                    : 'Institutional Accreditation & Erasmus Plan Alignment (FIN-01 / FIN-02)')
-                : (locale === 'tr'
-                    ? 'KA122 Başvuru Uygunluk ve Bütçe Kuralları (CTX-06 / DEC-01)'
+                    ? 'KA154-YOU Gençlik Katılımı Faaliyetleri Uygunluk, Demokratik Katılım ve Bütçe Tavanı (60.000 EUR)'
+                    : 'KA154-YOU Youth Participation Eligibility, Democratic Dialogue & Grant Cap (60,000 EUR)')
+                : isKa153
+                ? (locale === 'tr'
+                    ? 'KA153-YOU Gençlik Çalışanlarının Hareketliliği Uygunluk ve Kalite Standartları'
+                    : 'KA153-YOU Mobility of Youth Workers Eligibility & Quality Standards')
+                : isKa152
+                  ? (locale === 'tr'
+                      ? 'KA152-YOU Gençlik Değişimleri Uygunluk, 18+ Grup Lideri ve Reşit Olmayan Koruma Kuralları'
+                      : 'KA152-YOU Youth Exchange Eligibility, 18+ Group Leader & Minor Safeguarding Rules')
+                : isKa151
+                  ? (locale === 'tr'
+                      ? 'KA150-YOU Gençlik Akreditasyonu ve Gençlik Kalite Standartları Uygunluğu'
+                      : 'KA150-YOU Youth Accreditation & Erasmus+ Youth Quality Standards Compliance')
+                : isKa121
+                  ? (locale === 'tr'
+                      ? 'Kurumsal Akreditasyon ve Erasmus Planı Uygunluğu (FIN-01 / FIN-02)'
+                      : 'Institutional Accreditation & Erasmus Plan Alignment (FIN-01 / FIN-02)')
+                  : (locale === 'tr'
+                      ? 'KA122 Başvuru Uygunluk ve Bütçe Kuralları (CTX-06 / DEC-01)'
                     : 'KA122 Application Eligibility & Grant Rules (CTX-06 / DEC-01)')}
             </span>
             <p className="text-slate-600 mt-0.5">

@@ -242,6 +242,8 @@ export interface MobilityCountry {
   group: 1 | 2 | 3;
   x: number;
   y: number;
+  lat: number;
+  lng: number;
   labelAnchor?: 'start' | 'middle' | 'end';
   labelDx?: number;
   labelDy?: number;
@@ -258,6 +260,26 @@ export const ORIGIN_TURKEY = {
 
 export const MOBILITY_COUNTRIES: MobilityCountry[] = [
   {
+    id: 'TR',
+    nameTr: 'Türkiye',
+    nameEn: 'Türkiye',
+    flag: '🇹🇷',
+    distanceKm: 0,
+    travelGrantEuro: 211,
+    greenGrantEuro: 285,
+    dailyGrantEuro: 58,
+    learnerDailyGrantEuro: 58,
+    staffDailyGrantEuro: 145,
+    group: 3,
+    x: 810,
+    y: 565,
+    lat: 39.93,
+    lng: 32.85,
+    labelAnchor: 'middle',
+    labelDx: 0,
+    labelDy: 20,
+  },
+  {
     id: 'DE',
     nameTr: 'Almanya',
     nameEn: 'Germany',
@@ -271,6 +293,8 @@ export const MOBILITY_COUNTRIES: MobilityCountry[] = [
     group: 1,
     x: 526,
     y: 395,
+    lat: 52.52,
+    lng: 13.4,
     labelAnchor: 'middle',
     labelDx: 0,
     labelDy: -12,
@@ -289,6 +313,8 @@ export const MOBILITY_COUNTRIES: MobilityCountry[] = [
     group: 1,
     x: 560,
     y: 525,
+    lat: 41.9,
+    lng: 12.5,
     labelAnchor: 'middle',
     labelDx: 0,
     labelDy: -12,
@@ -307,6 +333,8 @@ export const MOBILITY_COUNTRIES: MobilityCountry[] = [
     group: 2,
     x: 370,
     y: 565,
+    lat: 40.42,
+    lng: -3.7,
     labelAnchor: 'middle',
     labelDx: 0,
     labelDy: -12,
@@ -325,6 +353,8 @@ export const MOBILITY_COUNTRIES: MobilityCountry[] = [
     group: 1,
     x: 435,
     y: 470,
+    lat: 48.86,
+    lng: 2.35,
     labelAnchor: 'middle',
     labelDx: 0,
     labelDy: -12,
@@ -343,6 +373,8 @@ export const MOBILITY_COUNTRIES: MobilityCountry[] = [
     group: 1,
     x: 565,
     y: 450,
+    lat: 48.21,
+    lng: 16.37,
     labelAnchor: 'start',
     labelDx: 10,
     labelDy: 4,
@@ -361,6 +393,8 @@ export const MOBILITY_COUNTRIES: MobilityCountry[] = [
     group: 3,
     x: 630,
     y: 385,
+    lat: 52.23,
+    lng: 21.01,
     labelAnchor: 'middle',
     labelDx: 0,
     labelDy: -12,
@@ -379,6 +413,8 @@ export const MOBILITY_COUNTRIES: MobilityCountry[] = [
     group: 1,
     x: 464,
     y: 365,
+    lat: 52.37,
+    lng: 4.9,
     labelAnchor: 'end',
     labelDx: -10,
     labelDy: -6,
@@ -397,6 +433,8 @@ export const MOBILITY_COUNTRIES: MobilityCountry[] = [
     group: 1,
     x: 452,
     y: 410,
+    lat: 50.85,
+    lng: 4.35,
     labelAnchor: 'end',
     labelDx: -10,
     labelDy: 4,
@@ -415,6 +453,8 @@ export const MOBILITY_COUNTRIES: MobilityCountry[] = [
     group: 2,
     x: 300,
     y: 575,
+    lat: 38.72,
+    lng: -9.14,
     labelAnchor: 'end',
     labelDx: -10,
     labelDy: 4,
@@ -433,6 +473,8 @@ export const MOBILITY_COUNTRIES: MobilityCountry[] = [
     group: 1,
     x: 305,
     y: 362,
+    lat: 53.35,
+    lng: -6.26,
     labelAnchor: 'end',
     labelDx: -10,
     labelDy: 4,
@@ -451,6 +493,8 @@ export const MOBILITY_COUNTRIES: MobilityCountry[] = [
     group: 1,
     x: 590,
     y: 235,
+    lat: 59.33,
+    lng: 18.07,
     labelAnchor: 'middle',
     labelDx: 0,
     labelDy: -12,
@@ -469,6 +513,8 @@ export const MOBILITY_COUNTRIES: MobilityCountry[] = [
     group: 2,
     x: 710,
     y: 590,
+    lat: 37.98,
+    lng: 23.73,
     labelAnchor: 'end',
     labelDx: -10,
     labelDy: 6,
@@ -487,6 +533,8 @@ export const MOBILITY_COUNTRIES: MobilityCountry[] = [
     group: 2,
     x: 588,
     y: 416,
+    lat: 50.08,
+    lng: 14.44,
     labelAnchor: 'start',
     labelDx: 10,
     labelDy: 0,
@@ -505,8 +553,54 @@ export const MOBILITY_COUNTRIES: MobilityCountry[] = [
     group: 1,
     x: 535,
     y: 320,
+    lat: 55.68,
+    lng: 12.57,
     labelAnchor: 'middle',
     labelDx: 0,
     labelDy: -12,
   },
 ];
+
+export function calculateHaversineKm(
+  origin: Pick<MobilityCountry, 'lat' | 'lng'>,
+  destination: Pick<MobilityCountry, 'lat' | 'lng'>
+): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(destination.lat - origin.lat);
+  const dLng = toRad(destination.lng - origin.lng);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(origin.lat)) *
+      Math.cos(toRad(destination.lat)) *
+      Math.sin(dLng / 2) *
+      Math.sin(dLng / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return Math.round(R * c);
+}
+
+export function getErasmusDistanceBandGrants(distanceKm: number): {
+  standard: number;
+  green: number;
+  bandLabel: string;
+} {
+  if (distanceKm < 100) {
+    return { standard: 28, green: 56, bandLabel: '10–99 km' };
+  }
+  if (distanceKm < 500) {
+    return { standard: 211, green: 285, bandLabel: '100–499 km' };
+  }
+  if (distanceKm < 2000) {
+    return { standard: 309, green: 417, bandLabel: '500–1999 km' };
+  }
+  if (distanceKm < 3000) {
+    return { standard: 395, green: 535, bandLabel: '2000–2999 km' };
+  }
+  if (distanceKm < 4000) {
+    return { standard: 580, green: 785, bandLabel: '3000–3999 km' };
+  }
+  if (distanceKm < 8000) {
+    return { standard: 1188, green: 1188, bandLabel: '4000–7999 km' };
+  }
+  return { standard: 1735, green: 1735, bandLabel: '8000+ km' };
+}

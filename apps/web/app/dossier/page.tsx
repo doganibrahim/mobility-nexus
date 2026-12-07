@@ -1,19 +1,24 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import AppHeader from '@/components/layout/AppHeader';
 import AppFooter from '@/components/layout/AppFooter';
 import { useTranslation } from '@/lib/i18n';
 import {
+  ActionCode,
   MobilityDossier,
   DossierDocument,
   ExportLogRecord,
 } from '@mobility-nexus/types';
+import { evaluateEligibility } from '@/lib/eligibility-decision-engine';
+import { resolveLibraryResourceForDocument } from '@/lib/knowledge-library-data';
 import { DossierDownloadCard } from '@/components/export/DossierDownloadCard';
 import { LearningAgreementExportModal } from '@/components/export/LearningAgreementExportModal';
 import { EuropassExportModal } from '@/components/export/EuropassExportModal';
 import { InterInstitutionalAgreementExportModal } from '@/components/export/InterInstitutionalAgreementExportModal';
 import {
+  BookOpen,
   FolderArchive,
   Download,
   CheckCircle2,
@@ -351,6 +356,121 @@ export default function MobilityDossierPage() {
               />
             ))}
           </div>
+
+          {/* Section: Decision Engine Mandatory Official Documents Checklist (PKG-EXP-27) */}
+          {selectedDossier && (() => {
+            const dossierMeta = selectedDossier as unknown as {
+              actionCode?: string;
+              sectorCode?: string;
+              projectType?: string;
+            };
+            const rawAction = String(dossierMeta.actionCode || '').toUpperCase();
+            const rawSector = String(dossierMeta.sectorCode || 'VET').toUpperCase();
+            const resolvedAction: ActionCode =
+              rawAction.startsWith('KA1')
+                ? (rawAction as ActionCode)
+                : rawSector === 'HED'
+                  ? 'KA131-HED'
+                  : rawSector === 'YOU'
+                    ? 'KA152-YOU'
+                    : (`${dossierMeta.projectType === 'KA121' ? 'KA121' : 'KA122'}-${
+                        rawSector === 'SCH' || rawSector === 'ADU' ? rawSector : 'VET'
+                      }` as ActionCode);
+
+            const dossierEligibility = evaluateEligibility({
+              actionCode: resolvedAction,
+              sendingCountryCode: 'TR',
+              receivingCountryCode:
+                selectedDossier.hostCountry && selectedDossier.hostCountry.length === 2
+                  ? selectedDossier.hostCountry.toUpperCase()
+                  : undefined,
+              durationDays: selectedDossier.durationDays,
+              participantCount: selectedDossier.participantCount,
+            });
+
+            return (
+              <div className="mt-8 bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                  <div>
+                    <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                      <BookOpen className="w-4 h-4 text-blue-700" />
+                      <span>
+                        {locale === 'tr'
+                          ? `${dossierEligibility.actionCode} Karar Motoru Zorunlu Belge Kontrol Listesi`
+                          : `${dossierEligibility.actionCode} Decision Engine Required Document Checklist`}
+                      </span>
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      {locale === 'tr'
+                        ? 'Seçili dosya eylemine göre Belge Kütüphanesinden otomatik eşleştirilen resmi şablon ve rehberler.'
+                        : 'Official templates and guides automatically matched from the Knowledge Library for this dossier action.'}
+                    </p>
+                  </div>
+                  <Link
+                    href="/library"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:text-blue-900 hover:underline"
+                  >
+                    <span>{locale === 'tr' ? 'Tüm Kütüphaneyi Aç' : 'Open Full Library'}</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {dossierEligibility.requiredDocuments.map((reqDoc) => {
+                    const resolved = resolveLibraryResourceForDocument(reqDoc);
+                    return (
+                      <div
+                        key={reqDoc.docKey}
+                        className="p-3 rounded-lg border border-slate-200 bg-slate-50/70 flex items-start justify-between gap-3"
+                      >
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex items-center gap-1.5">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                            <span className="text-xs font-bold text-slate-900">
+                              {locale === 'tr' ? reqDoc.titleTr : reqDoc.titleEn}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-1.5 text-[10px]">
+                            <span className="px-1.5 py-0.5 rounded bg-white border border-slate-200 font-mono text-slate-600">
+                              {reqDoc.stage}
+                            </span>
+                            <span className="px-1.5 py-0.5 rounded bg-blue-50 text-blue-800 font-bold border border-blue-200">
+                              {reqDoc.mandatory
+                                ? locale === 'tr'
+                                  ? 'Zorunlu'
+                                  : 'Mandatory'
+                                : locale === 'tr'
+                                  ? 'Koşullu'
+                                  : 'Conditional'}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {resolved.externalUrl && (
+                            <a
+                              href={resolved.externalUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-blue-700 hover:bg-blue-800 text-white transition-colors"
+                            >
+                              <span>{locale === 'tr' ? 'Resmi Şablon' : 'Template'}</span>
+                              <ExternalLink className="w-3 h-3" />
+                            </a>
+                          )}
+                          <Link
+                            href={resolved.libraryHref}
+                            className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors"
+                          >
+                            {locale === 'tr' ? 'Kütüphane' : 'Library'}
+                          </Link>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Section: Export Audit Trail Log */}
           <div className="mt-12 bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">

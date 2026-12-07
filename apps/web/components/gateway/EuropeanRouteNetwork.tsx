@@ -6,30 +6,58 @@ import { useTranslation } from '../../lib/i18n';
 import {
   EUROPE_COUNTRY_PATHS,
   MOBILITY_COUNTRIES,
-  ORIGIN_TURKEY,
   MobilityCountry,
+  calculateHaversineKm,
+  getErasmusDistanceBandGrants,
 } from './europeMapData';
 
 export default function EuropeanRouteNetwork() {
   const { locale } = useTranslation();
   const isTr = locale === 'tr';
 
-  const [activeCountryId, setActiveCountryId] = useState<string>('DE');
+  const [originCountryId, setOriginCountryId] = useState<string>('TR');
+  const [destinationCountryId, setDestinationCountryId] = useState<string>('DE');
   const [isGreenTravel, setIsGreenTravel] = useState<boolean>(false);
   const [participantRole, setParticipantRole] = useState<'learner' | 'staff'>('learner');
   const [durationDays, setDurationDays] = useState<number>(14);
 
-  const activeCountry: MobilityCountry =
-    MOBILITY_COUNTRIES.find((c) => c.id === activeCountryId) ||
+  const originCountry: MobilityCountry =
+    MOBILITY_COUNTRIES.find((c) => c.id === originCountryId) ||
     MOBILITY_COUNTRIES[0];
 
-  const travelGrant = isGreenTravel
-    ? activeCountry.greenGrantEuro
-    : activeCountry.travelGrantEuro;
+  const destinationCountry: MobilityCountry =
+    MOBILITY_COUNTRIES.find((c) => c.id === destinationCountryId) ||
+    MOBILITY_COUNTRIES.find((c) => c.id !== originCountry.id) ||
+    MOBILITY_COUNTRIES[1];
+
+  const handleOriginChange = (nextOriginId: string) => {
+    if (nextOriginId === destinationCountryId) {
+      setDestinationCountryId(originCountryId);
+    }
+    setOriginCountryId(nextOriginId);
+  };
+
+  const handleDestinationChange = (nextDestId: string) => {
+    if (nextDestId === originCountryId) {
+      setOriginCountryId(destinationCountryId);
+    }
+    setDestinationCountryId(nextDestId);
+  };
+
+  const handleSwapCountries = () => {
+    setOriginCountryId(destinationCountry.id);
+    setDestinationCountryId(originCountry.id);
+  };
+
+  const distanceKm = calculateHaversineKm(originCountry, destinationCountry);
+  const bandGrants = getErasmusDistanceBandGrants(distanceKm);
+
+  const travelGrant = isGreenTravel ? bandGrants.green : bandGrants.standard;
+  const extraGreenBonus = Math.max(0, bandGrants.green - bandGrants.standard);
 
   const dailyGrant = participantRole === 'learner'
-    ? activeCountry.learnerDailyGrantEuro
-    : activeCountry.staffDailyGrantEuro;
+    ? destinationCountry.learnerDailyGrantEuro
+    : destinationCountry.staffDailyGrantEuro;
 
   // Official Erasmus+ 15th+ day 70% rule
   const calculateTotalIndividualSupport = (days: number, rate: number) => {
@@ -45,10 +73,10 @@ export default function EuropeanRouteNetwork() {
   const totalIndividualSupport = calculateTotalIndividualSupport(durationDays, dailyGrant);
   const totalGrantPackage = travelGrant + totalIndividualSupport;
 
-  // Active path curve from Turkey to selected country
-  const midX = (ORIGIN_TURKEY.x + activeCountry.x) / 2;
-  const midY = Math.min(ORIGIN_TURKEY.y, activeCountry.y) - 60;
-  const activePathD = `M ${ORIGIN_TURKEY.x} ${ORIGIN_TURKEY.y} Q ${midX} ${midY} ${activeCountry.x} ${activeCountry.y}`;
+  // Active path curve from selected origin to selected destination
+  const midX = (originCountry.x + destinationCountry.x) / 2;
+  const midY = Math.min(originCountry.y, destinationCountry.y) - 60;
+  const activePathD = `M ${originCountry.x} ${originCountry.y} Q ${midX} ${midY} ${destinationCountry.x} ${destinationCountry.y}`;
 
   // Quick lookup set for partner countries
   const partnerCountryMap = new Map(
@@ -71,8 +99,8 @@ export default function EuropeanRouteNetwork() {
           </div>
           <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-1.5 m-0">
             {isTr
-              ? 'Türkiye’den Avrupa’ya Hareketlilik Koridorları'
-              : 'Mobility Corridors from Turkey to Europe'}
+              ? 'Avrupa ve Ortak Ülkeler Arası Hareketlilik Koridorları'
+              : 'Bidirectional European Mobility Corridors'}
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 mt-1 m-0">
             {isTr
@@ -86,7 +114,6 @@ export default function EuropeanRouteNetwork() {
           className="px-4 py-2 bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 text-xs font-extrabold rounded-xl transition-colors shadow-2xs self-start md:self-auto flex items-center gap-1.5 cursor-pointer"
         >
           <span>{isTr ? 'Kendi Rotanı Hesapla' : 'Calculate Your Route'}</span>
-          <span>→</span>
         </Link>
       </div>
 
@@ -125,19 +152,19 @@ export default function EuropeanRouteNetwork() {
             {/* 1. All European Countries Landmass Geometry */}
             <g id="europe-landmasses">
               {EUROPE_COUNTRY_PATHS.map((c, idx) => {
-                const isTurkey = c.id === 'TR';
+                const isOrigin = c.id === originCountry.id;
                 const isPartner = partnerCountryMap.has(c.id);
-                const isActive = c.id === activeCountryId;
+                const isDestination = c.id === destinationCountry.id;
 
                 let fill = '#111C2E';
                 let stroke = '#1E2D44';
                 let strokeWidth = 0.8;
 
-                if (isTurkey) {
+                if (isOrigin) {
                   fill = '#1E3A8A';
                   stroke = '#3B82F6';
                   strokeWidth = 1.4;
-                } else if (isActive) {
+                } else if (isDestination) {
                   fill = isGreenTravel ? '#065F46' : '#1D4ED8';
                   stroke = isGreenTravel ? '#34D399' : '#60A5FA';
                   strokeWidth = 1.8;
@@ -157,12 +184,12 @@ export default function EuropeanRouteNetwork() {
                     strokeLinejoin="round"
                     strokeLinecap="round"
                     onClick={() => {
-                      if (isPartner) {
-                        setActiveCountryId(c.id);
+                      if (isPartner && !isOrigin) {
+                        handleDestinationChange(c.id);
                       }
                     }}
                     className={`transition-colors duration-200 ${
-                      isPartner ? 'cursor-pointer hover:fill-blue-900/70' : ''
+                      isPartner && !isOrigin ? 'cursor-pointer hover:fill-blue-900/70' : ''
                     }`}
                   >
                     <title>{c.name}</title>
@@ -173,10 +200,12 @@ export default function EuropeanRouteNetwork() {
 
             {/* 2. Inactive Flight Corridors */}
             <g id="inactive-corridors">
-              {MOBILITY_COUNTRIES.filter((c) => c.id !== activeCountryId).map((c) => {
-                const mx = (ORIGIN_TURKEY.x + c.x) / 2;
-                const my = Math.min(ORIGIN_TURKEY.y, c.y) - 40;
-                const pathD = `M ${ORIGIN_TURKEY.x} ${ORIGIN_TURKEY.y} Q ${mx} ${my} ${c.x} ${c.y}`;
+              {MOBILITY_COUNTRIES.filter(
+                (c) => c.id !== originCountry.id && c.id !== destinationCountry.id
+              ).map((c) => {
+                const mx = (originCountry.x + c.x) / 2;
+                const my = Math.min(originCountry.y, c.y) - 40;
+                const pathD = `M ${originCountry.x} ${originCountry.y} Q ${mx} ${my} ${c.x} ${c.y}`;
 
                 return (
                   <path
@@ -204,40 +233,40 @@ export default function EuropeanRouteNetwork() {
               className="transition-all duration-300"
             />
 
-            {/* 4. Origin Node: Turkey */}
+            {/* 4. Dynamic Origin Node */}
             <g className="cursor-pointer select-none">
               <circle
-                cx={ORIGIN_TURKEY.x}
-                cy={ORIGIN_TURKEY.y}
+                cx={originCountry.x}
+                cy={originCountry.y}
                 r="16"
                 fill="#3B82F6"
                 fillOpacity="0.25"
                 className="animate-ping"
               />
               <circle
-                cx={ORIGIN_TURKEY.x}
-                cy={ORIGIN_TURKEY.y}
+                cx={originCountry.x}
+                cy={originCountry.y}
                 r="8"
                 fill="#2563EB"
                 stroke="#FFFFFF"
                 strokeWidth="2.5"
               />
               <text
-                x={ORIGIN_TURKEY.x}
-                y={ORIGIN_TURKEY.y + 20}
+                x={originCountry.x}
+                y={originCountry.y + 20}
                 fill="#FFFFFF"
                 fontSize="12"
                 fontWeight="900"
                 textAnchor="middle"
                 className="pointer-events-none"
               >
-                {ORIGIN_TURKEY.flag} {isTr ? ORIGIN_TURKEY.nameTr : ORIGIN_TURKEY.nameEn}
+                {originCountry.flag} {isTr ? originCountry.nameTr : originCountry.nameEn}
               </text>
             </g>
 
             {/* 5. Destination Partner Country Markers */}
-            {MOBILITY_COUNTRIES.map((country) => {
-              const isActive = country.id === activeCountryId;
+            {MOBILITY_COUNTRIES.filter((c) => c.id !== originCountry.id).map((country) => {
+              const isActive = country.id === destinationCountry.id;
               const textX = country.x + (country.labelDx ?? 0);
               const textY = country.y + (country.labelDy ?? -12);
               const textAnchor = country.labelAnchor ?? 'middle';
@@ -250,7 +279,7 @@ export default function EuropeanRouteNetwork() {
               return (
                 <g
                   key={`marker-${country.id}`}
-                  onClick={() => setActiveCountryId(country.id)}
+                  onClick={() => handleDestinationChange(country.id)}
                   className="cursor-pointer group"
                 >
                   {/* Generous invisible tap/click target */}
@@ -302,7 +331,7 @@ export default function EuropeanRouteNetwork() {
               <span>
                 {isTr ? 'Aktif Rota:' : 'Active Route:'}{' '}
                 <strong className="text-white font-black">
-                  {isTr ? 'Türkiye' : 'Turkey'} ➔ {isTr ? activeCountry.nameTr : activeCountry.nameEn} ({activeCountry.distanceKm} km)
+                  {isTr ? originCountry.nameTr : originCountry.nameEn} ➔ {isTr ? destinationCountry.nameTr : destinationCountry.nameEn} ({distanceKm} km)
                 </strong>
               </span>
             </span>
@@ -319,35 +348,66 @@ export default function EuropeanRouteNetwork() {
             <div className="flex items-center justify-between gap-3">
               <div>
                 <span className="text-xs font-black uppercase tracking-wider text-slate-500 block">
-                  {isTr ? 'SEÇİLİ HAREKETLİLİK ÜLKESİ' : 'SELECTED DESTINATION COUNTRY'}
+                  {isTr ? 'SEÇİLİ HAREKETLİLİK ROTASI' : 'SELECTED MOBILITY ROUTE'}
                 </span>
-                <h3 className="text-2xl font-black text-slate-900 m-0 flex items-center gap-2 mt-0.5">
-                  <span>{activeCountry.flag}</span>
-                  <span>{isTr ? activeCountry.nameTr : activeCountry.nameEn}</span>
+                <h3 className="text-xl sm:text-2xl font-black text-slate-900 m-0 flex items-center gap-2 mt-0.5 flex-wrap">
+                  <span>{originCountry.flag} {isTr ? originCountry.nameTr : originCountry.nameEn}</span>
+                  <span className="text-slate-400 text-lg">➔</span>
+                  <span>{destinationCountry.flag} {isTr ? destinationCountry.nameTr : destinationCountry.nameEn}</span>
                 </h3>
               </div>
 
-              <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-blue-100 text-blue-900 border border-blue-300 shrink-0 shadow-2xs">
-                {activeCountry.distanceKm} km
+              <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-blue-100 text-blue-900 border border-blue-300 shrink-0 shadow-2xs text-center">
+                {distanceKm} km
+                <span className="block text-[10px] font-bold text-blue-700">{bandGrants.bandLabel}</span>
               </span>
             </div>
 
-            {/* Destination Country Dropdown for Instant Selection */}
-            <div>
-              <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block mb-1">
-                🎯 {isTr ? 'Hedef Ülkeyi Değiştir:' : 'Change Destination Country:'}
-              </label>
-              <select
-                value={activeCountryId}
-                onChange={(e) => setActiveCountryId(e.target.value)}
-                className="w-full p-2.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none cursor-pointer"
+            {/* Origin & Destination Country Selectors with Swap */}
+            <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
+              <div>
+                <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block mb-1">
+                  🛫 {isTr ? 'Çıkış Ülkesi' : 'Origin Country'}
+                </label>
+                <select
+                  value={originCountryId}
+                  onChange={(e) => handleOriginChange(e.target.value)}
+                  className="w-full p-2.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none cursor-pointer"
+                >
+                  {MOBILITY_COUNTRIES.map((country) => (
+                    <option key={country.id} value={country.id}>
+                      {country.flag} {isTr ? country.nameTr : country.nameEn}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleSwapCountries}
+                title={isTr ? 'Çıkış ve Hedef Ülkeyi Değiştir' : 'Swap Origin & Destination'}
+                aria-label={isTr ? 'Çıkış ve Hedef Ülkeyi Değiştir' : 'Swap Origin and Destination'}
+                className="p-2.5 rounded-xl bg-white border border-slate-300 hover:bg-blue-50 hover:border-blue-400 text-slate-700 hover:text-blue-700 font-black text-sm transition-colors cursor-pointer shadow-2xs"
               >
-                {MOBILITY_COUNTRIES.map((country) => (
-                  <option key={country.id} value={country.id}>
-                    {country.flag} {isTr ? country.nameTr : country.nameEn} - {country.distanceKm} km ({isTr ? 'Grup' : 'Group'} {country.group})
-                  </option>
-                ))}
-              </select>
+                ⇄
+              </button>
+
+              <div>
+                <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block mb-1">
+                  🎯 {isTr ? 'Hedef Ülke' : 'Destination'}
+                </label>
+                <select
+                  value={destinationCountryId}
+                  onChange={(e) => handleDestinationChange(e.target.value)}
+                  className="w-full p-2.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none cursor-pointer"
+                >
+                  {MOBILITY_COUNTRIES.filter((c) => c.id !== originCountry.id).map((country) => (
+                    <option key={country.id} value={country.id}>
+                      {country.flag} {isTr ? country.nameTr : country.nameEn} ({isTr ? 'Grup' : 'Grp'} {country.group})
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             {/* Role & Duration Switchers */}
@@ -430,8 +490,8 @@ export default function EuropeanRouteNetwork() {
                 </div>
                 <span className="text-[11px] text-slate-500">
                   {isTr
-                    ? `Grup ${activeCountry.group} • ${participantRole === 'learner' ? 'Öğrenci Tarifesi' : 'Personel Tarifesi'}`
-                    : `Group ${activeCountry.group} • ${participantRole === 'learner' ? 'Learner Rate' : 'Staff Rate'}`}
+                    ? `Grup ${destinationCountry.group} • ${participantRole === 'learner' ? 'Öğrenci Tarifesi' : 'Personel Tarifesi'}`
+                    : `Group ${destinationCountry.group} • ${participantRole === 'learner' ? 'Learner Rate' : 'Staff Rate'}`}
                 </span>
               </div>
             </div>
@@ -452,7 +512,7 @@ export default function EuropeanRouteNetwork() {
 
               <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                 {isGreenTravel
-                  ? `+${activeCountry.greenGrantEuro - activeCountry.travelGrantEuro} € ${isTr ? 'Ek Hibe' : 'Extra'}`
+                  ? `+${extraGreenBonus} € ${isTr ? 'Ek Hibe' : 'Extra'}`
                   : (isTr ? 'Standart' : 'Standard')}
               </span>
             </div>
@@ -500,11 +560,10 @@ export default function EuropeanRouteNetwork() {
           {/* Action Links */}
           <div className="pt-3 border-t border-slate-200 flex items-center justify-between gap-3">
             <Link
-              href={`/marketplace?country=${encodeURIComponent(activeCountry.nameEn)}`}
+              href={`/marketplace?country=${encodeURIComponent(destinationCountry.nameEn)}`}
               className="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs text-center transition-colors shadow-2xs"
             >
               <span>{isTr ? 'Bu Ülke İlanlarını Gör' : 'View Country Offers'}</span>
-              <span> →</span>
             </Link>
 
             <Link

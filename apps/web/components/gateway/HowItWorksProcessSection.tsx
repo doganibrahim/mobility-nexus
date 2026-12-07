@@ -38,9 +38,9 @@ const HOW_IT_WORKS_STEPS: HowItWorksStep[] = [
     titleTr: '1. Hareketlilik Talebini Başlat',
     titleEn: '1. Submit a Mobility Request',
     subtitleTr:
-      'Okulunuzun OID numarası ve hareketlilik hedefiyle (KA121 akredite bütçe veya KA122 kısa dönem proje çağrısı) resmi ön hazırlık talebinizi oluşturun.',
+      'Kurumunuzun OID numarası ve hedef sektörünüzle (VET, SCH, ADU, YOU, HED) KA121, KA122, KA131 veya KA152 hareketlilik talebinizi başlatın.',
     subtitleEn:
-      'Initiate your institutional mobility inquiry using your school OID and project format (KA121 accredited or KA122 short-term call).',
+      'Initiate your institutional mobility inquiry using your OID across VET, SCH, ADU, YOU, or HED (KA121, KA122, KA131, KA152).',
     deliverableBadgeTr: 'Resmi OID Doğrulaması & Proje Rotası',
     deliverableBadgeEn: 'Verified OID Profile & Project Route',
     featuresTr: [
@@ -225,7 +225,6 @@ export default function HowItWorksProcessSection() {
               </span>
             </span>
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300">
-              <span>🇹🇷 ➔ 🇪🇺</span>
               <span>KA121 / KA122 VET</span>
             </span>
           </div>
@@ -250,7 +249,6 @@ export default function HowItWorksProcessSection() {
           >
             <span>🚀</span>
             <span>{locale === 'tr' ? 'Hareketliliğinizi Planlayın' : 'Plan Your Mobility'}</span>
-            <span>→</span>
           </Link>
         </div>
       </div>
@@ -353,7 +351,6 @@ export default function HowItWorksProcessSection() {
               className="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-extrabold text-xs transition-colors shadow-xs flex items-center justify-center gap-2 cursor-pointer focus:ring-2 focus:ring-blue-600 focus:ring-offset-2"
             >
               <span>{locale === 'tr' ? activeStep.primaryCtaTr : activeStep.primaryCtaEn}</span>
-              <span>→</span>
             </Link>
 
             <Link
@@ -371,7 +368,7 @@ export default function HowItWorksProcessSection() {
                 onClick={() => setActiveStepIndex((prev) => Math.max(0, prev - 1))}
                 className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 font-bold hover:bg-slate-100 text-xs transition-colors cursor-pointer"
               >
-                ← {locale === 'tr' ? 'Önceki Adım' : 'Previous Step'}
+                {locale === 'tr' ? 'Önceki Adım' : 'Previous Step'}
               </button>
             )}
             {activeStepIndex < HOW_IT_WORKS_STEPS.length - 1 ? (
@@ -384,14 +381,14 @@ export default function HowItWorksProcessSection() {
                 }
                 className="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-bold hover:bg-slate-800 text-xs transition-colors cursor-pointer"
               >
-                {locale === 'tr' ? 'Sonraki Adım' : 'Next Step'} →
+                {locale === 'tr' ? 'Sonraki Adım' : 'Next Step'}
               </button>
             ) : (
               <Link
                 href="/school/pipeline"
                 className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold hover:bg-emerald-700 text-xs transition-colors cursor-pointer"
               >
-                {locale === 'tr' ? 'Hemen Başlayın' : 'Get Started'} →
+                {locale === 'tr' ? 'Hemen Başlayın' : 'Get Started'}
               </Link>
             )}
           </div>
