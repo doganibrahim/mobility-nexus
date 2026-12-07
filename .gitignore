@@ -39,3 +39,6 @@ Thumbs.db
 
 # Scratch & temporary test scripts
 scratch/
+scratch_*.py
+tmp_*.ps1
+test-results/

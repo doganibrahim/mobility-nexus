@@ -101,9 +101,3 @@ VALUES
 ('doc-learning-agreement-template', 'TEMPLATES', 'Resmi Avrupa Komisyonu VET Learning Agreement (Öğrenme Anlaşması) Şablonu', 'Official European Commission VET Learning Agreement Master Template', 'Gönderen okul, ev sahibi işletme ve öğrenici arasında imzalanması zorunlu olan EQF ve ECVET uyumlu resmi öğrenme sözleşmesi şablonu.', 'Standard tripartite learning agreement required for all VET work-based learning and internships abroad.', 'DOCX', '480 KB', '/templates/erasmus-vet-learning-agreement-template.docx', ARRAY['Learning Agreement', 'ECVET', 'EQF', 'Staj Sözleşmesi'], TRUE),
 ('doc-erasmus-programme-guide', 'OFFICIAL', '2026-2027 Erasmus+ Resmi Program Rehberi (Avrupa Komisyonu)', '2026-2027 Official Erasmus+ Programme Guide (European Commission)', 'Tüm Erasmus+ sektörlerini kapsayan resmi kurallar, öncelikler, hibe oranları ve uygunluk kriterleri ana el kitabı.', 'The definitive European Commission rulebook covering all key actions, grant unit costs, and accreditation criteria.', 'PDF', '6.8 MB', 'https://erasmus-plus.ec.europa.eu/programme-guide/erasmusplus-programme-guide', ARRAY['Program Rehberi', 'Resmi', 'Avrupa Komisyonu'], TRUE)
 ON CONFLICT (id) DO NOTHING;
-
--- Initial Revision Audit Seeding
-INSERT INTO cms_content_revision (id, entity_type, entity_id, entity_title, action, author_name, changes_summary)
-VALUES
-('rev-init-01', 'LIBRARY_RESOURCE', 'doc-ka121-guide', 'KA121-VET Akredite Kurumlar Yıllık Hibe ve Bütçe Talep Formu Kılavuzu', 'CREATE', 'Platform Admin', 'Sistem başlangıç kütüphane dokümanı yüklendi ve yayına alındı.'),
-('rev-init-02', 'COURSE', 'crs-muc-01', 'Endüstri 4.0 ve Yapay Zeka Odaklı Mesleki Eğitimcisi Kursu', 'CREATE', 'Platform Admin', 'Bavaria VET Academy için ilk resmi eğitim kursu tanımlandı.');

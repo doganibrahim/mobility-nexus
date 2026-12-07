@@ -12,6 +12,35 @@ export type AccreditationStatus = 'YES' | 'NO' | 'UNKNOWN' | 'PENDING';
 
 export type InvitationStatus = 'PENDING' | 'ACCEPTED' | 'EXPIRED' | 'REVOKED';
 
+export type SectorCode = 'VET' | 'SCH' | 'ADU' | 'YOU' | 'HED';
+
+export type ActionCode =
+  | 'KA121-VET'
+  | 'KA122-VET'
+  | 'KA121-SCH'
+  | 'KA122-SCH'
+  | 'KA121-ADU'
+  | 'KA122-ADU'
+  | 'KA151-YOU'
+  | 'KA152-YOU'
+  | 'KA153-YOU'
+  | 'KA154-YOU'
+  | 'KA131-HED';
+
+export type OrganisationCapability = 'SENDING' | 'HOSTING' | 'PARTNER';
+
+export type MobilityDirection = 'TR_TO_EU' | 'EU_TO_TR' | 'EU_TO_EU' | 'NATIONAL';
+
+export interface SectorAccreditationRecord {
+  sector: SectorCode;
+  accreditationCode?: string | null;
+  status: AccreditationStatus;
+  validUntil?: string | null;
+  isConsortiumCoordinator?: boolean;
+  echeCode?: string | null;
+  erasmusCode?: string | null;
+}
+
 export interface Organisation {
   id: string;
   name: string;
@@ -24,6 +53,9 @@ export interface Organisation {
   institutionNeed?: string | null;
   readinessScore: number;
   isActive: boolean;
+  sectors?: SectorCode[];
+  capabilities?: OrganisationCapability[];
+  sectorAccreditations?: Partial<Record<SectorCode, SectorAccreditationRecord>>;
   settings: Record<string, unknown>;
   createdAt: string;
   updatedAt: string;
@@ -86,7 +118,17 @@ export interface AuditEvent {
 // 2. Gateway / Mobility Profile Domain Types
 // ==============================================================================
 
-export type ParticipantType = 'teacher' | 'student' | 'staff' | 'incoming' | 'project_team';
+export type ParticipantType =
+  | 'teacher'
+  | 'student'
+  | 'staff'
+  | 'incoming'
+  | 'project_team'
+  | 'youth'
+  | 'youth_leader'
+  | 'youth_worker'
+  | 'adult_learner'
+  | 'higher_ed_student';
 
 export type MobilityGoal =
   | 'VET_SKILLS_COMPETITION'
@@ -98,7 +140,17 @@ export type MobilityGoal =
   | 'STAFF_COURSE_TRAINING'
   | 'INVITED_EXPERT'
   | 'HOSTING_TEACHERS'
-  | 'PREPARATORY_VISIT';
+  | 'PREPARATORY_VISIT'
+  | 'SCHOOL_GROUP_MOBILITY'
+  | 'SHORT_TERM_PUPIL_MOBILITY'
+  | 'LONG_TERM_PUPIL_MOBILITY'
+  | 'ADULT_GROUP_MOBILITY'
+  | 'ADULT_INDIVIDUAL_MOBILITY'
+  | 'YOUTH_EXCHANGE'
+  | 'YOUTH_WORKER_MOBILITY'
+  | 'YOUTH_PARTICIPATION_EVENT'
+  | 'HED_TRAINEESHIP_SMP'
+  | 'HED_BIP_SHORT_MOBILITY';
 
 export type HostType =
   | 'VET school'
@@ -226,6 +278,9 @@ export interface CreateOrganisationDto {
   accreditationStatus?: AccreditationStatus;
   erasmusPlan?: string;
   institutionNeed?: string;
+  sectors?: SectorCode[];
+  capabilities?: OrganisationCapability[];
+  sectorAccreditations?: Partial<Record<SectorCode, SectorAccreditationRecord>>;
 }
 
 export interface UpdateOrganisationDto extends Partial<CreateOrganisationDto> {
@@ -345,6 +400,9 @@ export interface HostOrganisationFull {
   verificationStatus: HostVerificationStatus;
   profileCompletenessScore: number;
   primarySector: string;
+  supportedSectors?: SectorCode[];
+  supportedActions?: ActionCode[];
+  capabilities?: OrganisationCapability[];
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -366,6 +424,9 @@ export interface RegisterHostQuickDto {
   telephone: string;
   workingLanguages: string[];
   primarySector: string;
+  supportedSectors?: SectorCode[];
+  supportedActions?: ActionCode[];
+  capabilities?: OrganisationCapability[];
   contactPerson: string;
   contactTitle: string;
   contactEmail: string;
@@ -404,6 +465,9 @@ export interface UpdateHostPortfolioDto {
   projectResultsLinks?: string[];
   nationalAgencyExperience?: string;
   sampleMobilityProgrammeUrl?: string;
+  supportedSectors?: SectorCode[];
+  supportedActions?: ActionCode[];
+  capabilities?: OrganisationCapability[];
 
   // PKG-IMP-05 Form Fields
   cancellationPolicy?: HostCancellationPolicy;
@@ -438,6 +502,11 @@ export interface MatchHostsRequestDto {
   projectType: 'KA121' | 'KA122';
   targetCountries: string[]; // e.g. ['DE', 'ES'] or ['ANY'] or empty
   preferredCity?: string;
+  sendingCountryCode?: string;
+  receivingCountryCode?: string;
+  mobilityDirection?: MobilityDirection;
+  targetSector?: SectorCode;
+  actionCode?: ActionCode;
   mobilityGoal: MobilityGoal;
   participantType: ParticipantType;
   participantCount: number;
@@ -524,6 +593,9 @@ export interface HostMatchCandidate {
   city: string;
   oid?: string;
   primarySector: string;
+  supportedSectors?: SectorCode[];
+  supportedActions?: ActionCode[];
+  capabilities?: OrganisationCapability[];
   organisationType: string;
   verificationStatus: HostVerificationStatus;
   profileCompletenessScore: number;
@@ -574,6 +646,11 @@ export interface MatchHostsResponseDto {
   queryCriteria: {
     projectType: string;
     targetCountries: string[];
+    sendingCountryCode?: string;
+    receivingCountryCode?: string;
+    mobilityDirection?: MobilityDirection;
+    targetSector?: SectorCode;
+    actionCode?: ActionCode;
     mobilityGoal: string;
     participantType: string;
     totalParticipants: number;
@@ -586,6 +663,7 @@ export interface EvaluateCriteriaRequestDto {
   criteria: MatchHostsRequestDto;
   hostId?: string;
   hostData?: Partial<HostMatchCandidate>;
+  eligibilityInput?: EligibilityDecisionInput;
 }
 
 export interface EvaluateCriteriaItemResult {
@@ -606,6 +684,7 @@ export interface EvaluateCriteriaResponseDto {
   totalEvaluated: number;
   queryCriteria: MatchHostsRequestDto;
   results: EvaluateCriteriaItemResult[];
+  eligibilityDecision?: EligibilityDecisionResult;
 }
 
 // ==============================================================================
@@ -623,7 +702,30 @@ export type CourseSessionStatus = 'OPEN' | 'LIMITED' | 'FULL' | 'CANCELLED';
 export type JobShadowingStatus = 'ACTIVE' | 'PAUSED' | 'FILLED';
 export type MarketplaceApplicationType = 'COURSE' | 'JOB_SHADOWING';
 export type MarketplaceApplicationStatus = 'PENDING' | 'CONFIRMED' | 'DECLINED' | 'CANCELLED';
-export type MarketplaceProjectType = 'KA121' | 'KA122' | 'NOT_YET_APPLIED';
+export type MarketplaceProjectType =
+  | 'KA121'
+  | 'KA122'
+  | 'KA151-YOU'
+  | 'KA152-YOU'
+  | 'KA153-YOU'
+  | 'NOT_YET_APPLIED';
+
+export type YouthMarketplaceAccommodationType =
+  | 'YOUTH_HOSTEL'
+  | 'YOUTH_CENTER'
+  | 'HOTEL'
+  | 'HOST_FAMILY'
+  | 'CAMPUS';
+
+export interface YouthMarketplaceMetadata {
+  youthProgramType?: 'KA151-YOU' | 'KA152-YOU' | 'KA153-YOU';
+  ageRangeLabel?: string; // e.g. '13-30' or 'NO_AGE_LIMIT'
+  apvSupported?: boolean;
+  accommodationType?: YouthMarketplaceAccommodationType;
+  youthpassCertified?: boolean;
+  exchangeGroupQuota?: number;
+  ka153ActivityFormat?: 'TRAINING_COURSE' | 'SEMINAR' | 'PBA' | 'STUDY_VISIT' | 'JOB_SHADOWING';
+}
 
 export interface CourseLearningOutcome {
   id: string;
@@ -678,6 +780,11 @@ export interface Course {
   cancellationPolicy?: HostCancellationPolicy | CancellationPolicyType;
   accessibilityFeatures?: HostAccessibilityFeatures;
   targetGroups?: TargetGroupType[];
+  // PKG-EXP-12 Additions: Multi-sector & action compatibility (VET/SCH/ADU)
+  supportedSectors?: SectorCode[];
+  supportedActions?: ActionCode[];
+  // PKG-EXP-17 Additions: Youth (KA151/152/153-YOU) listing metadata
+  youthMetadata?: YouthMarketplaceMetadata;
   lastUpdatedAt?: string;
   createdAt?: string;
   updatedAt?: string;
@@ -705,6 +812,11 @@ export interface JobShadowingOffer {
   cancellationPolicy?: HostCancellationPolicy | CancellationPolicyType;
   accessibilityFeatures?: HostAccessibilityFeatures;
   targetGroups?: TargetGroupType[];
+  // PKG-EXP-12 Additions: Multi-sector & action compatibility (VET/SCH/ADU)
+  supportedSectors?: SectorCode[];
+  supportedActions?: ActionCode[];
+  // PKG-EXP-17 Additions: Youth (KA151/152/153-YOU) listing metadata
+  youthMetadata?: YouthMarketplaceMetadata;
   lastUpdatedAt?: string;
   createdAt?: string;
   updatedAt?: string;
@@ -731,6 +843,12 @@ export interface MarketplaceApplication {
   durationDays: number;
   totalGrantEur: number; // participantCount * durationDays * 80 (capped at 800 EUR/participant)
   specialNotes?: string | null;
+  // PKG-EXP-17 Additions: Youth mobility group & leader details
+  youthGroupSize?: number | null;
+  youthAgeRange?: string | null;
+  groupLeaderName?: string | null;
+  groupLeaderAge?: number | null;
+  apvRequested?: boolean;
   // Host review & decision
   status: MarketplaceApplicationStatus;
   hostDecisionNote?: string | null;
@@ -771,6 +889,9 @@ export interface CreateCourseDto {
   tags?: string[];
   learningOutcomesTr?: string[];
   learningOutcomesEn?: string[];
+  supportedSectors?: SectorCode[];
+  supportedActions?: ActionCode[];
+  youthMetadata?: YouthMarketplaceMetadata;
 }
 
 export interface CreateCourseSessionDto {
@@ -798,6 +919,9 @@ export interface CreateJobShadowingOfferDto {
   maxCapacityPerSlot?: number;
   languages?: string[];
   workingEnvironmentDetails?: string;
+  supportedSectors?: SectorCode[];
+  supportedActions?: ActionCode[];
+  youthMetadata?: YouthMarketplaceMetadata;
 }
 
 export interface CreateMarketplaceApplicationDto {
@@ -818,6 +942,11 @@ export interface CreateMarketplaceApplicationDto {
   participantCount: number;
   durationDays?: number;
   specialNotes?: string;
+  youthGroupSize?: number;
+  youthAgeRange?: string;
+  groupLeaderName?: string;
+  groupLeaderAge?: number;
+  apvRequested?: boolean;
 }
 
 export interface UpdateApplicationStatusDto {
@@ -1476,6 +1605,742 @@ export interface CreateHostReviewDto {
   metrics: FiveDimensionalReviewMetrics;
   comment?: string;
 }
+
+// ==============================================================================
+// 13. Youth Mobility Programmes (KA151-YOU, KA152-YOU, KA153-YOU), APV & Youthpass (PKG-EXP-13)
+// ==============================================================================
+
+export type YouthActionCode = 'KA151-YOU' | 'KA152-YOU' | 'KA153-YOU';
+
+export type YouthActivityFormat =
+  | 'YOUTH_EXCHANGE'
+  | 'TRAINING_COURSE'
+  | 'SEMINAR'
+  | 'PARTNERSHIP_BUILDING_ACTIVITY'
+  | 'STUDY_VISIT'
+  | 'JOB_SHADOWING'
+  | 'SYSTEM_DEVELOPMENT';
+
+export type YouthAccreditationStatus = 'ACTIVE' | 'PENDING' | 'EXPIRED' | 'REVOKED';
+
+export type YouthProjectStatus =
+  | 'DRAFT'
+  | 'PLANNED'
+  | 'SUBMITTED'
+  | 'APPROVED'
+  | 'ACTIVE'
+  | 'COMPLETED'
+  | 'ARCHIVED';
+
+export type YouthApvStatus = 'PLANNED' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED';
+
+/**
+ * Official 8 European Union Key Competences for Lifelong Learning used in Youthpass.
+ */
+export type YouthpassCompetenceCode =
+  | 'MULTILINGUAL'
+  | 'PERSONAL_SOCIAL_LEARNING'
+  | 'CITIZENSHIP'
+  | 'ENTREPRENEURSHIP'
+  | 'CULTURAL_AWARENESS_EXPRESSION'
+  | 'DIGITAL'
+  | 'STEM_MATH_SCIENCE'
+  | 'LITERACY';
+
+export interface YouthpassCompetenceMapping {
+  code: YouthpassCompetenceCode;
+  enabled: boolean;
+  learningOutcomesTr: string;
+  learningOutcomesEn: string;
+  reflectionMethods?: string[];
+}
+
+export interface YouthPartnerCountryGroup {
+  countryCode: string;
+  organisationName?: string;
+  oid?: string;
+  youthCount: number;
+  groupLeaderCount: number;
+  accompanyingCount?: number;
+  role: 'COORDINATOR' | 'HOST' | 'PARTNER';
+}
+
+export interface YouthApvParticipantSlot {
+  countryCode: string;
+  organisationName?: string;
+  role: 'GROUP_LEADER' | 'YOUNG_PARTICIPANT' | 'COORDINATOR';
+  count: number;
+}
+
+export interface YouthAccreditationActivityDistribution {
+  youthExchangesCount?: number;
+  youthWorkerMobilitiesCount?: number;
+  apvCount?: number;
+  inclusionSupportParticipants?: number;
+}
+
+export interface YouthAccreditation {
+  id: string;
+  organisationId: string;
+  accreditationCode: string;
+  status: YouthAccreditationStatus;
+  targetAgeRange: string;
+  annualYouthQuota: number;
+  inclusionTargetPercent: number;
+  youthpassEnabled: boolean;
+  validFrom?: string | null;
+  validUntil?: string | null;
+  activityDistribution: YouthAccreditationActivityDistribution;
+  erasmusPlanSummary?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface YouthMobilityProject {
+  id: string;
+  organisationId: string;
+  youthAccreditationId?: string | null;
+  actionCode: YouthActionCode;
+  activityFormat: YouthActivityFormat;
+  projectTitle: string;
+  projectAcronym?: string | null;
+  theme: string;
+  description?: string | null;
+  minAge?: number | null;
+  maxAge?: number | null;
+  participantCount: number;
+  fewerOpportunitiesCount: number;
+  groupLeaderCount: number;
+  accompanyingPersonsCount: number;
+  venueCountryCode?: string | null;
+  venueCity?: string | null;
+  startDate: string;
+  endDate: string;
+  durationDays: number;
+  hasApv: boolean;
+  partnerCountries: YouthPartnerCountryGroup[];
+  nonFormalMethods: string[];
+  status: YouthProjectStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface YouthApvPlan {
+  id: string;
+  projectId: string;
+  startDate: string;
+  endDate: string;
+  durationDays: number; // 1-2 working days excl. travel
+  venueCountryCode?: string | null;
+  venueCity?: string | null;
+  totalApvParticipants: number;
+  youngParticipantsIncluded: boolean;
+  participants: YouthApvParticipantSlot[];
+  agendaSummary?: string | null;
+  safetyAndVenueInspectionNotes?: string | null;
+  status: YouthApvStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface YouthpassTemplate {
+  id: string;
+  projectId?: string | null;
+  organisationId: string;
+  actionCode: YouthActionCode;
+  templateTitle: string;
+  keyCompetences: YouthpassCompetenceMapping[];
+  nonFormalMethods: string[];
+  reflectionPlan?: string | null;
+  mentorSupportNotes?: string | null;
+  isDefault: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateYouthAccreditationDto {
+  organisationId: string;
+  accreditationCode: string;
+  status?: YouthAccreditationStatus;
+  targetAgeRange?: string;
+  annualYouthQuota?: number;
+  inclusionTargetPercent?: number;
+  youthpassEnabled?: boolean;
+  validFrom?: string;
+  validUntil?: string;
+  activityDistribution?: YouthAccreditationActivityDistribution;
+  erasmusPlanSummary?: string;
+}
+
+export interface CreateYouthMobilityProjectDto {
+  organisationId: string;
+  youthAccreditationId?: string;
+  actionCode: YouthActionCode;
+  activityFormat?: YouthActivityFormat;
+  projectTitle: string;
+  projectAcronym?: string;
+  theme: string;
+  description?: string;
+  minAge?: number | null;
+  maxAge?: number | null;
+  participantCount: number;
+  fewerOpportunitiesCount?: number;
+  groupLeaderCount?: number;
+  accompanyingPersonsCount?: number;
+  venueCountryCode?: string;
+  venueCity?: string;
+  startDate: string;
+  endDate: string;
+  durationDays: number;
+  hasApv?: boolean;
+  partnerCountries?: YouthPartnerCountryGroup[];
+  nonFormalMethods?: string[];
+  status?: YouthProjectStatus;
+}
+
+export interface CreateYouthApvPlanDto {
+  projectId: string;
+  startDate: string;
+  endDate: string;
+  durationDays: number;
+  venueCountryCode?: string;
+  venueCity?: string;
+  totalApvParticipants: number;
+  youngParticipantsIncluded?: boolean;
+  participants?: YouthApvParticipantSlot[];
+  agendaSummary?: string;
+  safetyAndVenueInspectionNotes?: string;
+  status?: YouthApvStatus;
+}
+
+export interface CreateYouthpassTemplateDto {
+  projectId?: string;
+  organisationId: string;
+  actionCode: YouthActionCode;
+  templateTitle: string;
+  keyCompetences: YouthpassCompetenceMapping[];
+  nonFormalMethods?: string[];
+  reflectionPlan?: string;
+  mentorSupportNotes?: string;
+  isDefault?: boolean;
+}
+
+// ==============================================================================
+// 14. Partner Search & Demand Pool Domain Types & DTOs (PKG-EXP-18)
+// ==============================================================================
+
+export type PartnerSearchPosterRole = 'COORDINATOR' | 'HOST' | 'SENDING_PARTNER';
+
+export type PartnerSearchListingStatus = 'OPEN' | 'PAUSED' | 'FILLED' | 'CLOSED' | 'EXPIRED';
+
+export type PartnerSearchProposedRole =
+  | 'COORDINATOR'
+  | 'HOST'
+  | 'SENDING_PARTNER'
+  | 'PARTNER';
+
+export type PartnerSearchApplicationStatus = 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'WITHDRAWN';
+
+export type DemandPoolRequestStatus = 'OPEN' | 'MATCHED' | 'CLOSED';
+
+export type DemandPoolOfferStatus = 'SENT' | 'ACCEPTED' | 'REJECTED' | 'WITHDRAWN';
+
+export type DemandPoolSourceContext =
+  | 'MATCHING_ENGINE'
+  | 'DIRECTORY'
+  | 'PARTNER_SEARCH'
+  | 'MARKETPLACE'
+  | 'MANUAL';
+
+export interface PartnerSearchListing {
+  id: string;
+  organisationId: string;
+  organisationName?: string;
+  organisationCountry?: string;
+  organisationOid?: string | null;
+  actionCode: ActionCode | string;
+  sectorCode: SectorCode;
+  posterRole: PartnerSearchPosterRole;
+  titleTr: string;
+  titleEn: string;
+  descriptionTr: string;
+  descriptionEn: string;
+  targetCountries: string[];
+  requiredPartnerTypes: string[];
+  priorityTags?: string[];
+  callRound?: string | null;
+  applicationDeadline?: string | null; // YYYY-MM-DD
+  workingLanguages: string[];
+  status: PartnerSearchListingStatus;
+  applicationsCount?: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PartnerSearchListingDto {
+  organisationId: string;
+  organisationName?: string;
+  organisationCountry?: string;
+  organisationOid?: string;
+  actionCode: ActionCode | string;
+  sectorCode: SectorCode;
+  posterRole: PartnerSearchPosterRole;
+  titleTr: string;
+  titleEn: string;
+  descriptionTr: string;
+  descriptionEn: string;
+  targetCountries: string[];
+  requiredPartnerTypes?: string[];
+  priorityTags?: string[];
+  callRound?: string;
+  applicationDeadline?: string;
+  workingLanguages?: string[];
+  status?: PartnerSearchListingStatus;
+}
+
+export type UpdatePartnerSearchListingDto = Partial<PartnerSearchListingDto>;
+
+export interface PartnerSearchFilterQuery {
+  sectorCode?: SectorCode | 'ALL';
+  actionCode?: string;
+  targetCountry?: string;
+  posterRole?: PartnerSearchPosterRole | 'ALL';
+  callRound?: string;
+  workingLanguage?: string;
+  status?: PartnerSearchListingStatus | 'ALL';
+  search?: string;
+}
+
+export interface PartnerSearchApplication {
+  id: string;
+  listingId: string;
+  applicantOrgId: string;
+  applicantOrgName?: string;
+  applicantCountry?: string;
+  proposedRole: PartnerSearchProposedRole;
+  message: string;
+  oidSnapshot?: string | null;
+  pifSummary?: Record<string, any>;
+  status: PartnerSearchApplicationStatus;
+  decisionNote?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreatePartnerSearchApplicationDto {
+  listingId: string;
+  applicantOrgId: string;
+  applicantOrgName?: string;
+  applicantCountry?: string;
+  proposedRole: PartnerSearchProposedRole;
+  message: string;
+  oidSnapshot?: string;
+  pifSummary?: Record<string, any>;
+}
+
+export interface DemandPoolSupportNeeds {
+  accommodation?: boolean;
+  meals?: boolean;
+  transfers?: boolean;
+  inclusionSupport?: boolean;
+  greenTravel?: boolean;
+  apvNeeded?: boolean;
+  notes?: string;
+}
+
+export interface DemandPoolRequest {
+  id: string;
+  trackingCode?: string | null;
+  requesterOrgId: string;
+  requesterOrgName?: string;
+  requesterOid?: string | null;
+  actionCode: ActionCode | string;
+  sectorCode: SectorCode;
+  sendingCountry: string;
+  preferredTargetCountries: string[];
+  participantType: string;
+  participantCount: number;
+  startWindow?: string | null;
+  durationDays: number;
+  supportNeeds: DemandPoolSupportNeeds;
+  filterSnapshot: Record<string, any>;
+  sourceContext: DemandPoolSourceContext;
+  notes?: string | null;
+  status: DemandPoolRequestStatus;
+  offersCount?: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DemandPoolRequestDto {
+  requesterOrgId: string;
+  requesterOrgName?: string;
+  requesterOid?: string;
+  actionCode: ActionCode | string;
+  sectorCode: SectorCode;
+  sendingCountry: string;
+  preferredTargetCountries: string[];
+  participantType: string;
+  participantCount: number;
+  startWindow?: string;
+  durationDays: number;
+  supportNeeds?: DemandPoolSupportNeeds;
+  filterSnapshot?: Record<string, any>;
+  sourceContext?: DemandPoolSourceContext;
+  notes?: string;
+  status?: DemandPoolRequestStatus;
+}
+
+export interface DemandPoolFilterQuery {
+  sectorCode?: SectorCode | 'ALL';
+  actionCode?: string;
+  sendingCountry?: string;
+  targetCountry?: string;
+  status?: DemandPoolRequestStatus | 'ALL';
+  search?: string;
+}
+
+export interface DemandPoolOffer {
+  id: string;
+  requestId: string;
+  responderOrgId: string;
+  responderOrgName?: string;
+  responderCountry?: string;
+  hostId?: string | null;
+  offerMessage: string;
+  proposedDates?: string | null;
+  proposedCapacity?: number | null;
+  status: DemandPoolOfferStatus;
+  decisionNote?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateDemandPoolOfferDto {
+  requestId: string;
+  responderOrgId: string;
+  responderOrgName?: string;
+  responderCountry?: string;
+  hostId?: string;
+  offerMessage: string;
+  proposedDates?: string;
+  proposedCapacity?: number;
+}
+
+export interface UpdateDemandPoolOfferStatusDto {
+  status: 'ACCEPTED' | 'REJECTED' | 'WITHDRAWN';
+  decisionNote?: string;
+}
+
+// ==============================================================================
+// 15. KA131-HED University Traineeships & KA154-YOU Participation Types (PKG-EXP-23)
+// ==============================================================================
+
+export type HeiEcheStatus = 'ACTIVE' | 'PENDING' | 'EXPIRED' | 'REVOKED';
+
+export interface HeiEcheRecord {
+  id: string;
+  organisationId: string;
+  echeCode: string;
+  erasmusCode: string;
+  isConsortium: boolean;
+  consortiumAccreditationCode?: string | null;
+  accreditationValidFrom?: string | null; // YYYY-MM-DD
+  accreditationValidUntil?: string | null; // YYYY-MM-DD
+  status: HeiEcheStatus;
+  notes?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateHeiEcheRecordDto {
+  organisationId: string;
+  echeCode: string;
+  erasmusCode: string;
+  isConsortium?: boolean;
+  consortiumAccreditationCode?: string;
+  accreditationValidFrom?: string;
+  accreditationValidUntil?: string;
+  status?: HeiEcheStatus;
+  notes?: string;
+}
+
+export type Ka131StudyCycle =
+  | 'SHORT_CYCLE'
+  | 'BACHELOR'
+  | 'MASTER'
+  | 'DOCTORAL'
+  | 'RECENT_GRADUATE';
+
+export type Ka131TraineeshipOfferStatus = 'OPEN' | 'PAUSED' | 'FILLED' | 'CLOSED';
+
+export interface Ka131TraineeshipOffer {
+  id: string;
+  hostId: string;
+  hostName?: string;
+  hostCountry?: string;
+  hostCity?: string;
+  titleTr: string;
+  titleEn: string;
+  descriptionTr?: string | null;
+  descriptionEn?: string | null;
+  iscedFCodes: string[];
+  escoSkills: string[];
+  eligibleStudyCycles: Ka131StudyCycle[];
+  durationMinMonths: number;
+  durationMaxMonths: number;
+  acceptsShortTermDoctoral: boolean;
+  acceptsBip: boolean;
+  acceptsRecentGraduates: boolean;
+  olaReady: boolean;
+  stipendAvailable: boolean;
+  stipendDetails?: string | null;
+  weeklyHours?: number | null;
+  mentorTitle?: string | null;
+  workingLanguages: string[];
+  availableSlots: number;
+  status: Ka131TraineeshipOfferStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateKa131TraineeshipOfferDto {
+  hostId: string;
+  titleTr: string;
+  titleEn: string;
+  descriptionTr?: string;
+  descriptionEn?: string;
+  iscedFCodes: string[];
+  escoSkills: string[];
+  eligibleStudyCycles?: Ka131StudyCycle[];
+  durationMinMonths?: number;
+  durationMaxMonths?: number;
+  acceptsShortTermDoctoral?: boolean;
+  acceptsBip?: boolean;
+  acceptsRecentGraduates?: boolean;
+  olaReady?: boolean;
+  stipendAvailable?: boolean;
+  stipendDetails?: string;
+  weeklyHours?: number;
+  mentorTitle?: string;
+  workingLanguages?: string[];
+  availableSlots?: number;
+  status?: Ka131TraineeshipOfferStatus;
+}
+
+export interface Ka131OlaTraineeshipPayload {
+  traineeName: string;
+  traineeEmail: string;
+  studyCycle: Ka131StudyCycle;
+  iscedFCode: string;
+  sendingHei: {
+    name: string;
+    erasmusCode: string;
+    echeCode: string;
+    countryCode: string;
+    coordinatorName: string;
+    coordinatorEmail: string;
+  };
+  receivingEnterprise: {
+    name: string;
+    countryCode: string;
+    city: string;
+    mentorName: string;
+    mentorTitle: string;
+    mentorEmail: string;
+  };
+  beforeMobility: {
+    plannedStartDate: string;
+    plannedEndDate: string;
+    workingHoursPerWeek: number;
+    detailedProgramme: string;
+    knowledgeSkillsCompetences: string[];
+    monitoringPlan: string;
+    evaluationPlan: string;
+    languageCompetenceLevel: string;
+    ectsCredits?: number;
+    financialSupportEur?: number;
+  };
+  duringMobility: {
+    exceptionalChangesSummary?: string;
+    revisedEndDate?: string;
+  };
+  afterMobility: {
+    traineeshipCertificateIssued: boolean;
+    actualStartDate?: string;
+    actualEndDate?: string;
+    evaluationSummary?: string;
+  };
+}
+
+export type Ka154ParticipationScope = 'NATIONAL' | 'INTERNATIONAL';
+
+export type Ka154EventFormat =
+  | 'POLICY_DIALOGUE_WORKSHOP'
+  | 'YOUTH_PARLIAMENT_SIMULATION'
+  | 'DIGITAL_HYBRID_CONSULTATION'
+  | 'ADVOCACY_CAMPAIGN'
+  | 'CITIZENSHIP_LAB'
+  | 'LOCAL_DEMOCRACY_FORUM';
+
+export type Ka154ProjectStatus =
+  | 'DRAFT'
+  | 'SUBMITTED'
+  | 'APPROVED'
+  | 'ACTIVE'
+  | 'COMPLETED'
+  | 'ARCHIVED';
+
+export interface Ka154TimelineMilestone {
+  month: number;
+  titleTr: string;
+  titleEn: string;
+  activityType: 'PREPARATION' | 'CONSULTATION' | 'EVENT' | 'DIALOGUE' | 'FOLLOW_UP';
+  isPhysical?: boolean;
+}
+
+export interface Ka154ParticipationProject {
+  id: string;
+  organisationId: string;
+  projectTitle: string;
+  scope: Ka154ParticipationScope;
+  eventFormat: Ka154EventFormat;
+  targetDecisionMakers: string[];
+  youthGroupCount: number;
+  estimatedYoungParticipants: number;
+  hasPhysicalMobility: boolean;
+  partnerCountryCodes: string[];
+  projectDurationMonths: number;
+  coachingDays: number;
+  timeline: Ka154TimelineMilestone[];
+  budgetSummary?: Record<string, unknown>;
+  status: Ka154ProjectStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateKa154ParticipationProjectDto {
+  organisationId: string;
+  projectTitle: string;
+  scope: Ka154ParticipationScope;
+  eventFormat: Ka154EventFormat;
+  targetDecisionMakers?: string[];
+  youthGroupCount?: number;
+  estimatedYoungParticipants?: number;
+  hasPhysicalMobility?: boolean;
+  partnerCountryCodes?: string[];
+  projectDurationMonths?: number;
+  coachingDays?: number;
+  timeline?: Ka154TimelineMilestone[];
+  budgetSummary?: Record<string, unknown>;
+  status?: Ka154ProjectStatus;
+}
+
+// ==============================================================================
+// 16. Real-Time Action, Country & Role Eligibility Decision Engine (PKG-EXP-26)
+// ==============================================================================
+
+export type EligibilityRuleSeverity = 'BLOCKING' | 'WARNING' | 'INFO';
+
+export type EligibilityRuleCategory =
+  | 'ACCREDITATION'
+  | 'COUNTRY_ROUTE'
+  | 'DURATION'
+  | 'PARTICIPANTS'
+  | 'AGE'
+  | 'ROLE'
+  | 'SCOPE'
+  | 'BUDGET';
+
+export type EligibilityDecisionStatus =
+  | 'ELIGIBLE'
+  | 'ELIGIBLE_WITH_WARNINGS'
+  | 'BLOCKED';
+
+export type EligibilityDocumentStage =
+  | 'PRE_APPLICATION'
+  | 'PRE_MOBILITY'
+  | 'DURING_MOBILITY'
+  | 'POST_MOBILITY';
+
+export interface EligibilityRuleMessage {
+  code: string;
+  severity: EligibilityRuleSeverity;
+  category: EligibilityRuleCategory;
+  titleTr: string;
+  titleEn: string;
+  messageTr: string;
+  messageEn: string;
+  field?: string;
+  officialGuideRef?: string;
+}
+
+export interface EligibilityRecommendedAction {
+  actionCode: ActionCode;
+  sectorCode: SectorCode;
+  reasonTr: string;
+  reasonEn: string;
+  ctaLabelTr: string;
+  ctaLabelEn: string;
+  targetUrl?: string;
+}
+
+export interface EligibilityRequiredDocument {
+  docKey: string;
+  titleTr: string;
+  titleEn: string;
+  mandatory: boolean;
+  stage: EligibilityDocumentStage;
+  sectorCode: SectorCode;
+  libraryCategoryHint?: string;
+}
+
+export interface EligibilityDecisionInput {
+  actionCode: ActionCode;
+  sectorCode?: SectorCode;
+  sendingCountryCode?: string;
+  receivingCountryCode?: string;
+  partnerCountryCodes?: string[];
+  accreditationStatus?: AccreditationStatus;
+  accreditationCode?: string | null;
+  hasEche?: boolean;
+  echeCode?: string | null;
+  pastKa122GrantsIn5Years?: number;
+  activityType?: string;
+  durationDays?: number;
+  durationMonths?: number;
+  participantCount?: number;
+  minParticipantAge?: number;
+  maxParticipantAge?: number;
+  groupLeaderAge?: number;
+  fewerOpportunitiesCount?: number;
+  apvEnabled?: boolean;
+  ka154Scope?: Ka154ParticipationScope;
+  ka154HasPhysicalMobility?: boolean;
+  ka154PhysicalEventParticipants?: number;
+  ka154CoachingDays?: number;
+  ka131TraineeshipMode?: 'LONG_TERM_SMP' | 'SHORT_TERM_DOCTORAL' | 'BLENDED_BIP';
+  ka131HasVirtualComponent?: boolean;
+  ka131OlaRequired?: boolean;
+  organisationCapabilities?: OrganisationCapability[];
+  requestedRole?: OrganisationCapability;
+}
+
+export interface EligibilityDecisionResult {
+  isEligible: boolean;
+  status: EligibilityDecisionStatus;
+  actionCode: ActionCode;
+  sectorCode: SectorCode;
+  mobilityDirection: MobilityDirection;
+  blockingErrors: EligibilityRuleMessage[];
+  warnings: EligibilityRuleMessage[];
+  recommendedActions: EligibilityRecommendedAction[];
+  requiredDocuments: EligibilityRequiredDocument[];
+  checkedRulesCount: number;
+  evaluatedAt: string;
+}
+
+
 
 
 
