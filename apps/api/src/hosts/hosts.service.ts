@@ -16,6 +16,10 @@ import { MatchHostsDto } from './dto/match-hosts.dto';
 import { EvaluateCriteriaDto } from './dto/evaluate-criteria.dto';
 import { CreateReviewDto } from './dto/create-review.dto';
 import {
+  deriveEligibilityInputFromCriteria,
+  evaluateEligibilityRules,
+} from './eligibility-rules.helper';
+import {
   HostMatchCandidate,
   MatchHostsResponseDto,
   HostVerificationStatus,
@@ -29,6 +33,9 @@ import {
   HostReviewsBreakdownResponse,
   FiveDimensionalReviewMetrics,
   TargetGroupType,
+  SectorCode,
+  ActionCode,
+  OrganisationCapability,
 } from '@mobility-nexus/types';
 
 export interface HostOrganisation {
@@ -49,6 +56,9 @@ export interface HostOrganisation {
   generalEmail: string;
   telephone: string;
   primarySector: string;
+  supportedSectors?: SectorCode[];
+  supportedActions?: ActionCode[];
+  capabilities?: OrganisationCapability[];
   verificationStatus: string;
   profileCompletenessScore: number;
 
@@ -224,19 +234,34 @@ export class HostsService implements OnModuleInit {
         }
 
         // Insert host_organisation
+        const supportedSectors =
+          dto.supportedSectors && dto.supportedSectors.length > 0
+            ? dto.supportedSectors
+            : ['VET'];
+        const supportedActions =
+          dto.supportedActions && dto.supportedActions.length > 0
+            ? dto.supportedActions
+            : ['KA121-VET', 'KA122-VET'];
+        const capabilities =
+          dto.capabilities && dto.capabilities.length > 0
+            ? dto.capabilities
+            : ['HOSTING'];
+
         await this.db.query(
           `INSERT INTO host_organisation (
             id, name, legal_name, trading_name, organisation_type, slug, country_code, city,
             registered_address, operational_address, year_established, oid, pic_number,
             website_url, general_email, telephone, primary_sector, verification_status,
             profile_completeness_score, contact_person, contact_title, contact_email,
-            consent_public_display, languages, is_active, created_by_user_id, created_at, updated_at
+            consent_public_display, languages, supported_sectors, supported_actions, capabilities,
+            is_active, created_by_user_id, created_at, updated_at
           ) VALUES (
             $1, $2, $3, $4, $5, $6, $7, $8,
             $9, $10, $11, $12, $13,
             $14, $15, $16, $17, 'PENDING',
             $18, $19, $20, $21,
-            $22, $23, TRUE, $24, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+            $22, $23, $24, $25, $26,
+            TRUE, $27, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
           )`,
           [
             hostId,
@@ -262,6 +287,9 @@ export class HostsService implements OnModuleInit {
             dto.contactEmail.trim().toLowerCase(),
             dto.consentPublicDisplay,
             workingLangs,
+            supportedSectors,
+            supportedActions,
+            capabilities,
             actualUserId,
           ],
         );
@@ -306,6 +334,18 @@ export class HostsService implements OnModuleInit {
       generalEmail: dto.generalEmail.trim().toLowerCase(),
       telephone: dto.telephone.trim(),
       primarySector: dto.primarySector,
+      supportedSectors:
+        dto.supportedSectors && dto.supportedSectors.length > 0
+          ? dto.supportedSectors
+          : ['VET'],
+      supportedActions:
+        dto.supportedActions && dto.supportedActions.length > 0
+          ? dto.supportedActions
+          : ['KA121-VET', 'KA122-VET'],
+      capabilities:
+        dto.capabilities && dto.capabilities.length > 0
+          ? dto.capabilities
+          : ['HOSTING'],
       verificationStatus: 'PENDING',
       profileCompletenessScore: initialScore,
       contactPerson: dto.contactPerson.trim(),
@@ -386,9 +426,12 @@ export class HostsService implements OnModuleInit {
             project_results_links = COALESCE($20, project_results_links),
             national_agency_experience = COALESCE($21, national_agency_experience),
             sample_mobility_programme_url = COALESCE($22, sample_mobility_programme_url),
-            profile_completeness_score = $23,
+            supported_sectors = COALESCE($23, supported_sectors),
+            supported_actions = COALESCE($24, supported_actions),
+            capabilities = COALESCE($25, capabilities),
+            profile_completeness_score = $26,
             updated_at = CURRENT_TIMESTAMP
-          WHERE id = $24`,
+          WHERE id = $27`,
           [
             dto.operationalAddress || null,
             dto.logoUrl || null,
@@ -412,6 +455,9 @@ export class HostsService implements OnModuleInit {
             dto.projectResultsLinks || null,
             dto.nationalAgencyExperience || null,
             dto.sampleMobilityProgrammeUrl || null,
+            dto.supportedSectors || null,
+            dto.supportedActions || null,
+            dto.capabilities || null,
             newCompleteness,
             hostId,
           ],
@@ -623,7 +669,9 @@ export class HostsService implements OnModuleInit {
             h.city, h.registered_address AS "registeredAddress", h.operational_address AS "operationalAddress",
             h.year_established AS "yearEstablished", h.oid, h.pic_number AS "picNumber",
             h.website_url AS "websiteUrl", h.general_email AS "generalEmail", h.telephone,
-            h.primary_sector AS "primarySector", h.verification_status AS "verificationStatus",
+            h.primary_sector AS "primarySector", h.supported_sectors AS "supportedSectors",
+            h.supported_actions AS "supportedActions", h.capabilities,
+            h.verification_status AS "verificationStatus",
             h.profile_completeness_score AS "profileCompletenessScore",
             h.contact_person AS "contactPerson", h.contact_title AS "contactTitle",
             h.contact_email AS "contactEmail", h.contact_direct_phone AS "contactDirectPhone",
@@ -678,7 +726,9 @@ export class HostsService implements OnModuleInit {
             h.city, h.registered_address AS "registeredAddress", h.operational_address AS "operationalAddress",
             h.year_established AS "yearEstablished", h.oid, h.pic_number AS "picNumber",
             h.website_url AS "websiteUrl", h.general_email AS "generalEmail", h.telephone,
-            h.primary_sector AS "primarySector", h.verification_status AS "verificationStatus",
+            h.primary_sector AS "primarySector", h.supported_sectors AS "supportedSectors",
+            h.supported_actions AS "supportedActions", h.capabilities,
+            h.verification_status AS "verificationStatus",
             h.profile_completeness_score AS "profileCompletenessScore",
             h.contact_person AS "contactPerson", h.contact_title AS "contactTitle",
             h.contact_email AS "contactEmail", h.contact_direct_phone AS "contactDirectPhone",
@@ -760,15 +810,14 @@ export class HostsService implements OnModuleInit {
   }
 
   onModuleInit() {
-    if (this.hostsMemory.size === 0) {
-      this.seedDefaultHosts();
-    }
+    // Do not seed mock hosts into production memory on startup.
   }
 
   /**
-   * Seeds 8 realistic European VET host enterprises into memory pool
+   * Seeds 8 realistic European VET host enterprises into memory pool (test/dev only)
    */
   seedDefaultHosts() {
+    if (process.env.NODE_ENV === 'production') return;
     const demoHosts: HostOrganisation[] = [
       {
         id: 'host-de-technordic',
@@ -1260,6 +1309,78 @@ export class HostsService implements OnModuleInit {
         emergencyContactPhone: '+49 171 8920199',
         shortDescription: '[SİMÜLASYON VERİSİDİR] Münih merkezli, otomotiv yan sanayisi ve elektrikli araç batarya montajı alanında öğretmen işbaşı gözlem simülasyonu sunan örnek merkez (Yalnızca personel/öğretmen).',
       },
+      {
+        id: 'host-tr-anadolu-tech',
+        name: '[MOCK] Anadolu Robotics & Smart Industry Hub (İstanbul)',
+        legalName: '[MOCK / DEMO] Anadolu Endüstriyel Otomasyon ve Eğitim Merkezi A.Ş.',
+        tradingName: 'Anadolu Smart Hub',
+        organisationType: 'Company / Training Hub',
+        slug: 'mock-anadolu-smart-hub',
+        countryCode: 'TR',
+        city: 'İstanbul',
+        registeredAddress: 'Teknopark Bulvarı No:12, Pendik, İstanbul, Türkiye',
+        operationalAddress: 'Pendik Teknopark Ar-Ge Binası B2, İstanbul',
+        yearEstablished: 2018,
+        oid: 'E10884411',
+        picNumber: '908812345',
+        websiteUrl: 'https://anadoluhub.demo.example.eu',
+        generalEmail: 'erasmus@anadoluhub.demo.example.eu',
+        telephone: '+90 216 555 0199',
+        primarySector: 'software_dev',
+        supportedSectors: ['VET', 'SCH', 'ADU'],
+        supportedActions: ['KA121-VET', 'KA122-VET', 'KA122-SCH', 'KA122-ADU', 'KA154-YOU'],
+        capabilities: ['HOSTING', 'SENDING'],
+        verificationStatus: 'VERIFIED',
+        profileCompletenessScore: 94,
+        contactPerson: 'Emre Yılmaz (Mock)',
+        contactTitle: 'International Mobility Coordinator',
+        contactEmail: 'emre.yilmaz@demo.example.eu',
+        contactDirectPhone: '+90 532 555 0199',
+        contactLanguages: ['EN', 'TR', 'DE'],
+        consentPublicDisplay: true,
+        languages: ['EN', 'TR', 'DE'],
+        maxLearnersPerTerm: 12,
+        totalAnnualCapacity: 36,
+        activities: [
+          'VET_SHORT_TERM',
+          'VET_LONG_TERM_PRO',
+          'JOB_SHADOWING',
+          'TEACHING_ASSIGNMENT',
+          'HOSTING_TEACHERS',
+          'PREPARATORY_VISIT',
+        ],
+        isActive: true,
+        createdAt: '2024-03-01T09:00:00Z',
+        updatedAt: '2026-03-01T10:00:00Z',
+        providesAccommodation: true,
+        accommodationDetails: 'Partner campus residence in Kurtköy / Pendik (Wi-Fi, 24/7 security)',
+        providesMeals: true,
+        mealsDetails: 'Breakfast and lunch vouchers provided',
+        providesTransfers: true,
+        transfersDetails: 'Sabiha Gökçen Airport shuttle & Istanbulkart transit pass',
+        acceptsUnder18: true,
+        minDurationDays: 5,
+        maxDurationDays: 180,
+        accessibilityFeatures: {
+          wheelchairAccessible: true,
+          specialDiet: true,
+          visualAid: false,
+          hearingAid: false,
+        },
+        hasKa121: true,
+        hasKa122: true,
+        hasVetLearner: true,
+        hasStaffMobility: true,
+        yearsOfExperience: 6,
+        totalParticipantsHosted: 95,
+        groupsHostedLast3Years: 11,
+        sendingCountries: ['DE', 'FR', 'NL', 'PL'],
+        turkishGroupsHosted: 0,
+        turkishParticipantsHosted: 0,
+        emergencyContactPerson: 'Emre Yılmaz (Mock)',
+        emergencyContactPhone: '+90 532 555 0199',
+        shortDescription: '[SİMÜLASYON VERİSİDİR] İstanbul merkezli, AB->TR gelen hareketlilikleri ve çok sektörlü (VET/SCH/ADU) ev sahipliği sunan örnek teknoloji merkezi.',
+      },
     ];
 
     for (const host of demoHosts) {
@@ -1394,6 +1515,27 @@ export class HostsService implements OnModuleInit {
     this.logger.log(`✅ ${demoHosts.length} adet demo Avrupa ev sahibi kuruluşu (hosts pool) başarıyla hazırlandı.`);
   }
 
+  private normalizeCountryCode(code?: string): string {
+    const upper = (code || '').trim().toUpperCase();
+    return upper === 'EL' ? 'GR' : upper;
+  }
+
+  private getEffectiveSupportedSectors(host: HostOrganisation): SectorCode[] {
+    return host.supportedSectors && host.supportedSectors.length > 0
+      ? host.supportedSectors
+      : ['VET'];
+  }
+
+  private getEffectiveSupportedActions(host: HostOrganisation): ActionCode[] {
+    if (host.supportedActions && host.supportedActions.length > 0) {
+      return host.supportedActions;
+    }
+    const derived: ActionCode[] = [];
+    if (host.hasKa121 !== false) derived.push('KA121-VET');
+    if (host.hasKa122 !== false) derived.push('KA122-VET');
+    return derived;
+  }
+
   /**
    * Evaluates mandatory eligibility criteria (Hard Filters).
    * If any filter fails, the host is disqualified.
@@ -1414,20 +1556,63 @@ export class HostsService implements OnModuleInit {
       passedFilters.push('project_type');
     }
 
-    // 2. Country Match
-    const requestedCountries = (dto.targetCountries || []).map((c) => c.toUpperCase());
+    // 1b. Hosting Capability Check
+    if (host.capabilities && host.capabilities.length > 0 && !host.capabilities.includes('HOSTING')) {
+      disqualificationReasons.push('Kurum yalnızca gönderici rolündedir, ev sahipliği yapmamaktadır.');
+    } else {
+      passedFilters.push('hosting_capability');
+    }
+
+    // 2. Country & Bidirectional Route Match
+    const requestedCountries = [
+      ...(dto.targetCountries || []),
+      ...(dto.receivingCountryCode ? [dto.receivingCountryCode] : []),
+    ]
+      .map((c) => this.normalizeCountryCode(c))
+      .filter(Boolean);
     const isAnyCountry =
       requestedCountries.length === 0 ||
       requestedCountries.includes('ANY') ||
       requestedCountries.includes('TÜMÜ') ||
       requestedCountries.includes('ALL');
 
-    if (!isAnyCountry && !requestedCountries.includes((host.countryCode || '').toUpperCase())) {
+    const hostCountry = this.normalizeCountryCode(host.countryCode);
+    const sendingCountry = this.normalizeCountryCode(dto.sendingCountryCode);
+    const allowsNational = dto.actionCode === 'KA154-YOU';
+
+    if (sendingCountry && hostCountry === sendingCountry && !allowsNational) {
+      disqualificationReasons.push(
+        `Çift yönlü rota uyuşmazlığı: Gönderen ülke (${sendingCountry}) ile ev sahibi ülke (${hostCountry}) aynı olamaz (KA154-YOU hariç).`,
+      );
+    } else if (!isAnyCountry && !requestedCountries.includes(hostCountry)) {
       disqualificationReasons.push(
         `Hedef ülke uyuşmazlığı: Ev sahibi ${host.countryCode} ülkesindedir. Tercih edilen: [${requestedCountries.join(', ')}].`,
       );
     } else {
       passedFilters.push('country');
+    }
+
+    // 2b. 5-Sector & Action Code Match
+    if (dto.targetSector) {
+      const hostSectors = this.getEffectiveSupportedSectors(host);
+      if (!hostSectors.includes(dto.targetSector)) {
+        disqualificationReasons.push(
+          `Sektör uyuşmazlığı: Ev sahibi ${dto.targetSector} sektörünü desteklememektedir (Desteklenen: [${hostSectors.join(', ')}]).`,
+        );
+      } else {
+        passedFilters.push('target_sector');
+      }
+    }
+
+    if (dto.actionCode) {
+      const hostActions = this.getEffectiveSupportedActions(host);
+      if (!hostActions.includes(dto.actionCode)) {
+        disqualificationReasons.push(
+          `Eylem kodu uyuşmazlığı: Ev sahibi ${dto.actionCode} eylemini desteklememektedir.`,
+        );
+      } else {
+        passedFilters.push('action_code');
+      }
     }
 
     // 3. Activity Type Match (10 official VET activities)
@@ -1556,9 +1741,18 @@ export class HostsService implements OnModuleInit {
       sectorScore = 20;
     }
 
+    if (dto.targetSector && this.getEffectiveSupportedSectors(host).includes(dto.targetSector)) {
+      sectorScore = Math.max(sectorScore, 22);
+      if (!dto.vetField) sectorScore = 25;
+    }
+
     let activityScore = 15;
-    if (host.activities && host.activities.includes(dto.mobilityGoal)) {
+    const hasGoal = Boolean(host.activities && host.activities.includes(dto.mobilityGoal));
+    const hasAction = !dto.actionCode || this.getEffectiveSupportedActions(host).includes(dto.actionCode);
+    if (hasGoal && hasAction) {
       activityScore = 25;
+    } else if (hasGoal || hasAction) {
+      activityScore = 19;
     }
 
     let kycScore = 8;
@@ -1571,7 +1765,12 @@ export class HostsService implements OnModuleInit {
     let expScore = 8;
     const completeness = host.profileCompletenessScore || 50;
     expScore = Math.round((completeness / 100) * 10);
-    if ((host.turkishGroupsHosted || 0) > 0) {
+    const sendingCode = this.normalizeCountryCode(dto.sendingCountryCode);
+    const hasBidirectionalExp =
+      (sendingCode && (host.sendingCountries || []).map((c) => this.normalizeCountryCode(c)).includes(sendingCode)) ||
+      (host.totalParticipantsHosted || 0) > 0 ||
+      (host.turkishGroupsHosted || 0) > 0;
+    if (hasBidirectionalExp) {
       expScore = Math.min(15, expScore + 5);
     }
 
@@ -1692,7 +1891,9 @@ export class HostsService implements OnModuleInit {
             h.city, h.registered_address AS "registeredAddress", h.operational_address AS "operationalAddress",
             h.year_established AS "yearEstablished", h.oid, h.pic_number AS "picNumber",
             h.website_url AS "websiteUrl", h.general_email AS "generalEmail", h.telephone,
-            h.primary_sector AS "primarySector", h.verification_status AS "verificationStatus",
+            h.primary_sector AS "primarySector", h.supported_sectors AS "supportedSectors",
+            h.supported_actions AS "supportedActions", h.capabilities,
+            h.verification_status AS "verificationStatus",
             h.profile_completeness_score AS "profileCompletenessScore",
             h.contact_person AS "contactPerson", h.contact_email AS "contactEmail",
             h.languages, h.is_active AS "isActive",
@@ -1708,6 +1909,7 @@ export class HostsService implements OnModuleInit {
             h.has_vet_learner AS "hasVetLearner", h.has_staff_mobility AS "hasStaffMobility",
             h.years_of_experience AS "yearsOfExperience",
             h.total_participants_hosted AS "totalParticipantsHosted",
+            h.sending_countries AS "sendingCountries",
             h.turkish_groups_hosted AS "turkishGroupsHosted",
             h.turkish_participants_hosted AS "turkishParticipantsHosted",
             h.emergency_contact_person AS "emergencyContactPerson",
@@ -1779,6 +1981,9 @@ export class HostsService implements OnModuleInit {
         city: host.city,
         oid: host.oid,
         primarySector: host.primarySector,
+        supportedSectors: this.getEffectiveSupportedSectors(host),
+        supportedActions: this.getEffectiveSupportedActions(host),
+        capabilities: host.capabilities || ['HOSTING'],
         organisationType: host.organisationType,
         verificationStatus: (host.verificationStatus as HostVerificationStatus) || 'PENDING',
         profileCompletenessScore: host.profileCompletenessScore || 50,
@@ -1875,39 +2080,54 @@ export class HostsService implements OnModuleInit {
     const actionableRecommendationsTr: string[] = [];
     const actionableRecommendationsEn: string[] = [];
 
-    // 1. Country Match (15%)
-    const requestedCountries = (dto.targetCountries || []).map((c) => c.toUpperCase());
+    // 1. Country & Bidirectional Route Match (15%)
+    const requestedCountries = [
+      ...(dto.targetCountries || []),
+      ...(dto.receivingCountryCode ? [dto.receivingCountryCode] : []),
+    ]
+      .map((c) => this.normalizeCountryCode(c))
+      .filter(Boolean);
     const isAnyCountry =
       requestedCountries.length === 0 ||
       requestedCountries.includes('ANY') ||
       requestedCountries.includes('TÜMÜ') ||
       requestedCountries.includes('ALL');
 
-    const hostCountry = (host.countryCode || '').toUpperCase();
-    const countryMatch = isAnyCountry || requestedCountries.includes(hostCountry);
+    const hostCountry = this.normalizeCountryCode(host.countryCode);
+    const sendingCountry = this.normalizeCountryCode(dto.sendingCountryCode);
+    const sameCountryDisqualified = Boolean(sendingCountry && hostCountry === sendingCountry && dto.actionCode !== 'KA154-YOU');
+    const countryMatch = !sameCountryDisqualified && (isAnyCountry || requestedCountries.includes(hostCountry));
 
     const countryEval: CriterionEvaluation = {
       key: 'country',
-      labelTr: 'Hedef Ülke Uyumu',
-      labelEn: 'Target Country Match',
+      labelTr: 'Hedef Ülke & Rota Uyumu',
+      labelEn: 'Target Country & Route Match',
       weightPercent: 15,
       status: countryMatch ? 'MATCH' : 'MISMATCH',
       scoreContribution: countryMatch ? 100 : 0,
       weightedScore: countryMatch ? 15 : 0,
-      schoolRequested: isAnyCountry ? 'Tüm Uygun AB Ülkeleri (Any)' : requestedCountries.join(', '),
+      schoolRequested: isAnyCountry ? 'Tüm Uygun Ülkeler (Any)' : requestedCountries.join(', '),
       hostProvided: `${host.countryCode} (${host.city})`,
-      messageTr: countryMatch
-        ? `Ev sahibi (${host.countryCode} - ${host.city}), okulun hedef ülke tercihi ile tam uyumludur.`
-        : `Hedef ülke uyuşmazlığı: Ev sahibi ${host.countryCode} ülkesindedir. Tercih edilen: [${requestedCountries.join(', ')}].`,
-      messageEn: countryMatch
-        ? `Host location (${host.countryCode} - ${host.city}) fully matches preferred countries.`
-        : `Country mismatch: Host is in ${host.countryCode}. Requested: [${requestedCountries.join(', ')}].`,
+      messageTr: sameCountryDisqualified
+        ? `Ulusal rota kısıtı: Gönderen ülke (${sendingCountry}) ile ev sahibi ülke (${hostCountry}) aynı olamaz (KA154-YOU hariç).`
+        : countryMatch
+          ? `Ev sahibi (${host.countryCode} - ${host.city}), seçilen uluslararası rota ve ülke tercihi ile uyumludur.`
+          : `Hedef ülke uyuşmazlığı: Ev sahibi ${host.countryCode} ülkesindedir. Tercih edilen: [${requestedCountries.join(', ')}].`,
+      messageEn: sameCountryDisqualified
+        ? `National route restriction: Sending (${sendingCountry}) and host (${hostCountry}) country cannot match (except KA154-YOU).`
+        : countryMatch
+          ? `Host location (${host.countryCode} - ${host.city}) matches the requested international route.`
+          : `Country mismatch: Host is in ${host.countryCode}. Requested: [${requestedCountries.join(', ')}].`,
       actionableHintTr: countryMatch
         ? undefined
-        : `Hedef ülke filtrenizi 'Tüm Ülkeler' yapabilir veya ${host.countryCode} ülkesini tercih listenize ekleyebilirsiniz.`,
+        : sameCountryDisqualified
+          ? `Farklı bir hedef ülke seçin veya ulusal gençlik katılımı için KA154-YOU eylemini kullanın.`
+          : `Hedef ülke filtrenizi 'Tüm Ülkeler' yapabilir veya ${host.countryCode} ülkesini tercih listenize ekleyebilirsiniz.`,
       actionableHintEn: countryMatch
         ? undefined
-        : `Set country filter to 'All' or add ${host.countryCode} to preferred destinations.`,
+        : sameCountryDisqualified
+          ? `Select a different destination country or use KA154-YOU for national youth participation.`
+          : `Set country filter to 'All' or add ${host.countryCode} to preferred destinations.`,
     };
     criteria.push(countryEval);
     if (!countryMatch) {
@@ -1917,26 +2137,39 @@ export class HostsService implements OnModuleInit {
       if (countryEval.actionableHintEn) actionableRecommendationsEn.push(countryEval.actionableHintEn);
     }
 
-    // 2. Activity Type (20%)
+    // 2. Activity Type, Sector & Action (20%)
     const hostActivities = host.activities || [];
-    const activityMatch = hostActivities.includes(dto.mobilityGoal);
+    const hostSectors = this.getEffectiveSupportedSectors(host);
+    const hostActions = this.getEffectiveSupportedActions(host);
+    const sectorOk = !dto.targetSector || hostSectors.includes(dto.targetSector);
+    const actionOk = !dto.actionCode || hostActions.includes(dto.actionCode);
+    const activityOk = hostActivities.includes(dto.mobilityGoal);
+    const activityMatch = activityOk && sectorOk && actionOk;
 
     const activityEval: CriterionEvaluation = {
       key: 'activityType',
-      labelTr: 'Faaliyet Türü',
-      labelEn: 'Activity Type',
+      labelTr: 'Faaliyet, Sektör & Eylem Uyumu',
+      labelEn: 'Activity, Sector & Action Match',
       weightPercent: 20,
       status: activityMatch ? 'MATCH' : 'MISMATCH',
       scoreContribution: activityMatch ? 100 : 0,
       weightedScore: activityMatch ? 20 : 0,
-      schoolRequested: dto.mobilityGoal,
+      schoolRequested: [dto.mobilityGoal, dto.targetSector, dto.actionCode].filter(Boolean).join(' • '),
       hostProvided: hostActivities.length > 0 ? hostActivities.join(', ') : 'Belirtilmedi',
-      messageTr: activityMatch
-        ? `Ev sahibi seçilen faaliyeti (${dto.mobilityGoal}) aktif olarak sunmakta ve rehberlik vermektedir.`
-        : `Faaliyet uyuşmazlığı: Ev sahibi ${dto.mobilityGoal} faaliyetini sunmamaktadır.`,
-      messageEn: activityMatch
-        ? `Host actively provides mentoring for ${dto.mobilityGoal}.`
-        : `Activity mismatch: Host does not provide ${dto.mobilityGoal}.`,
+      messageTr: !sectorOk
+        ? `Sektör uyuşmazlığı: Ev sahibi ${dto.targetSector} sektörünü desteklememektedir (Desteklenen: [${hostSectors.join(', ')}]).`
+        : !actionOk
+          ? `Eylem kodu uyuşmazlığı: Ev sahibi ${dto.actionCode} eylemini desteklememektedir.`
+          : activityOk
+            ? `Ev sahibi seçilen faaliyeti (${dto.mobilityGoal})${dto.targetSector ? ` ve ${dto.targetSector} sektörünü` : ''} aktif olarak sunmaktadır.`
+            : `Faaliyet uyuşmazlığı: Ev sahibi ${dto.mobilityGoal} faaliyetini sunmamaktadır.`,
+      messageEn: !sectorOk
+        ? `Sector mismatch: Host does not support ${dto.targetSector} (Supported: [${hostSectors.join(', ')}]).`
+        : !actionOk
+          ? `Action mismatch: Host does not support ${dto.actionCode}.`
+          : activityOk
+            ? `Host actively provides mentoring for ${dto.mobilityGoal}${dto.targetSector ? ` in ${dto.targetSector}` : ''}.`
+            : `Activity mismatch: Host does not provide ${dto.mobilityGoal}.`,
       actionableHintTr: activityMatch
         ? undefined
         : `Ev sahibinin sunduğu faaliyetleri (${hostActivities.slice(0, 3).join(', ')}) inceleyebilir veya faaliyet türünüzü uyarlayabilirsiniz.`,
@@ -2304,6 +2537,8 @@ export class HostsService implements OnModuleInit {
           `SELECT
             h.id, h.name, h.legal_name AS "legalName", h.organisation_type AS "organisationType",
             h.country_code AS "countryCode", h.city, h.primary_sector AS "primarySector",
+            h.supported_sectors AS "supportedSectors", h.supported_actions AS "supportedActions",
+            h.capabilities,
             h.verification_status AS "verificationStatus", h.profile_completeness_score AS "profileCompletenessScore",
             h.languages, h.is_active AS "isActive",
             h.provides_accommodation AS "providesAccommodation",
@@ -2382,14 +2617,22 @@ export class HostsService implements OnModuleInit {
       };
     });
 
+    const resolvedEligibilityInput = deriveEligibilityInputFromCriteria(
+      dto.criteria,
+      dto.eligibilityInput,
+    );
+    const eligibilityDecision = evaluateEligibilityRules(resolvedEligibilityInput);
+
     await this.auditService.logEvent({
       organisationId: undefined,
       action: 'EVALUATE_MATCHING_CRITERIA',
       resourceType: 'host_matching',
-      resourceId: dto.criteria.projectType,
+      resourceId: resolvedEligibilityInput.actionCode || dto.criteria.projectType,
       payloadAfter: {
         totalEvaluated: results.length,
         criteria: dto.criteria as unknown as Record<string, unknown>,
+        eligibilityStatus: eligibilityDecision.status,
+        blockingErrorCodes: eligibilityDecision.blockingErrors.map((e) => e.code),
       },
       correlationId,
     });
@@ -2398,6 +2641,7 @@ export class HostsService implements OnModuleInit {
       totalEvaluated: results.length,
       queryCriteria: dto.criteria,
       results,
+      eligibilityDecision,
     };
   }
 
@@ -2460,13 +2704,13 @@ export class HostsService implements OnModuleInit {
         hostId,
         hostName,
         totalReviews: 0,
-        overallAverage: 4.8,
+        overallAverage: 0,
         metricAverages: {
-          responseTime: 4.8,
-          communication: 4.9,
-          serviceDelivery: 4.8,
-          programmeAlignment: 4.9,
-          problemSolving: 4.7,
+          responseTime: 0,
+          communication: 0,
+          serviceDelivery: 0,
+          programmeAlignment: 0,
+          problemSolving: 0,
         },
         reviews: [],
       };

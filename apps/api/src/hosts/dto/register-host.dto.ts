@@ -12,6 +12,11 @@ import {
   MaxLength,
   Matches,
 } from 'class-validator';
+import {
+  ActionCode,
+  OrganisationCapability,
+  SectorCode,
+} from '@mobility-nexus/types';
 
 export class RegisterHostDto {
   @ApiProperty({
@@ -265,4 +270,28 @@ export class RegisterHostDto {
   @IsString()
   @IsOptional()
   userFullName?: string;
+
+  @ApiPropertyOptional({
+    example: ['VET', 'SCH'],
+    description: 'Ev sahibi kurumun kabul ettiği Erasmus+ sektörleri (VET, SCH, ADU, YOU, HED)',
+  })
+  @IsArray()
+  @IsOptional()
+  supportedSectors?: SectorCode[];
+
+  @ApiPropertyOptional({
+    example: ['KA121-VET', 'KA122-VET', 'KA122-SCH'],
+    description: 'Kurumun desteklediği resmi Erasmus+ eylem kodları',
+  })
+  @IsArray()
+  @IsOptional()
+  supportedActions?: ActionCode[];
+
+  @ApiPropertyOptional({
+    example: ['HOSTING', 'PARTNER'],
+    description: 'Kurumun üstlendiği kurumsal roller (SENDING, HOSTING, PARTNER)',
+  })
+  @IsArray()
+  @IsOptional()
+  capabilities?: OrganisationCapability[];
 }

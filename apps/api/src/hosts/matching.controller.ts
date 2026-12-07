@@ -35,7 +35,9 @@ export class MatchingController {
 
   @Post('match')
   @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
-  @ApiOperation({ summary: 'Yararlanıcı Okul Gereksinimlerine Göre Eşleştir & İki Kademeli Skorla' })
+  @ApiOperation({
+    summary: 'Yararlanıcı Kurum Gereksinimlerine Göre Çift Yönlü Rota ve 5 Sektör Eşleştir & İki Kademeli Skorla',
+  })
   @ApiResponse({ status: 200, description: 'Filtrelenmiş ve iki kademeli puanlanmış ev sahibi adayları' })
   matchHosts(
     @Body() dto: MatchHostsDto,

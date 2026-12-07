@@ -23,32 +23,7 @@ export class MembersService {
   private memberships: Map<string, Membership> = new Map();
   private invitations: Map<string, Invitation> = new Map();
 
-  constructor(private readonly auditService: AuditService) {
-    // Seed initial admin user and membership
-    const demoOrgId = 'a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d';
-    const demoUserId = 'u1111111-2222-3333-4444-555555555555';
-
-    this.users.set(demoUserId, {
-      id: demoUserId,
-      email: 'erasmus.koordinator@ankaramtal.edu.tr',
-      fullName: 'Mustafa Demir',
-      isActive: true,
-      emailVerified: true,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    });
-
-    const memId = uuidv4();
-    this.memberships.set(memId, {
-      id: memId,
-      organisationId: demoOrgId,
-      userId: demoUserId,
-      role: 'ORG_ADMIN',
-      isActive: true,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    });
-  }
+  constructor(private readonly auditService: AuditService) {}
 
   async getMembers(organisationId: string): Promise<
     (Membership & { user: UserAccount | undefined })[]
@@ -114,7 +89,8 @@ export class MembersService {
       correlationId,
     });
 
-    const inviteUrl = `http://localhost:3000/invitations/accept?token=${token}`;
+    const baseUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+    const inviteUrl = `${baseUrl}/invitations/accept?token=${token}`;
 
     return { invitation, inviteUrl };
   }

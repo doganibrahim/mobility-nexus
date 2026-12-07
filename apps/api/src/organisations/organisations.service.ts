@@ -22,28 +22,7 @@ export class OrganisationsService {
   constructor(
     private readonly auditService: AuditService,
     private readonly db: DatabaseService,
-  ) {
-    // Seed an initial demo organization
-    const demoId = 'a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d';
-    this.organisations.set(demoId, {
-      id: demoId,
-      name: 'Ankara Mesleki ve Teknik Anadolu Lisesi',
-      slug: 'ankara-mtal',
-      oid: 'E10123456',
-      city: 'Ankara',
-      countryCode: 'TR',
-      accreditationStatus: 'YES',
-      erasmusPlan:
-        'Öğretmen ve öğrencilerin Industry 4.0, PLC ve dijital otomasyon yetkinliklerini Avrupa standartlarında geliştirmek.',
-      institutionNeed:
-        'Okul laboratuvarında yeni nesil endüstriyel haberleşme protokolleri ve robotik kodlama konusunda pratik uygulama açığı bulunması.',
-      readinessScore: 92,
-      isActive: true,
-      settings: { theme: 'theme-01', locale: 'tr' },
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    });
-  }
+  ) {}
 
   async create(
     dto: CreateOrganisationDto,
@@ -109,6 +88,22 @@ export class OrganisationsService {
       institutionNeed: dto.institutionNeed || null,
       readinessScore: readiness.score,
       isActive: true,
+      sectors:
+        dto.sectors && dto.sectors.length > 0 ? dto.sectors : ['VET'],
+      capabilities:
+        dto.capabilities && dto.capabilities.length > 0
+          ? dto.capabilities
+          : ['SENDING'],
+      sectorAccreditations:
+        dto.sectorAccreditations ||
+        (dto.accreditationStatus && dto.accreditationStatus !== 'UNKNOWN'
+          ? {
+              VET: {
+                sector: 'VET',
+                status: dto.accreditationStatus,
+              },
+            }
+          : {}),
       settings: {},
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -120,8 +115,9 @@ export class OrganisationsService {
         await this.db.query(
           `INSERT INTO organisation (
             id, name, slug, oid, city, country_code, accreditation_status, 
-            erasmus_plan, institution_need, readiness_score, is_active, settings, created_at, updated_at
-          ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
+            erasmus_plan, institution_need, readiness_score, is_active,
+            sectors, capabilities, sector_accreditations, settings, created_at, updated_at
+          ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)`,
           [
             organisation.id,
             organisation.name,
@@ -134,6 +130,9 @@ export class OrganisationsService {
             organisation.institutionNeed,
             organisation.readinessScore,
             organisation.isActive,
+            organisation.sectors,
+            organisation.capabilities,
+            JSON.stringify(organisation.sectorAccreditations || {}),
             JSON.stringify(organisation.settings || {}),
             organisation.createdAt,
             organisation.updatedAt,
@@ -214,7 +213,9 @@ export class OrganisationsService {
             id, name, slug, oid, city, country_code AS "countryCode", 
             accreditation_status AS "accreditationStatus", erasmus_plan AS "erasmusPlan", 
             institution_need AS "institutionNeed", readiness_score AS "readinessScore", 
-            is_active AS "isActive", settings, created_at AS "createdAt", updated_at AS "updatedAt"
+            is_active AS "isActive", sectors, capabilities,
+            sector_accreditations AS "sectorAccreditations",
+            settings, created_at AS "createdAt", updated_at AS "updatedAt"
           FROM organisation
           WHERE is_active = TRUE
           ORDER BY created_at DESC
@@ -235,7 +236,9 @@ export class OrganisationsService {
             id, name, slug, oid, city, country_code AS "countryCode", 
             accreditation_status AS "accreditationStatus", erasmus_plan AS "erasmusPlan", 
             institution_need AS "institutionNeed", readiness_score AS "readinessScore", 
-            is_active AS "isActive", settings, created_at AS "createdAt", updated_at AS "updatedAt"
+            is_active AS "isActive", sectors, capabilities,
+            sector_accreditations AS "sectorAccreditations",
+            settings, created_at AS "createdAt", updated_at AS "updatedAt"
           FROM organisation
           WHERE id = $1`,
           [id],
@@ -264,7 +267,9 @@ export class OrganisationsService {
             o.id, o.name, o.slug, o.oid, o.city, o.country_code AS "countryCode", 
             o.accreditation_status AS "accreditationStatus", o.erasmus_plan AS "erasmusPlan", 
             o.institution_need AS "institutionNeed", o.readiness_score AS "readinessScore", 
-            o.is_active AS "isActive", o.settings, o.created_at AS "createdAt", o.updated_at AS "updatedAt",
+            o.is_active AS "isActive", o.sectors, o.capabilities,
+            o.sector_accreditations AS "sectorAccreditations",
+            o.settings, o.created_at AS "createdAt", o.updated_at AS "updatedAt",
             m.role
           FROM organisation o
           JOIN membership m ON m.organisation_id = o.id
@@ -294,6 +299,17 @@ export class OrganisationsService {
       ...dto,
       oid: dto.oid !== undefined ? dto.oid : current.oid,
       city: dto.city !== undefined ? dto.city : current.city,
+      countryCode:
+        dto.countryCode !== undefined ? dto.countryCode : current.countryCode,
+      sectors: dto.sectors !== undefined ? dto.sectors : current.sectors,
+      capabilities:
+        dto.capabilities !== undefined
+          ? dto.capabilities
+          : current.capabilities,
+      sectorAccreditations:
+        dto.sectorAccreditations !== undefined
+          ? dto.sectorAccreditations
+          : current.sectorAccreditations,
       erasmusPlan:
         dto.erasmusPlan !== undefined ? dto.erasmusPlan : current.erasmusPlan,
       institutionNeed:
@@ -311,17 +327,22 @@ export class OrganisationsService {
       try {
         await this.db.query(
           `UPDATE organisation SET 
-            name = $1, oid = $2, city = $3, accreditation_status = $4,
-            erasmus_plan = $5, institution_need = $6, readiness_score = $7, updated_at = $8
-          WHERE id = $9`,
+            name = $1, oid = $2, city = $3, country_code = $4, accreditation_status = $5,
+            erasmus_plan = $6, institution_need = $7, readiness_score = $8,
+            sectors = $9, capabilities = $10, sector_accreditations = $11, updated_at = $12
+          WHERE id = $13`,
           [
             updated.name,
             updated.oid,
             updated.city,
+            updated.countryCode,
             updated.accreditationStatus,
             updated.erasmusPlan,
             updated.institutionNeed,
             updated.readinessScore,
+            updated.sectors || ['VET'],
+            updated.capabilities || ['SENDING'],
+            JSON.stringify(updated.sectorAccreditations || {}),
             updated.updatedAt,
             id,
           ],

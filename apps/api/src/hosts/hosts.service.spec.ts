@@ -197,7 +197,7 @@ describe('HostsService', () => {
 
   describe('PKG-IMP-05: 5-Dimensional Review Assessment & Cancellation Policies', () => {
     it('should return 5-dimensional review breakdown for seeded hosts', async () => {
-      service.onModuleInit();
+      service.seedDefaultHosts();
       const breakdown = await service.getReviewsBreakdown('host-de-bavaria');
       expect(breakdown).toBeDefined();
       expect(breakdown.hostId).toBe('host-de-bavaria');
@@ -211,7 +211,7 @@ describe('HostsService', () => {
     });
 
     it('should allow submitting a 5-dimensional review and update overall breakdown', async () => {
-      service.onModuleInit();
+      service.seedDefaultHosts();
       const newReview = await service.createReview(
         'host-de-technordic',
         {
@@ -242,7 +242,7 @@ describe('HostsService', () => {
     });
 
     it('should support updating cancellation policy, accessibility, and target groups in updatePortfolio', async () => {
-      service.onModuleInit();
+      service.seedDefaultHosts();
       const host = await service.findOne('host-de-technordic');
       expect(host.cancellationPolicy).toBeDefined();
 

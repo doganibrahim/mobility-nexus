@@ -6,8 +6,15 @@ import {
   Matches,
   IsIn,
   MaxLength,
+  IsArray,
+  IsObject,
 } from 'class-validator';
-import { AccreditationStatus } from '@mobility-nexus/types';
+import {
+  AccreditationStatus,
+  OrganisationCapability,
+  SectorAccreditationRecord,
+  SectorCode,
+} from '@mobility-nexus/types';
 
 export class CreateOrganisationDto {
   @ApiProperty({
@@ -96,4 +103,27 @@ export class CreateOrganisationDto {
   @IsString()
   @IsOptional()
   userFullName?: string;
+
+  @ApiPropertyOptional({
+    example: ['VET', 'SCH'],
+    description: 'Kurumun faaliyet gösterdiği Erasmus+ sektörleri (VET, SCH, ADU, YOU, HED)',
+  })
+  @IsArray()
+  @IsOptional()
+  sectors?: SectorCode[];
+
+  @ApiPropertyOptional({
+    example: ['SENDING', 'HOSTING', 'PARTNER'],
+    description: 'Kurumun tek hesapta üstlendiği roller (Gönderici, Ev Sahibi, Proje Ortağı)',
+  })
+  @IsArray()
+  @IsOptional()
+  capabilities?: OrganisationCapability[];
+
+  @ApiPropertyOptional({
+    description: 'Sektör bazlı akreditasyon ve beyanname (ECHE) kayıtları',
+  })
+  @IsObject()
+  @IsOptional()
+  sectorAccreditations?: Partial<Record<SectorCode, SectorAccreditationRecord>>;
 }

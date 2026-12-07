@@ -8,6 +8,11 @@ import {
   Min,
   MaxLength,
 } from 'class-validator';
+import {
+  ActionCode,
+  OrganisationCapability,
+  SectorCode,
+} from '@mobility-nexus/types';
 
 export class UpdateHostPortfolioDto {
   @ApiPropertyOptional({
@@ -226,4 +231,28 @@ export class UpdateHostPortfolioDto {
   @IsArray()
   @IsOptional()
   targetGroups?: import('@mobility-nexus/types').TargetGroupType[];
+
+  @ApiPropertyOptional({
+    example: ['VET', 'SCH', 'ADU'],
+    description: 'Ev sahibi kurumun desteklediği Erasmus+ sektörleri',
+  })
+  @IsArray()
+  @IsOptional()
+  supportedSectors?: SectorCode[];
+
+  @ApiPropertyOptional({
+    example: ['KA121-VET', 'KA122-SCH', 'KA131-HED'],
+    description: 'Ev sahibi kurumun desteklediği Erasmus+ eylem kodları',
+  })
+  @IsArray()
+  @IsOptional()
+  supportedActions?: ActionCode[];
+
+  @ApiPropertyOptional({
+    example: ['SENDING', 'HOSTING', 'PARTNER'],
+    description: 'Kurumun çoklu rol yetenekleri',
+  })
+  @IsArray()
+  @IsOptional()
+  capabilities?: OrganisationCapability[];
 }

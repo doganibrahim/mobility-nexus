@@ -14,6 +14,8 @@ import { MembersModule } from './members/members.module';
 import { ReferenceModule } from './reference/reference.module';
 import { HostsModule } from './hosts/hosts.module';
 import { StorageModule } from './storage/storage.module';
+import { PartnerSearchModule } from './partner-search/partner-search.module';
+import { DemandPoolModule } from './demand-pool/demand-pool.module';
 
 @Module({
   imports: [
@@ -35,6 +37,8 @@ import { StorageModule } from './storage/storage.module';
     ReferenceModule,
     HostsModule,
     StorageModule,
+    PartnerSearchModule,
+    DemandPoolModule,
   ],
   providers: [
     {

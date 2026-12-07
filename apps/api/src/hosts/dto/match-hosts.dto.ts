@@ -11,7 +11,14 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import { MatchHostsRequestDto, MobilityGoal, ParticipantType } from '@mobility-nexus/types';
+import {
+  ActionCode,
+  MatchHostsRequestDto,
+  MobilityDirection,
+  MobilityGoal,
+  ParticipantType,
+  SectorCode,
+} from '@mobility-nexus/types';
 
 export class LogisticsRequirementsDto {
   @ApiPropertyOptional({ example: true, description: 'Konaklama desteği gerekiyor mu' })
@@ -119,4 +126,40 @@ export class MatchHostsDto implements MatchHostsRequestDto {
   @ValidateNested()
   @Type(() => SpecialNeedsDto)
   specialNeeds?: SpecialNeedsDto;
+
+  @ApiPropertyOptional({ example: 'TR', description: 'Gönderici kurum ülke kodu' })
+  @IsOptional()
+  @IsString()
+  sendingCountryCode?: string;
+
+  @ApiPropertyOptional({ example: 'DE', description: 'Ev sahibi kurum ülke kodu' })
+  @IsOptional()
+  @IsString()
+  receivingCountryCode?: string;
+
+  @ApiPropertyOptional({
+    example: 'TR_TO_EU',
+    enum: ['TR_TO_EU', 'EU_TO_TR', 'EU_TO_EU', 'NATIONAL'],
+    description: 'Uluslararası çift yönlü hareketlilik rota yönü',
+  })
+  @IsOptional()
+  @IsString()
+  mobilityDirection?: MobilityDirection;
+
+  @ApiPropertyOptional({
+    example: 'VET',
+    enum: ['VET', 'SCH', 'ADU', 'YOU', 'HED'],
+    description: 'Hedeflenen Erasmus+ sektörü',
+  })
+  @IsOptional()
+  @IsString()
+  targetSector?: SectorCode;
+
+  @ApiPropertyOptional({
+    example: 'KA122-VET',
+    description: 'Seçilen eylem kodu',
+  })
+  @IsOptional()
+  @IsString()
+  actionCode?: ActionCode;
 }

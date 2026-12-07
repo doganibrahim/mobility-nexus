@@ -362,4 +362,82 @@ describe('Hosts Matching Engine (Akıllı Eşleştirme Motoru)', () => {
       }
     });
   });
+
+  describe('Çift Yönlü Rotalar ve 5 Sektör Eşleştirme (PKG-EXP-04)', () => {
+    it('BIDIR-1: Almanya gönderen okulu için Türkiye ev sahibi kurumu eşleşmeli ve üst sırada yer almalı', async () => {
+      const query: MatchHostsDto = {
+        projectType: 'KA122',
+        sendingCountryCode: 'DE',
+        targetCountries: ['TR'],
+        mobilityGoal: 'VET_SHORT_TERM',
+        participantType: 'student',
+        participantCount: 4,
+        ageGroup: 'under_18',
+        targetSector: 'VET',
+        actionCode: 'KA122-VET',
+      };
+
+      const result = await service.matchHosts(query);
+      expect(result.eligibleCount).toBeGreaterThan(0);
+      expect(result.matches[0].countryCode).toBe('TR');
+      expect(result.matches[0].isEligible).toBe(true);
+    });
+
+    it('BIDIR-2: Gönderen ve ev sahibi ülke aynıysa KA122-VET için elenmeli, KA154-YOU için geçmeli', async () => {
+      const blockedSameCountry: MatchHostsDto = {
+        projectType: 'KA122',
+        sendingCountryCode: 'TR',
+        targetCountries: ['TR'],
+        mobilityGoal: 'VET_SHORT_TERM',
+        participantType: 'student',
+        participantCount: 4,
+        ageGroup: '18_plus',
+        actionCode: 'KA122-VET',
+      };
+
+      const blockedResult = await service.matchHosts(blockedSameCountry);
+      expect(blockedResult.eligibleCount).toBe(0);
+      const trBlocked = blockedResult.disqualified.find((d) => d.countryCode === 'TR');
+      expect(trBlocked?.disqualificationReasons.some((r) => r.includes('Çift yönlü rota uyuşmazlığı'))).toBe(true);
+
+      const allowedNational: MatchHostsDto = {
+        projectType: 'KA122',
+        sendingCountryCode: 'TR',
+        targetCountries: ['TR'],
+        mobilityGoal: 'VET_SHORT_TERM',
+        participantType: 'student',
+        participantCount: 4,
+        ageGroup: '18_plus',
+        targetSector: 'VET',
+        actionCode: 'KA154-YOU',
+      };
+
+      const nationalResult = await service.matchHosts(allowedNational);
+      expect(nationalResult.eligibleCount).toBeGreaterThan(0);
+      expect(nationalResult.matches.some((m) => m.countryCode === 'TR')).toBe(true);
+    });
+
+    it('SECTOR-1: SCH veya ADU sektörü seçildiğinde yalnızca ilgili sektörü destekleyen kurumlar eşleşmeli', async () => {
+      const query: MatchHostsDto = {
+        projectType: 'KA122',
+        targetCountries: ['ANY'],
+        mobilityGoal: 'JOB_SHADOWING',
+        participantType: 'teacher',
+        participantCount: 2,
+        ageGroup: '18_plus',
+        targetSector: 'SCH',
+      };
+
+      const result = await service.matchHosts(query);
+      expect(result.eligibleCount).toBeGreaterThan(0);
+      result.matches.forEach((m) => {
+        expect(m.supportedSectors).toContain('SCH');
+      });
+
+      const sectorDq = result.disqualified.filter((d) =>
+        d.disqualificationReasons.some((r) => r.includes('Sektör uyuşmazlığı')),
+      );
+      expect(sectorDq.length).toBeGreaterThan(0);
+    });
+  });
 });

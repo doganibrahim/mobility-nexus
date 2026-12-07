@@ -1,13 +1,65 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
 
+export type ProgrammeCountryGroup = 'EU27' | 'ASSOCIATED_THIRD' | 'PARTNER_REGION';
+
 export interface CountryRef {
   code: string;
   nameTr: string;
   nameEn: string;
   flagEmoji?: string;
   isProgramCountry: boolean;
+  programmeCountryGroup?: ProgrammeCountryGroup;
+  grantGroup?: 1 | 2 | 3;
 }
+
+export interface GetCountriesQuery {
+  sendingCountry?: string;
+  actionCode?: string;
+  allowNational?: boolean;
+}
+
+const COUNTRY_META_BY_CODE: Record<
+  string,
+  { programmeCountryGroup: ProgrammeCountryGroup; grantGroup: 1 | 2 | 3 }
+> = {
+  DK: { programmeCountryGroup: 'EU27', grantGroup: 1 },
+  FI: { programmeCountryGroup: 'EU27', grantGroup: 1 },
+  IE: { programmeCountryGroup: 'EU27', grantGroup: 1 },
+  LU: { programmeCountryGroup: 'EU27', grantGroup: 1 },
+  SE: { programmeCountryGroup: 'EU27', grantGroup: 1 },
+  AT: { programmeCountryGroup: 'EU27', grantGroup: 2 },
+  BE: { programmeCountryGroup: 'EU27', grantGroup: 2 },
+  CY: { programmeCountryGroup: 'EU27', grantGroup: 2 },
+  DE: { programmeCountryGroup: 'EU27', grantGroup: 2 },
+  EL: { programmeCountryGroup: 'EU27', grantGroup: 2 },
+  ES: { programmeCountryGroup: 'EU27', grantGroup: 2 },
+  FR: { programmeCountryGroup: 'EU27', grantGroup: 2 },
+  GR: { programmeCountryGroup: 'EU27', grantGroup: 2 },
+  IT: { programmeCountryGroup: 'EU27', grantGroup: 2 },
+  MT: { programmeCountryGroup: 'EU27', grantGroup: 2 },
+  NL: { programmeCountryGroup: 'EU27', grantGroup: 2 },
+  PT: { programmeCountryGroup: 'EU27', grantGroup: 2 },
+  BG: { programmeCountryGroup: 'EU27', grantGroup: 3 },
+  CZ: { programmeCountryGroup: 'EU27', grantGroup: 3 },
+  EE: { programmeCountryGroup: 'EU27', grantGroup: 3 },
+  HR: { programmeCountryGroup: 'EU27', grantGroup: 3 },
+  HU: { programmeCountryGroup: 'EU27', grantGroup: 3 },
+  LT: { programmeCountryGroup: 'EU27', grantGroup: 3 },
+  LV: { programmeCountryGroup: 'EU27', grantGroup: 3 },
+  PL: { programmeCountryGroup: 'EU27', grantGroup: 3 },
+  RO: { programmeCountryGroup: 'EU27', grantGroup: 3 },
+  SI: { programmeCountryGroup: 'EU27', grantGroup: 3 },
+  SK: { programmeCountryGroup: 'EU27', grantGroup: 3 },
+  IS: { programmeCountryGroup: 'ASSOCIATED_THIRD', grantGroup: 1 },
+  LI: { programmeCountryGroup: 'ASSOCIATED_THIRD', grantGroup: 1 },
+  NO: { programmeCountryGroup: 'ASSOCIATED_THIRD', grantGroup: 1 },
+  MK: { programmeCountryGroup: 'ASSOCIATED_THIRD', grantGroup: 3 },
+  RS: { programmeCountryGroup: 'ASSOCIATED_THIRD', grantGroup: 3 },
+  TR: { programmeCountryGroup: 'ASSOCIATED_THIRD', grantGroup: 3 },
+  CH: { programmeCountryGroup: 'PARTNER_REGION', grantGroup: 1 },
+  UK: { programmeCountryGroup: 'PARTNER_REGION', grantGroup: 1 },
+};
 
 export interface SectorRef {
   code: string;
@@ -78,7 +130,27 @@ export class ReferenceService {
 
   constructor(private readonly db: DatabaseService) {}
 
-  async getCountries(): Promise<CountryRef[]> {
+  private normalizeCountryCode(code?: string): string {
+    const upper = (code || '').trim().toUpperCase();
+    return upper === 'EL' ? 'GR' : upper;
+  }
+
+  private enrichCountry(row: CountryRef): CountryRef {
+    const normalizedCode = this.normalizeCountryCode(row.code);
+    const meta = COUNTRY_META_BY_CODE[normalizedCode] || COUNTRY_META_BY_CODE[row.code.toUpperCase()];
+    return {
+      ...row,
+      code: normalizedCode,
+      programmeCountryGroup:
+        row.programmeCountryGroup ??
+        meta?.programmeCountryGroup ??
+        (row.isProgramCountry ? 'EU27' : 'PARTNER_REGION'),
+      grantGroup: row.grantGroup ?? meta?.grantGroup ?? 3,
+    };
+  }
+
+  async getCountries(query?: GetCountriesQuery): Promise<CountryRef[]> {
+    let rawRows: CountryRef[] | null = null;
     if (this.db.isConnected) {
       try {
         const rows = await this.db.query(`
@@ -88,12 +160,40 @@ export class ReferenceService {
           FROM country_ref
           ORDER BY name_tr ASC
         `);
-        if (rows && rows.length > 0) return rows;
+        if (rows && rows.length > 0) {
+          rawRows = rows;
+        }
       } catch (err: any) {
         this.logger.warn(`getCountries DB error: ${err.message}`);
       }
     }
-    return this.fallbackCountries;
+
+    const source = rawRows ?? this.fallbackCountries;
+    const seen = new Set<string>();
+    const enriched: CountryRef[] = [];
+
+    for (const row of source) {
+      const item = this.enrichCountry(row);
+      if (seen.has(item.code)) continue;
+      seen.add(item.code);
+      enriched.push(item);
+    }
+
+    const sending = this.normalizeCountryCode(query?.sendingCountry);
+    if (!sending) {
+      return enriched;
+    }
+
+    const allowsNational =
+      query?.allowNational === true ||
+      (query?.actionCode?.trim().toUpperCase() === 'KA154-YOU' &&
+        query?.allowNational !== false);
+
+    if (allowsNational) {
+      return enriched;
+    }
+
+    return enriched.filter((c) => c.code !== sending);
   }
 
   async getSectors(): Promise<SectorRef[]> {
