@@ -1,674 +1,1453 @@
 {
-  "project": "ErasmusMobility (CAPPINNO Mobility Nexus)",
-  "version": "1.0.0",
-  "last_updated": "2026-10-01",
-  "status_summary": {
-    "total_packages": 22,
-    "completed_packages_count": 22,
-    "pending_packages_count": 0,
-    "completion_percentage": 100,
-    "completed_phases": [
-      "Phase 1: Temel Kurulum, Okul/Host Onboarding ve Multi-tenant Mimari",
-      "Phase 2: 5 Adımlı Hareketlilik Pipeline, Karar Motoru, KA120 PDF Parser ve KA121/KA122 Başvuru Taslak Sihirbazı",
-      "Hukuki Konsolidasyon: KVKK Aydınlatma Metni, GDPR Privacy Notice ve Tekil Katılım Koşulları & Açık Rıza Beyanı",
-      "PKG-01: İki Rol Odaklı (HOST & BENEFICIARY) Eğitim ve İşbaşı Gözlem Pazar Yeri",
-      "PKG-02: Admin CMS & Dinamik İçerik Yönetim Konsolu",
-      "PKG-03: Okul Destek, Randevu Takibi ve İhtiyaç Koordinasyon Paneli (İlk Yıl 100% Ücretsiz)",
-      "PKG-X-0: Platform Kılavuzunun Ana Sayfadan Ayrılması ve Çift Odaklı Giriş Kapısı (Okul & Host)",
-      "PKG-X-1: Tipografi Hiyerarşisi, Okunabilirlik ve Bilgi Yoğunluğu Sadeleştirmesi (De-cluttering)",
-      "PKG-X-2: Fonksiyonel Renk Kodlaması ve Bölgesel Kontrast Mimarisi (Color-Blocking)",
-      "PKG-X-3: Veriden Bağımsız İnteraktif Süreç Adımları ve Vektörel Rota Görseli",
-      "PKG-L-1: Core i18n Mimarisi, Dinamik HTML lang ve CSS/JS Büyük İ Düzeltmesi",
-      "PKG-L-2: Kamusal Alan, Onboarding, Navigasyon ve Modallar Çift Dilli Tamamlama",
-      "PKG-L-3: Başvuru Taslak Sihirbazı, Pazaryeri ve Yönetici Koordinasyonu Çift Dilli Tamamlama",
-      "PKG-04: Katılımcı Hazırlık Portalı (Öğrenci & Personel LMS)",
-      "PKG-05: Resmi Hareketlilik Evrak İhracı ve Otomasyon Motoru",
-      "PKG-06: Sistem Kalite Metrikleri (QA), Canlıya Alım ve Stabilizasyon",
-      "PKG-IMP-01: Ana Sayfa Kapsam Netleştirmesi, 'Plan your mobility' Ana CTA'sı ve 5 Adımlı Süreç Akışı",
-      "PKG-IMP-02: Güven ve Kapsam: Platform Rolü, Resmi AB/Ulusal Ajans Feragatnamesi (Disclaimer) ve Yasal Metinler",
-      "PKG-IMP-03: Şeffaf Sağlayıcı Eşleştirme Kriterleri, Uygunluk Skoru Kırılımı ve Uyuşmazlık Analizi",
-      "PKG-IMP-04: Çok Adımlı (Multi-Step) Ön Talep Formu ve Gönderim Sonrası Yol Haritası",
-      "PKG-IMP-05: Kapsamlı Sağlayıcı Profilleri, İptal Koşulları ve 5 Boyutlu Performans Değerlendirmesi",
-      "PKG-IMP-06: Ayrıştırılmış Navigasyon Mimarisi, Mobil & Klavye Erişilebilirliği (WCAG) ve İçerik Arşivi",
-      "PKG-IMP-07: Pipeline, Karar Motoru & Taslak Senkronizasyonu ve Dinamik Çıktı Bütünlüğü",
-      "PKG-IMP-08: Uygunluk Kuralları Konsolidasyonu, Senaryo Durum Takibi ve Misafir/Oturum Ayrımı",
-      "PKG-IMP-09: Arayüz Metin İnterpolasyonu, Faaliyet Etiketleri ve Haber Etkileşimi"
-    ],
-    "pending_phases": [],
-    "out_of_scope_operational": [
-      "Avrupa Ev Sahibi (Host) kurumlarla fiziksel temas kurularak veritabanının doldurulması (CAPPINNO iş geliştirme ve ağ operasyonudur)",
-      "Canlıya alım sonrası gerçek kullanıcı AI token/API faturaları (Kullandıkça öde mantığıyla doğrudan CAPPINNO tarafından karşılanacaktır)",
-      "Geçmiş Proje Verileri Entegrasyonu (API) - Avrupa Komisyonu açık API sağlamadığı için Kütüphane altındaki Erasmus Results Widget açık veri çözümüyle karşılanmış olup opsiyoneldir",
-      "Fikri Mülkiyet Devri ve 30 Günlük Ücretsiz Bakım - Proje teslimi ve canlıya alım sonrası garanti sürecidir"
-    ]
-  },
+  "project": "MobilityNexus / ErasmusMobility Platform Expansion",
+  "version": "2.0.0",
+  "source_roadmap": "docs/PLATFORM_EXPANSION_ROADMAP.md",
+  "generated_at": "2026-11-13",
+  "total_packages": 37,
+  "phases": [
+    {
+      "phase_id": "PHASE-1",
+      "name": "Faz 1 - Paket 1 & 2 Çekirdek Altyapısı: Çoklu Sektör, Çift Yönlü Ülke ve Çoklu Rol",
+      "packages": [
+        "PKG-EXP-01",
+        "PKG-EXP-02",
+        "PKG-EXP-03",
+        "PKG-EXP-04",
+        "PKG-EXP-05",
+        "PKG-EXP-06",
+        "PKG-EXP-07",
+        "PKG-EXP-08"
+      ]
+    },
+    {
+      "phase_id": "PHASE-2",
+      "name": "Faz 2 - Paket 1 & 2 Okul Eğitimi (KA122-SCH) ve Yetişkin Eğitimi (KA122-ADU) Formları",
+      "packages": [
+        "PKG-EXP-09",
+        "PKG-EXP-10",
+        "PKG-EXP-11",
+        "PKG-EXP-12"
+      ]
+    },
+    {
+      "phase_id": "PHASE-3",
+      "name": "Faz 3 - Paket 3 Gençlik Programları (KA151-YOU, KA152-YOU, KA153-YOU)",
+      "packages": [
+        "PKG-EXP-13",
+        "PKG-EXP-14",
+        "PKG-EXP-15",
+        "PKG-EXP-16",
+        "PKG-EXP-17"
+      ]
+    },
+    {
+      "phase_id": "PHASE-4",
+      "name": "Faz 4 - Paket 3 Proje Ortağı Arama (Partner Search) ve Talep Havuzu (Demand Pool)",
+      "packages": [
+        "PKG-EXP-18",
+        "PKG-EXP-19",
+        "PKG-EXP-20",
+        "PKG-EXP-21",
+        "PKG-EXP-22"
+      ]
+    },
+    {
+      "phase_id": "PHASE-5",
+      "name": "Faz 5 - Paket 4 Yükseköğretim Staj Ağı (KA131-HED), Gençlik Katılımı (KA154-YOU) ve Karar Motoru",
+      "packages": [
+        "PKG-EXP-23",
+        "PKG-EXP-24",
+        "PKG-EXP-25",
+        "PKG-EXP-26",
+        "PKG-EXP-27",
+        "PKG-EXP-28"
+      ]
+    },
+    {
+      "phase_id": "PHASE-6",
+      "name": "Faz 6 - Kapsam Dışı 5 Program İçin Kütüphane Bilgilendirme Sayfaları ve Doğrulama",
+      "packages": [
+        "PKG-EXP-29",
+        "PKG-EXP-30",
+        "PKG-EXP-31",
+        "PKG-EXP-32"
+      ]
+    },
+    {
+      "phase_id": "PHASE-7",
+      "name": "Faz 7 - Sahte/Sentetik (Dummy/Mock) Verilerin Tamamen Temizlenmesi ve Sadece Gerçek Veri Politikası",
+      "packages": [
+        "PKG-EXP-33",
+        "PKG-EXP-34",
+        "PKG-EXP-35",
+        "PKG-EXP-36",
+        "PKG-EXP-37"
+      ]
+    }
+  ],
   "task_packages": [
     {
-      "package_id": "PKG-01",
+      "package_id": "PKG-EXP-01",
       "status": "COMPLETED",
-      "phase": "3. Ay - Eğitim Pazar Yeri",
-      "title_tr": "Eğitim ve İşbaşı Gözlem Pazar Yeri (Marketplace - İki Rol: HOST & BENEFICIARY)",
-      "title_en": "Training & Job Shadowing Marketplace (Dual Role: HOST & BENEFICIARY)",
-      "priority": "YÜKSEK",
-      "category": "Eğitim & Fırsat Pazar Yeri",
-      "summary_tr": "Okul ve öğretmenlerin Avrupa'daki yapılandırılmış eğitim kurslarını ve işbaşı gözlem (job shadowing) ilanlarını filtreleyip inceleyebildiği, seans seçerek kurumsal başvuru/talep oluşturduğu pazar yeri vitrini.",
-      "database_tables": [
-        "course",
-        "course_session",
-        "course_learning_outcome",
-        "job_shadowing_offer",
-        "marketplace_application"
+      "phase": "Phase 1 - Paket 1 & 2 Çekirdek Altyapısı",
+      "bundle": "Paket 1 & 2 Altyapısı",
+      "title_tr": "Ortak Domain Tiplerinin 5 Sektör, Çift Yönlü Rota ve Çoklu Rol İçin Genişletilmesi",
+      "title_en": "Extend Shared Domain Types for Multi-Sector, Bidirectional Routes and Multi-Role Capabilities",
+      "priority": "KRİTİK",
+      "category": "Ortak Tipler & Mimari",
+      "depends_on": [],
+      "summary_tr": "packages/types/src/index.ts dosyasına SectorCode ('VET' | 'SCH' | 'ADU' | 'YOU' | 'HED'), ActionCode ('KA121-VET' .. 'KA154-YOU'), OrganisationCapability ('SENDING' | 'HOSTING' | 'PARTNER'), MobilityDirection ('TR_TO_EU' | 'EU_TO_TR' | 'EU_TO_EU' | 'NATIONAL') ve sektörel akreditasyon arayüzlerinin eklenmesi.",
+      "database_tables": [],
+      "api_endpoints": [],
+      "target_files": [
+        "packages/types/src/index.ts",
+        "apps/api/src/organisations/dto/",
+        "apps/api/src/hosts/dto/"
       ],
-      "api_endpoints": [
-        "GET /courses - Kurs kataloğu arama, filtreleme (ülke, ISCED alanı, süre, dil)",
-        "GET /courses/:id - Kurs detayları, müfredat ve oturum takvimi",
-        "GET /job-shadowing-offers - İşbaşı gözlem ilanları ve sektör eşleştirmesi",
-        "POST /marketplace/applications - Okul adına seans seçimi ve ön başvuru talebi oluşturma"
-      ],
-      "frontend_components": [
-        "apps/web/app/marketplace/courses/page.tsx (Kurs Kataloğu ve Kartları)",
-        "apps/web/app/marketplace/job-shadowing/page.tsx (İşbaşı Gözlem Havuzu)",
-        "apps/web/components/marketplace/CourseSessionPickerModal.tsx",
-        "apps/web/components/marketplace/ApplicationDrawer.tsx"
+      "subtasks": [
+        "SectorCode ('VET' | 'SCH' | 'ADU' | 'YOU' | 'HED') ve ActionCode birlik tiplerini tanımla.",
+        "OrganisationCapability ('SENDING' | 'HOSTING' | 'PARTNER') ve SectorAccreditationRecord { sector, accreditationCode, status, validUntil?, isConsortiumCoordinator? } tiplerini Organisation ve Host arayüzlerine ekle.",
+        "MobilityDirection ('TR_TO_EU' | 'EU_TO_TR' | 'EU_TO_EU' | 'NATIONAL') tipini tanımla ve MatchHostsRequestDto / HostMatchCandidate DTO'larına sendingCountryCode, receivingCountryCode, targetSector, actionCode alanlarını geriye dönük uyumlu (opsiyonel) olarak ekle.",
+        "Yalnızca VET odaklı olan MobilityGoal birlik tipine SCH, ADU, YOU ve HED faaliyet türlerini (SCHOOL_GROUP_MOBILITY, ADULT_LEARNER_MOBILITY, YOUTH_EXCHANGE, YOUTH_WORKER_TRAINING, YOUTH_PARTICIPATION, HED_TRAINEESHIP_SMP, BIP_SHORT_MOBILITY vb.) ekle."
       ],
       "acceptance_criteria": [
-        "Kullanıcılar ISCED meslek alanına, hedef AB ülkesine ve bütçeye göre kurs filtreleyebilmeli.",
-        "Kurs seanslarının kontenjan durumu (açık/dolu) anlık görülebilmeli.",
-        "Okul koordinatörü katılım talebi oluşturduğunda kurum OID'si ve katılımcı sayısı otomatik bağlanmalı."
+        "packages/types üzerinde tsc --noEmit hatasız çalışır ve mevcut apps/api ile apps/web derlemeleri kırılmaz.",
+        "Bir Organisation tipi aynı anda birden fazla SectorCode ve OrganisationCapability taşıyabilir.",
+        "ActionCode tipi kapsam dahilindeki 11 program kodunun tamamını (KA121/122 VET-SCH-ADU, KA151/152/153/154-YOU, KA131-HED) içerir."
       ]
     },
     {
-      "package_id": "PKG-02",
+      "package_id": "PKG-EXP-02",
       "status": "COMPLETED",
-      "phase": "Yönetim & CMS",
-      "title_tr": "Admin CMS & Dinamik İçerik Yönetim Konsolu",
-      "title_en": "Admin CMS & Dynamic Content Management Console",
-      "priority": "YÜKSEK",
-      "category": "Yönetim ve İçerik Altyapısı",
-      "summary_tr": "Platform yöneticisinin kod bağımlılığı olmadan yeni eğitim kursları, job shadowing kontenjanları ve Kütüphane altına yeni form/rehber belgeleri ekleyip güncelleyebileceği merkezi içerik yönetim ekranı.",
+      "phase": "Phase 1 - Paket 1 & 2 Çekirdek Altyapısı",
+      "bundle": "Paket 1 & 2 Altyapısı",
+      "title_tr": "PostgreSQL Migration 0016: Çoklu Sektör, Sektörel Akreditasyon, Çoklu Rol ve Çift Yönlü Ülke Şeması",
+      "title_en": "PostgreSQL Migration 0016: Multi-Sector, Sectoral Accreditation, Multi-Role and Bidirectional Country Schema",
+      "priority": "KRİTİK",
+      "category": "Veritabanı Şeması",
+      "depends_on": [
+        "PKG-EXP-01"
+      ],
+      "summary_tr": "Mevcut veritabanı tablolarının çoklu sektör, sektörel akreditasyon JSONB yapısı, tek hesapta çoklu rol yetenekleri ve gönderen/ev sahibi ülke çiftlerini saklayabilmesi için geriye dönük uyumlu 0016_multi_sector_roles_and_bidirectional_countries.sql migration dosyasının hazırlanması.",
       "database_tables": [
-        "library_resource",
-        "library_category",
-        "cms_content_revision"
+        "organisations",
+        "hosts",
+        "mobility_inquiries",
+        "sector_ref"
       ],
       "api_endpoints": [
-        "POST /admin/courses - Yeni kurs ve seans tanımı oluşturma",
-        "PUT /admin/courses/:id - Kurs bilgilerini, fiyatını ve öğrenme çıktılarını güncelleme",
-        "DELETE /admin/courses/:id - Kurs veya seansı arşivleme/kaldırma",
-        "POST /admin/library/documents - Kütüphaneye PDF/Word/Excel şablonu yükleme ve yayına alma",
-        "DELETE /admin/library/documents/:id - Kütüphane dokümanını yayından kaldırma"
+        "GET /api/organisations/:id",
+        "PATCH /api/organisations/:id",
+        "POST /api/hosts/register"
       ],
-      "frontend_components": [
-        "apps/web/app/admin/content-manager/page.tsx (Admin CMS Ana Paneli)",
-        "apps/web/components/admin/cms/CourseEditorModal.tsx",
-        "apps/web/components/admin/cms/DocumentUploadModal.tsx",
-        "apps/web/components/admin/cms/CategoryTagManager.tsx"
+      "target_files": [
+        "packages/database/migrations/0016_multi_sector_roles_and_bidirectional_countries.sql",
+        "apps/api/src/organisations/organisations.service.ts",
+        "apps/api/src/hosts/hosts.service.ts"
+      ],
+      "subtasks": [
+        "organisations tablosuna sectors TEXT[] DEFAULT ARRAY['VET'], capabilities TEXT[] DEFAULT ARRAY['SENDING'], sector_accreditations JSONB DEFAULT '{}' sütunlarını ekle.",
+        "hosts tablosuna supported_sectors TEXT[] DEFAULT ARRAY['VET'], supported_actions TEXT[] DEFAULT ARRAY['KA121-VET','KA122-VET'], capabilities TEXT[] DEFAULT ARRAY['HOSTING'] sütunlarını ekle.",
+        "mobility_inquiries tablosuna sector_code VARCHAR(10) DEFAULT 'VET', action_code VARCHAR(20), sending_country_code VARCHAR(5) DEFAULT 'TR', receiving_country_code VARCHAR(5) sütunlarını ekle ve GIN/B-Tree indeksler tanımla.",
+        "Mevcut satırların yeni sütunlara backfill (accreditation_status = 'YES' olanları sector_accreditations.VET'e aktarma) sorgusunu idempotent şekilde ekle."
       ],
       "acceptance_criteria": [
-        "Yalnızca Platform Admin rolündeki kullanıcılar bu yönetim araçlarına erişebilmeli.",
-        "Eklenen yeni bir kurs anında /marketplace ekranında listelenebilmeli.",
-        "Yüklenen yeni bir kılavuz veya resmi şablon anında /library sayfasında indirilebilir olmalı."
+        "0016_multi_sector_roles_and_bidirectional_countries.sql migration dosyası boş ve mevcut veritabanlarında hatasız ve idempotent çalışır.",
+        "Mevcut VET kurum ve ilan verileri veri kaybı olmadan yeni sütunlara aktarılır.",
+        "organisations.service.ts ve hosts.service.ts yeni sütunları okuyup güncelleyebilir."
       ]
     },
     {
-      "package_id": "PKG-03",
+      "package_id": "PKG-EXP-03",
       "status": "COMPLETED",
-      "phase": "3. Ay - Okul Destek ve Koordinasyon Masası",
-      "title_tr": "Okul Destek, Randevu Takibi ve İhtiyaç Koordinasyon Paneli (İlk Yıl 100% Ücretsiz)",
-      "title_en": "School Support, Inquiry Tracking & Need Coordination Console (100% Free First Year)",
+      "phase": "Phase 1 - Paket 1 & 2 Çekirdek Altyapısı",
+      "bundle": "Paket 1 & 2 Altyapısı",
+      "title_tr": "Uluslararası Çift Yönlü Ülke Referans ve Rota Uygunluk Motoru",
+      "title_en": "International Bidirectional Country Reference and Route Eligibility Engine",
+      "priority": "KRİTİK",
+      "category": "Ülke & Coğrafi Altyapı",
+      "depends_on": [
+        "PKG-EXP-01"
+      ],
+      "summary_tr": "apps/web/lib/countries.ts içindeki sabit 'TR hariç tüm ülkeler host olabilir' varsayımının kaldırılması; TR -> AB, AB -> TR, AB -> AB ve ulusal (KA154) akışları için dinamik hedef ülke ve rota yönü üreten referans fonksiyonlarının kurulması.",
+      "database_tables": [
+        "country_ref"
+      ],
+      "api_endpoints": [
+        "GET /api/reference/countries"
+      ],
+      "target_files": [
+        "apps/web/lib/countries.ts",
+        "apps/api/src/reference/reference.service.ts",
+        "apps/api/src/reference/reference.controller.ts"
+      ],
+      "subtasks": [
+        "ERASMUS_COUNTRIES içindeki her ülke için programmeCountryGroup ('EU27' | 'ASSOCIATED_THIRD' | 'PARTNER_REGION'), grantGroup (1 | 2 | 3) ve isEuMember bilgilerini doğrula.",
+        "Sabit TR dışlaması yerine getEligibleReceivingCountries(sendingCountryCode, actionCode, options) fonksiyonunu yaz: sendingCountryCode !== code kuralıyla TR'den AB'ye, AB'den TR'ye ve AB'den AB'ye seçimleri destekle; KA154 Ulusal modunda gönderen ülkenin kendisine izin ver.",
+        "resolveMobilityDirection(sendingCountryCode, receivingCountryCode) yardımcısını ekleyerek 'TR_TO_EU', 'EU_TO_TR', 'EU_TO_EU' veya 'NATIONAL' etiketini hesapla.",
+        "apps/api/src/reference/reference.service.ts içinde query parametresiyle sendingCountry ve actionCode alanlarını kabul eden referans filtrelemeyi ekle."
+      ],
+      "acceptance_criteria": [
+        "Gönderen ülke DE seçildiğinde Türkiye (TR) ev sahibi/hedef ülkeler listesinde bayrağı ve adı ile seçilebilir görünür.",
+        "Gönderen ülke FR, hedef ülke ES seçildiğinde rota tipi 'EU_TO_EU' olarak tespit edilir.",
+        "Geriye dönük uyumluluk için mevcut ERASMUS_HOSTING_COUNTRIES referansını kullanan eski bileşenler kırılmaz."
+      ]
+    },
+    {
+      "package_id": "PKG-EXP-04",
+      "status": "COMPLETED",
+      "phase": "Phase 1 - Paket 1 & 2 Çekirdek Altyapısı",
+      "bundle": "Paket 1 & 2 Altyapısı",
+      "title_tr": "Eşleştirme Motorunun Çift Yönlü Rotalar ve 5 Sektör İçin Güncellenmesi",
+      "title_en": "Upgrade Matching Engine for Bidirectional Routes and All 5 Erasmus+ Sectors",
+      "priority": "KRİTİK",
+      "category": "Eşleştirme Motoru",
+      "depends_on": [
+        "PKG-EXP-02",
+        "PKG-EXP-03"
+      ],
+      "summary_tr": "Hem frontend resilient matching engine (apps/web/lib/matching-engine.ts) hem backend (apps/api/src/hosts/matching.controller.ts & hosts.service.ts) üzerinde sert filtrelerin ve skorlama mantığının gönderen/ev sahibi ülke çiftine, 5 sektöre (VET/SCH/ADU/YOU/HED) ve eylem türlerine göre çalışacak şekilde güncellenmesi.",
+      "database_tables": [
+        "hosts"
+      ],
+      "api_endpoints": [
+        "POST /api/hosts/match",
+        "POST /api/hosts/evaluate-criteria"
+      ],
+      "target_files": [
+        "apps/web/lib/matching-engine.ts",
+        "apps/api/src/hosts/hosts.service.ts",
+        "apps/api/src/hosts/matching.controller.ts"
+      ],
+      "subtasks": [
+        "ClientHostRecord arayüzüne supportedSectors, supportedActions, capabilities ve countryCode eşleştirme alanlarını ekle.",
+        "Sert filtre 1 (Ülke filtresi) içine bidirectional routing ekle: aday kurumun countryCode değeri hedef ülke(ler) ile eşleşmeli ve gönderen ülkenin kendisine eşit olmamalıdır (KA154 ulusal hariç).",
+        "Sert filtre 2 (Sektör ve Eylem filtresi): Seçilen targetSector ('VET' | 'SCH' | 'ADU' | 'YOU' | 'HED') ve actionCode ile ev sahibi kurumun supportedSectors / supportedActions kesişimini kontrol et.",
+        "Two-tier scoring fonksiyonunda sectorMatch, actionMatch ve bidirectionalExperience ('AB->TR' veya 'AB->AB' tecrübesi) ağırlıklarını dengele; seven-criteria tanı çıktısını (SevenCriteriaDiagnostics) sektöre uyumlu mesajlarla üret."
+      ],
+      "acceptance_criteria": [
+        "Türkiye'deki bir HOSTING rolündeki kurum, Almanya'daki bir gönderici okul için yapılan eşleştirme aramasında üst sıralarda listelenir.",
+        "SCH veya ADU sektörü seçildiğinde yalnızca ilgili sektörü destekleyen ev sahibi kurumlar eşleşir.",
+        "Backend API ve frontend client-side matching engine aynı filtre kriterleri için birebir tutarlı sonuç döner."
+      ]
+    },
+    {
+      "package_id": "PKG-EXP-05",
+      "status": "COMPLETED",
+      "phase": "Phase 1 - Paket 1 & 2 Çekirdek Altyapısı",
+      "bundle": "Paket 1 & 2 Altyapısı",
+      "title_tr": "Kurumsal Onboarding Akışında Çoklu Rol ve Sektörel Akreditasyon Seçicisi",
+      "title_en": "Multi-Role and Sectoral Accreditation Selector in Institutional Onboarding",
+      "priority": "YÜKSEK",
+      "category": "Onboarding & Kayıt",
+      "depends_on": [
+        "PKG-EXP-01",
+        "PKG-EXP-03"
+      ],
+      "summary_tr": "apps/web/app/onboarding/page.tsx üzerinde katı 'Sadece Okul / Sadece Host' ayrımının çoklu yetenek seçimine dönüştürülmesi; kurumların kayıt sırasında birden fazla rol (Gönderici, Ev Sahibi, Proje Ortağı), ülke ve sektörel akreditasyon (KA120-VET/SCH/ADU, KA150-YOU, ECHE) girebilmesi.",
+      "database_tables": [
+        "organisations",
+        "hosts"
+      ],
+      "api_endpoints": [
+        "POST /api/organisations",
+        "POST /api/hosts/register"
+      ],
+      "target_files": [
+        "apps/web/app/onboarding/page.tsx",
+        "apps/web/lib/organisations-db.ts",
+        "apps/web/app/api/organisations/route.ts"
+      ],
+      "subtasks": [
+        "Onboarding adım 1'e ülke seçicisi (TR + 27 AB + diğer program ülkeleri) ekle; kurum ülkesine göre MEB okul arama widget'ını yalnızca TR okulları için opsiyonel yardımcı olarak sun.",
+        "Çoklu Rol Seçim Kartı ekle: Gönderici (SENDING), Ev Sahibi (HOSTING), Proje Ortağı (PARTNER) seçeneklerini çoklu checkbox kartları olarak tasarla.",
+        "Çoklu Sektör Seçicisi (VET, SCH, ADU, YOU, HED) ve her seçili sektör için dinamik Akreditasyon/Beyanname giriş alanı (örn. KA120-VET kodu, KA120-SCH kodu, KA150-YOU veya Üniversite ECHE numarası) oluştur.",
+        "Kayıt payload'ını hem yerel store (organisations-db.ts) hem backend API'ye capabilities, sectors ve sectorAccreditations ile gönder."
+      ],
+      "acceptance_criteria": [
+        "Bir kurum onboarding sırasında tek seferde hem 'Gönderici' hem 'Ev Sahibi' hem 'Proje Ortağı' rollerini seçerek kaydolabilir.",
+        "Avrupa ülkesinden (örn. İspanya) bir kurum TR dışı onboarding akışını tamamladığında sistemde geçerli ülke kodu ile kaydedilir.",
+        "Sektör bazlı akreditasyon kodları kurum ayarlarında ayrı ayrı saklanır."
+      ]
+    },
+    {
+      "package_id": "PKG-EXP-06",
+      "status": "COMPLETED",
+      "phase": "Phase 1 - Paket 1 & 2 Çekirdek Altyapısı",
+      "bundle": "Paket 1 & 2 Altyapısı",
+      "title_tr": "Kurum Profili ve Dashboard Üzerinde Çoklu Rol ve Sektör Yönetim Paneli",
+      "title_en": "Multi-Role and Multi-Sector Management Panel in Organisation Profile & Dashboard",
+      "priority": "YÜKSEK",
+      "category": "Kurumsal Profil & Yetkilendirme",
+      "depends_on": [
+        "PKG-EXP-05"
+      ],
+      "summary_tr": "Mevcut kurumların tek bir hesap üzerinden sonradan yeni roller (Gönderici + Ev Sahibi + Proje Ortağı), sektörler ve akreditasyon bilgileri ekleyip güncelleyebilmesi için profil ve dashboard görünümünün yenilenmesi.",
+      "database_tables": [
+        "organisations",
+        "hosts"
+      ],
+      "api_endpoints": [
+        "PATCH /api/organisations/:id"
+      ],
+      "target_files": [
+        "apps/web/app/profile/page.tsx",
+        "apps/web/components/gateway/SchoolProfileCard.tsx",
+        "apps/web/components/layout/AppHeader.tsx"
+      ],
+      "subtasks": [
+        "apps/web/app/profile/page.tsx içine 'Kurumsal Roller & Yetenekler (SENDING / HOSTING / PARTNER)' ve 'Faaliyet Sektörleri & Akreditasyonlar' düzenleme sekmesi ekle.",
+        "Rol toggle değiştiğinde ilgili dashboard modüllerini (Gönderici Pipeline, Ev Sahibi İlan/Başvuru Yönetimi, Proje Ortağı İlanları) aynı oturum içinde ayrı hesap açmaya gerek kalmadan görünür yap.",
+        "Ev Sahibi (HOSTING) rolü sonradan aktif edilen bir kurum için eksik kalan host profil alanlarını (kapasite, konaklama, yaş sınırı, sektörler) tamamlama sihirbazı sun.",
+        "AppHeader ve profil rozetlerinde kurumun sahip olduğu aktif roller ve sektör etiketlerini görsel rozetlerle göster."
+      ],
+      "acceptance_criteria": [
+        "Daha önce yalnızca Gönderici olan bir okul hesap değiştirmeden profil sayfasından 'Ev Sahibi' veya 'Proje Ortağı' rolünü aktifleştirebilir.",
+        "Sektör akreditasyon listesine yeni bir sektör eklendiğinde KA121 formunda seçilebilir hale gelir.",
+        "Değişiklikler sayfa yenilendiğinde veritabanı/yerel store üzerinden kalıcıdır."
+      ]
+    },
+    {
+      "package_id": "PKG-EXP-07",
+      "status": "COMPLETED",
+      "phase": "Phase 1 - Paket 1 & 2 Çekirdek Altyapısı",
+      "bundle": "Paket 1 & 2 Altyapısı",
+      "title_tr": "KA121 Akreditasyon Formlarında Sektör Seçicisi (KA121-VET, KA121-SCH, KA121-ADU)",
+      "title_en": "Sector Selector for KA121 Accredited Grant Request Forms (VET, SCH, ADU)",
+      "priority": "YÜKSEK",
+      "category": "Başvuru Formları (KA121)",
+      "depends_on": [
+        "PKG-EXP-01",
+        "PKG-EXP-06"
+      ],
+      "summary_tr": "Mevcut yalnızca KA121-VET varsayımıyla çalışan yıllık bütçe talep taslağının, kurumun akredite olduğu sektöre göre KA121-VET, KA121-SCH veya KA121-ADU şemasına dinamik uyarlanması.",
+      "database_tables": [
+        "mobility_dossiers"
+      ],
+      "api_endpoints": [
+        "POST /api/dossiers",
+        "PATCH /api/dossiers/:id"
+      ],
+      "target_files": [
+        "apps/web/lib/application-draft-schema.ts",
+        "apps/web/components/application-draft/DraftSummaryCard.tsx",
+        "apps/web/components/application-draft/Ka120ImportPreviewModal.tsx"
+      ],
+      "subtasks": [
+        "ApplicationDraftContext arayüzüne sectorCode ('VET' | 'SCH' | 'ADU') ve actionCode ('KA121-VET' | 'KA121-SCH' | 'KA121-ADU') alanlarını ekle.",
+        "KA121 form başında kurumun sahip olduğu akredite sektörlerden seçim yapılabilen 'Akredite Sektör Seçicisi' bileşenini tasarla.",
+        "Seçilen sektöre göre faaliyet türü seçeneklerini filtrele: VET için staj/beceri yarışmaları, SCH için okul öğrencisi grup/bireysel hareketliliği ve öğretmen görevlendirmeleri, ADU için yetişkin öğrenici ve personel hareketlilikleri.",
+        "Ka120ImportPreviewModal ve DraftSummaryCard bileşenlerinin sektör kodunu başlıkta ve JSON dışa aktarımında göstermesini sağla."
+      ],
+      "acceptance_criteria": [
+        "Hem KA120-VET hem KA120-SCH akreditasyonuna sahip bir kurum KA121 formu içinde sektör seçtiğinde faaliyet ve hedef kitle alanları seçilen sektöre göre değişir.",
+        "Oluşturulan dossier çıktısında seçilen actionCode (örn. KA121-SCH) açıkça kaydedilir.",
+        "KA121-VET için mevcut hiçbir soru veya alan geriye dönük bozulmaz."
+      ]
+    },
+    {
+      "package_id": "PKG-EXP-08",
+      "status": "COMPLETED",
+      "phase": "Phase 1 - Paket 1 & 2 Çekirdek Altyapısı",
+      "bundle": "Paket 1 & 2 Altyapısı",
+      "title_tr": "Ana Sayfa, Kurum Rehberi ve Pazar Yeri Vitrinlerinin 5 Sektör ve Çift Yönlü Rotalar İçin Revizyonu",
+      "title_en": "Revise Homepage, Directory and Marketplace Showcases for 5 Sectors and Bidirectional Routes",
+      "priority": "YÜKSEK",
+      "category": "Vitrin & UI Revizyonu",
+      "depends_on": [
+        "PKG-EXP-03",
+        "PKG-EXP-04",
+        "PKG-EXP-05"
+      ],
+      "summary_tr": "Ana sayfa, Kurum Rehberi (/directory), Pazar Yeri (/marketplace) ve Programlar modalındaki yalnızca 'Meslek Liseleri ve AB Hostları (TR -> AB)' odaklı metin ve filtrelerin çok sektörlü (VET, SCH, ADU, YOU, HED), çift yönlü ve çoklu rollü ekosistemi yansıtacak şekilde güncellenmesi.",
+      "database_tables": [],
+      "api_endpoints": [
+        "GET /api/hosts",
+        "GET /api/marketplace"
+      ],
+      "target_files": [
+        "apps/web/app/page.tsx",
+        "apps/web/app/directory/page.tsx",
+        "apps/web/app/marketplace/page.tsx",
+        "apps/web/components/ui/ProgrammesModal.tsx",
+        "apps/web/components/gateway/HowItWorksProcessSection.tsx"
+      ],
+      "subtasks": [
+        "Ana sayfa hero, Programlar vitrini ve 'Nasıl Çalışır' adımlarını VET + Okul + Yetişkin + Gençlik + Yükseköğretim (KA131 Staj) kapsayacak şekilde güncelle.",
+        "/directory filtresine Sektör (VET/SCH/ADU/YOU/HED), Rol (Gönderici/Ev Sahibi/Proje Ortağı) ve Ülke Yönü (TR <-> AB <-> AB) filtreleri ekle.",
+        "/marketplace sayfasına sektör ve eylem kodu bazlı sekmeler/rozetler ekleyerek kurs, job shadowing, gençlik ve staj ilanlarını ayrıştır.",
+        "Kurum kartlarında tek hesapta birden fazla rol varsa ('Gönderici • Ev Sahibi • Proje Ortağı') bunları rozetler halinde göster."
+      ],
+      "acceptance_criteria": [
+        "Ana sayfa ve vitrinlerde yalnızca meslek lisesi / VET ile sınırlayan ifadeler yerine %95 KA1 kapsayan çok sektörlü konumlandırma yer alır.",
+        "/directory ve /marketplace üzerinde sektör, rol ve ülke yönü filtreleri çalışır.",
+        "Tasarım dili Erasmus+ kurumsal paletine ve .agents/skills/design/SKILL.md kurallarına uyar."
+      ]
+    },
+    {
+      "package_id": "PKG-EXP-09",
+      "status": "COMPLETED",
+      "phase": "Phase 2 - KA122-SCH ve KA122-ADU Formları",
+      "bundle": "Paket 1 & 2 Altyapısı",
+      "title_tr": "KA122-SCH (Okul Eğitimi Kısa Dönemli Projeler) Veri Şeması ve Karar Matrisi",
+      "title_en": "KA122-SCH (Short-Term School Education Mobility) Schema and Decision Matrix",
+      "priority": "YÜKSEK",
+      "category": "Okul Eğitimi (SCH)",
+      "depends_on": [
+        "PKG-EXP-01",
+        "PKG-EXP-07"
+      ],
+      "summary_tr": "Akredite olmayan anaokulları, ilkokullar, ortaokullar ve genel liseler için KA122-SCH kısa dönemli hareketlilik başvuru soru şeması, faaliyet süre/katılımcı kuralları ve kalite matrisinin oluşturulması.",
+      "database_tables": [
+        "mobility_dossiers"
+      ],
+      "api_endpoints": [],
+      "target_files": [
+        "apps/web/lib/application-draft-schema.ts",
+        "apps/web/lib/constants.ts"
+      ],
+      "subtasks": [
+        "KA122-SCH kurumsal profil alanlarını tanımla: okul kademesi (Okul Öncesi / İlkokul / Ortaokul / Genel Lise / Özel Eğitim), öğrenci sayısı, öğretmen sayısı ve önceki KA122-SCH proje geçmişi (5 yılda maks. 3 proje limiti).",
+        "KA122-SCH faaliyet türleri şemasını ekle: Personel için JOB_SHADOWING (2-60 gün), STAFF_COURSES (2-30 gün, 10 gün tavan bütçe uyarısı), TEACHING_ASSIGNMENT (2-365 gün); Öğrenciler için SCHOOL_GROUP_MOBILITY (2-30 gün, min. 2 öğrenci) ve SHORT_TERM_PUPIL_MOBILITY (10-29 gün) / LONG_TERM_PUPIL_MOBILITY (30-365 gün).",
+        "Okul Eğitimi ihtiyaç analizi ve pedagojik hedefler (müfredat yenileme, yabancı dil, kapsayıcılık, erken okul terki önleme, STEM/dijital eğitim) kontrol listelerini ekle.",
+        "Öğrenci hareketlilikleri için veli onayı, refakatçi öğretmen oranı ve okul-aile güvenlik/konaklama (ev sahibi aile veya yurt) alanlarını tanımla."
+      ],
+      "acceptance_criteria": [
+        "KA122-SCH şeması resmi Erasmus+ Program Rehberi SCH faaliyet türleri ve süre sınırlarıyla uyumludur.",
+        "TypeScript tipleri application-draft-schema.ts üzerinden dışa aktarılır ve test edilebilir.",
+        "Refakatçi ve reşit olmayan öğrenci güvenlik alanları KA122-SCH öğrenci faaliyetlerinde zorunlu tutulur."
+      ]
+    },
+    {
+      "package_id": "PKG-EXP-10",
+      "status": "COMPLETED",
+      "phase": "Phase 2 - KA122-SCH ve KA122-ADU Formları",
+      "bundle": "Paket 1 & 2 Altyapısı",
+      "title_tr": "KA122-SCH Başvuru Taslağı Form UI Bileşenleri ve AI Anlatı Üretimi",
+      "title_en": "KA122-SCH Application Draft Form UI Sections and AI Narrative Generation",
+      "priority": "YÜKSEK",
+      "category": "Okul Eğitimi (SCH)",
+      "depends_on": [
+        "PKG-EXP-09"
+      ],
+      "summary_tr": "KA122-SCH için adım adım başvuru taslağı form bileşenlerinin oluşturulması ve generate-draft-narrative API rotasının Okul Eğitimi pedagojik bağlamında resmi taslak metin üretecek şekilde güncellenmesi.",
+      "database_tables": [],
+      "api_endpoints": [
+        "POST /api/generate-draft-narrative"
+      ],
+      "target_files": [
+        "apps/web/components/application-draft/sections/",
+        "apps/web/app/api/generate-draft-narrative/route.ts",
+        "apps/web/lib/application-draft-demo-presets.ts"
+      ],
+      "subtasks": [
+        "Okul Eğitimi (KA122-SCH) form sekmesi ve dinamik faaliyet ekleme UI kartlarını oluştur (Personel İşbaşı Gözlem / Kurs / Öğrenci Grup Hareketliliği seçici).",
+        "Öğretmen kursları için maksimum 10 gün kurs harcı / 20 gün kurs ücreti bütçe uyarısını form içinde canlı göster.",
+        "POST /api/generate-draft-narrative uç noktasında sectorCode === 'SCH' geldiğinde okul kademesi, öğrenci yaşı ve müfredat hedeflerine özgü resmi KA122-SCH anlatı şablonunu (TR/EN) üret.",
+        "Okul Eğitimi örnek boş şablon preset yapısını ekle (uydurma gerçek kurum ismi olmadan yapısal kılavuz açıklamaları)."
+      ],
+      "acceptance_criteria": [
+        "Kullanıcı KA122-SCH seçip okul kademesini ve faaliyetlerini girerek tam başvuru taslağı ve PDF/JSON çıktısı alabilir.",
+        "AI anlatı üretici endpoint SCH sektörüne özgü eğitim terminolojisini kullanarak yanıt üretir.",
+        "npx tsc --noEmit hatasız geçer."
+      ]
+    },
+    {
+      "package_id": "PKG-EXP-11",
+      "status": "COMPLETED",
+      "phase": "Phase 2 - KA122-SCH ve KA122-ADU Formları",
+      "bundle": "Paket 1 & 2 Altyapısı",
+      "title_tr": "KA122-ADU (Yetişkin Eğitimi Kısa Dönemli Projeler) Veri Şeması ve Karar Matrisi",
+      "title_en": "KA122-ADU (Short-Term Adult Education Mobility) Schema and Decision Matrix",
+      "priority": "YÜKSEK",
+      "category": "Yetişkin Eğitimi (ADU)",
+      "depends_on": [
+        "PKG-EXP-01",
+        "PKG-EXP-07"
+      ],
+      "summary_tr": "Halk eğitimi merkezleri, olgunlaşma enstitüleri, belediye akademileri ve yetişkin eğitimi veren STK'lar için KA122-ADU kısa dönemli proje başvuru veri şemasının ve karar matrisinin oluşturulması.",
+      "database_tables": [
+        "mobility_dossiers"
+      ],
+      "api_endpoints": [],
+      "target_files": [
+        "apps/web/lib/application-draft-schema.ts",
+        "apps/web/lib/constants.ts"
+      ],
+      "subtasks": [
+        "KA122-ADU kurumsal profil alanlarını tanımla: kurum tipi (Halk Eğitimi Merkezi / Olgunlaşma Enstitüsü / STK / Belediye / Akademi), yetişkin öğrenici profili (imkânı kısıtlı yetişkinler, temel beceri ihtiyacı, dijital okuryazarlık, göçmen/kapsayıcılık grupları) ve örgün olmayan eğitim tecrübesi.",
+        "KA122-ADU faaliyet türlerini tanımla: Personel için JOB_SHADOWING (2-60 gün), STAFF_COURSES (2-30 gün), TEACHING_TRAINING_ASSIGNMENT (2-365 gün); Yetişkin Öğreniciler için ADULT_GROUP_MOBILITY (2-30 gün, en az 2 öğrenici) ve ADULT_INDIVIDUAL_MOBILITY (2-30 gün, temel beceriler/imkânı kısıtlı yetişkin vurgusu).",
+        "Yetişkin öğrenicilere refakatçi (accompanying persons) gerekliliği ve yerel yaşam boyu öğrenme yaygınlaştırma ölçütlerini ekle."
+      ],
+      "acceptance_criteria": [
+        "KA122-ADU şeması hem yetişkin eğitimi personelini hem de yetişkin öğrenici hareketliliklerini kapsar.",
+        "Yetişkin öğrenici hareketliliğinde kapsayıcılık / düşük temel beceri gerekçe alanı zorunlu doğrulamaya tabi olur.",
+        "KA122-VET ve KA122-SCH şemalarıyla tek çatı altında ayrıştırılmış şekilde çalışır."
+      ]
+    },
+    {
+      "package_id": "PKG-EXP-12",
+      "status": "COMPLETED",
+      "phase": "Phase 2 - KA122-SCH ve KA122-ADU Formları",
+      "bundle": "Paket 1 & 2 Altyapısı",
+      "title_tr": "KA122-ADU Form UI Bileşenleri ve Pazar Yeri Kartlarının SCH/ADU Uyumluluğu",
+      "title_en": "KA122-ADU Form UI Sections and Marketplace Cards Compatibility for SCH/ADU",
+      "priority": "YÜKSEK",
+      "category": "Yetişkin & Okul Eğitimi UI",
+      "depends_on": [
+        "PKG-EXP-10",
+        "PKG-EXP-11"
+      ],
+      "summary_tr": "KA122-ADU başvuru formu UI bileşenlerinin geliştirilmesi ve Pazar Yeri (/marketplace) ile ev sahibi ilan oluşturma modallarının SCH ve ADU kurs/job-shadowing/öğrenici programlarını desteklemesi.",
+      "database_tables": [
+        "marketplace_courses",
+        "marketplace_job_shadowings"
+      ],
+      "api_endpoints": [
+        "POST /api/generate-draft-narrative",
+        "POST /api/marketplace"
+      ],
+      "target_files": [
+        "apps/web/components/application-draft/sections/",
+        "apps/web/components/marketplace/CourseCard.tsx",
+        "apps/web/components/marketplace/JobShadowingCard.tsx",
+        "apps/web/components/marketplace/HostCreateCourseModal.tsx",
+        "apps/web/components/marketplace/HostCreateJobShadowingModal.tsx"
+      ],
+      "subtasks": [
+        "KA122-ADU başvuru taslağı UI bölümlerini (yetişkin öğrenici profili, personel eğitimi ve kapsayıcılık destekleri) ve AI anlatı prompt'unu ekle.",
+        "HostCreateCourseModal ve HostCreateJobShadowingModal formlarına Hedef Sektör çoklu seçicisi (VET, SCH, ADU) ekle.",
+        "CourseCard ve JobShadowingCard bileşenlerinde desteklenen sektör rozetlerini (VET / Okul Eğitimi / Yetişkin Eğitimi) ve uygun eylem kodlarını (KA121/KA122-SCH, ADU) göster."
+      ],
+      "acceptance_criteria": [
+        "Ev sahibi kurumlar 'Okul Eğitimi Öğretmen Kursu' veya 'Halk Eğitim İşbaşı Gözlem' ilanı oluşturabilir.",
+        "KA122-ADU başvuru formu tüm adımlarıyla doldurulup özet kartına yansıtılabilir."
+      ]
+    },
+    {
+      "package_id": "PKG-EXP-13",
+      "status": "COMPLETED",
+      "phase": "Phase 3 - Gençlik Programları (KA151/152/153)",
+      "bundle": "Paket 3 Gençlik & Ağ Modülleri",
+      "title_tr": "PostgreSQL Migration 0017: Gençlik Programları (KA151, KA152, KA153) Veri Şeması",
+      "title_en": "PostgreSQL Migration 0017: Youth Mobility Programmes (KA151, KA152, KA153) Schema",
+      "priority": "YÜKSEK",
+      "category": "Gençlik (YOU) Veritabanı",
+      "depends_on": [
+        "PKG-EXP-02"
+      ],
+      "summary_tr": "Gençlik akreditasyonu (KA150-YOU/KA151-YOU), Gençlik Değişimleri (KA152-YOU), Gençlik Çalışanlarının Hareketliliği (KA153-YOU), Hazırlık Ziyareti (APV) ve Youthpass kayıtları için veritabanı tablolarının oluşturulması.",
+      "database_tables": [
+        "youth_accreditations",
+        "youth_mobility_projects",
+        "youth_apv_plans",
+        "youthpass_templates"
+      ],
+      "api_endpoints": [],
+      "target_files": [
+        "packages/database/migrations/0017_youth_mobility_and_accreditation.sql",
+        "packages/types/src/index.ts"
+      ],
+      "subtasks": [
+        "youth_accreditations tablosunu oluştur (organisation_id, accreditation_code, target_age_range, annual_youth_quota, inclusion_target_percent, youthpass_enabled).",
+        "youth_mobility_projects tablosunu oluştur (action_code 'KA151-YOU'|'KA152-YOU'|'KA153-YOU', theme, min_age, max_age, participant_count, group_leader_count, start_date, end_date, duration_days, has_apv, partner_countries JSONB).",
+        "youth_apv_plans (hazırlık ziyareti katılımcı ve tarihleri) ve youthpass_templates (8 Temel Yetkinlik eşleştirmesi) tablolarını tanımla.",
+        "Gençlik domain tiplerini packages/types/src/index.ts içine ekle."
+      ],
+      "acceptance_criteria": [
+        "0017_youth_mobility_and_accreditation.sql hatasız çalışır ve foreign key ilişkileri kurulur.",
+        "KA151, KA152 ve KA153 projeleri ortak tabloda action_code ayrımı ile sorgulanabilir."
+      ]
+    },
+    {
+      "package_id": "PKG-EXP-14",
+      "status": "COMPLETED",
+      "phase": "Phase 3 - Gençlik Programları (KA151/152/153)",
+      "bundle": "Paket 3 Gençlik & Ağ Modülleri",
+      "title_tr": "KA151-YOU Akredite Gençlik Kuruluşu Alanları ve Youthpass Hazırlık Modülü",
+      "title_en": "KA151-YOU Accredited Youth Organisation Fields and Youthpass Preparation Module",
+      "priority": "YÜKSEK",
+      "category": "Gençlik (YOU)",
+      "depends_on": [
+        "PKG-EXP-13",
+        "PKG-EXP-06"
+      ],
+      "summary_tr": "KA150-YOU akreditasyonuna sahip belediyeler, gençlik dernekleri ve merkezleri için yıllık KA151-YOU bütçe/faaliyet planlama alanlarının, imkânı kısıtlı gençler kotasının ve Youthpass yetkinlik şablonunun oluşturulması.",
+      "database_tables": [
+        "youth_accreditations",
+        "youthpass_templates"
+      ],
+      "api_endpoints": [
+        "POST /api/dossiers",
+        "GET /api/organisations/:id"
+      ],
+      "target_files": [
+        "apps/web/lib/application-draft-schema.ts",
+        "apps/web/components/application-draft/sections/",
+        "apps/web/components/export/"
+      ],
+      "subtasks": [
+        "KA151-YOU başvuru şemasını ekle: Gençlik Akreditasyon Numarası, faaliyet türü dağılımı (Gençlik Değişimi + Gençlik Çalışanı Hareketliliği + İmkânı Kısıtlı Gençlere Yönelik Destek + APV).",
+        "13-30 yaş hedef grup dağılımı ve imkânı kısıtlı gençler (fewer opportunities) katılımcı oran/bütçe destek alanlarını tanımla.",
+        "Youthpass 8 Anahtar Yetkinlik (Çokdillilik, Dijital, Kişisel/Sosyal, Vatandaşlık, Girişimcilik vb.) tanımlama ve yaygın eğitim yöntemleri bileşenini ekle."
+      ],
+      "acceptance_criteria": [
+        "KA150-YOU akredite kurumlar yıllık KA151-YOU faaliyet ve Youthpass taslağı oluşturabilir.",
+        "Kurumun gönderen/ev sahibi olması fark etmeksizin KA151 alanları profildeki akreditasyonla senkron çalışır."
+      ]
+    },
+    {
+      "package_id": "PKG-EXP-15",
+      "status": "COMPLETED",
+      "phase": "Phase 3 - Gençlik Programları (KA151/152/153)",
+      "bundle": "Paket 3 Gençlik & Ağ Modülleri",
+      "title_tr": "KA152-YOU (Gençlik Değişimleri: 13-30 Yaş) Başvuru, Grup Lideri ve APV Akışı",
+      "title_en": "KA152-YOU (Youth Exchanges: Ages 13-30) Application, Group Leader and APV Workflow",
+      "priority": "KRİTİK",
+      "category": "Gençlik (YOU)",
+      "depends_on": [
+        "PKG-EXP-13"
+      ],
+      "summary_tr": "13-30 yaş gençlik grupları için KA152-YOU Gençlik Değişimleri başvuru ve uluslararası grup eşleştirme akışının kurulması (5-21 gün süre, 16-60 katılımcı, en az 2 ülke, 18+ grup lideri ve opsiyonel APV).",
+      "database_tables": [
+        "youth_mobility_projects",
+        "youth_apv_plans"
+      ],
+      "api_endpoints": [
+        "POST /api/dossiers",
+        "POST /api/inquiries"
+      ],
+      "target_files": [
+        "apps/web/lib/application-draft-schema.ts",
+        "apps/web/components/application-draft/sections/",
+        "apps/web/app/api/generate-draft-narrative/route.ts"
+      ],
+      "subtasks": [
+        "KA152-YOU katılımcı ve grup dağılım formunu ekle: ülke başına genç sayısı, her grupta en az 1 Grup Lideri (18+ yaş zorunlu) ve reşit olmayanlar için refakatçi alanları.",
+        "Resmi süre/katılımcı kurallarını entegre et: faaliyet süresi 5-21 gün (seyahat hariç), toplam genç katılımcı sayısı 16-60 arası (21 gün altı Ulusal/Uluslararası sınır kontrolü), en az 2 farklı ülkeden ortak.",
+        "Opsiyonel Hazırlık Ziyareti (APV — Advance Planning Visit) bölümü ekle: etkinlikten önce 1-2 günlük, ülke başına 1 temsilci (+1 genç katılımcı) planlama kartı.",
+        "Yaygın eğitim günlük program çizelgesi (buz kırıcılar, tematik atölyeler, kültür geceleri, yansıtma/değerlendirme ve Youthpass oturumları) ekle."
+      ],
+      "acceptance_criteria": [
+        "Katılımcı sayısı 16'nın altında veya 60'ın üstünde girildiğinde form kural doğrulama uyarısı verir.",
+        "Etkinlik süresi 5-21 gün dışına çıktığında anlık uyarı gösterir.",
+        "APV aktif edildiğinde hazırlık ziyareti katılımcı ve seyahat bütçesi hesaplamaya dahil edilir."
+      ]
+    },
+    {
+      "package_id": "PKG-EXP-16",
+      "status": "COMPLETED",
+      "phase": "Phase 3 - Gençlik Programları (KA151/152/153)",
+      "bundle": "Paket 3 Gençlik & Ağ Modülleri",
+      "title_tr": "KA153-YOU (Gençlik Çalışanlarının Hareketliliği) Başvuru ve Eşleştirme Akışı",
+      "title_en": "KA153-YOU (Mobility of Youth Workers) Application and Matching Workflow",
+      "priority": "YÜKSEK",
+      "category": "Gençlik (YOU)",
+      "depends_on": [
+        "PKG-EXP-13"
+      ],
+      "summary_tr": "Gençlik çalışanları, eğitmenler ve STK liderleri için eğitim kursu, seminer, ortaklık kurma etkinliği (PBA), çalışma ziyareti ve işbaşı gözlem akışını içeren KA153-YOU modülünün kurulması.",
+      "database_tables": [
+        "youth_mobility_projects"
+      ],
+      "api_endpoints": [
+        "POST /api/dossiers",
+        "POST /api/hosts/match"
+      ],
+      "target_files": [
+        "apps/web/lib/application-draft-schema.ts",
+        "apps/web/components/application-draft/sections/",
+        "apps/web/lib/matching-engine.ts"
+      ],
+      "subtasks": [
+        "KA153-YOU faaliyet formatı seçicisini ekle: Training Course, Seminar, Partnership-Building Activity (PBA), Study Visit, Job Shadowing.",
+        "Süre (2-60 gün, seyahat hariç) ve katılımcı kapasitesi (maks. 50 katılımcı, yaş sınırı yok) doğrulamalarını tanımla.",
+        "Gençlik çalışması kalitesini artırma, eğitmen/kolaylaştırıcı profili ve yaygınlaştırma/sistem düzeyinde etki alanlarını oluştur.",
+        "İşbaşı gözlem ve eğitim kursları için matching-engine.ts üzerinde KA153-YOU destekli ev sahibi kurumlarla eşleştirme yap."
+      ],
+      "acceptance_criteria": [
+        "KA153-YOU akışında katılımcı yaş üst sınırı kısıtlaması uygulanmaz; süre 2-60 gün arasında doğrulanır.",
+        "Eğitim kursu ve işbaşı gözlem aramalarında YOU sektörü destekli ev sahibi kurumlar eşleşir."
+      ]
+    },
+    {
+      "package_id": "PKG-EXP-17",
+      "status": "COMPLETED",
+      "phase": "Phase 3 - Gençlik Programları (KA151/152/153)",
+      "bundle": "Paket 3 Gençlik & Ağ Modülleri",
+      "title_tr": "Gençlik Programları (KA151/152/153) Pazar Yeri İlan ve Başvuru Modalları",
+      "title_en": "Marketplace Listing and Application Modals for Youth Programmes (KA151/152/153)",
       "priority": "ORTA",
-      "category": "Okul Destek & Operasyon",
-      "summary_tr": "İlk yıl okullara tamamen ücretsiz olarak sunulan platformda, kayıtlı meslek liselerinin S1-S8 kurumsal ihtiyaç analiziyle değerlendirildiği, randevu ve eşleştirme taleplerinin (inquiries) yönetildiği, okulların KA121/KA122 akreditasyon durumuna göre doğru konsorsiyuma ve ev sahibine yönlendirildiği iç operasyon koordinasyon paneli.",
+      "category": "Gençlik (YOU) UI",
+      "depends_on": [
+        "PKG-EXP-15",
+        "PKG-EXP-16"
+      ],
+      "summary_tr": "Gençlik kuruluşlarının Gençlik Değişimi ev sahipliği veya Gençlik Çalışanı eğitim kursu ilanı açabilmesi ve diğer kurumların bu ilanlara başvuru/talep gönderebilmesi için UI modallarının oluşturulması.",
       "database_tables": [
+        "marketplace_courses",
+        "mobility_inquiries"
+      ],
+      "api_endpoints": [
+        "POST /api/marketplace",
+        "POST /api/inquiries"
+      ],
+      "target_files": [
+        "apps/web/components/marketplace/MarketplaceApplicationModal.tsx",
+        "apps/web/components/inquiry/MobilityInquiryModal.tsx",
+        "apps/web/app/marketplace/page.tsx"
+      ],
+      "subtasks": [
+        "Marketplace ve Inquiry modallarına KA152-YOU (Gençlik Değişimi kontenjanı/yaş aralığı) ve KA153-YOU (Gençlik Çalışanı eğitimi) alanlarını ekle.",
+        "Gençlik ilan kartlarında katılımcı yaş grubu, APV desteği, konaklama tipi ve Youthpass sertifika rozetini göster.",
+        "MobilityInquiryModal içinde gönderen kurumun grup büyüklüğünü ve lider bilgilerini iletebilmesini sağla."
+      ],
+      "acceptance_criteria": [
+        "Bir gençlik kuruluşu Marketplace üzerinde Gençlik Çalışanı Eğitimi veya Gençlik Değişimi ilanı yayınlayabilir.",
+        "Gönderici kurumlar ilan üzerinden doğrudan gençlik hareketliliği talebi oluşturabilir."
+      ]
+    },
+    {
+      "package_id": "PKG-EXP-18",
+      "status": "COMPLETED",
+      "phase": "Phase 4 - Partner Search ve Talep Havuzu",
+      "bundle": "Paket 3 Gençlik & Ağ Modülleri",
+      "title_tr": "PostgreSQL Migration 0018: Proje Ortağı Arama (Partner Search) ve Talep Havuzu (Demand Pool) Şeması",
+      "title_en": "PostgreSQL Migration 0018: Partner Search and Demand Pool Database Schema",
+      "priority": "KRİTİK",
+      "category": "Veritabanı Şeması",
+      "depends_on": [
+        "PKG-EXP-02"
+      ],
+      "summary_tr": "Proje Ortağı Arama ilanları, ortaklık niyet başvuruları, boş sonuçtan üretilen açık talep havuzu kayıtları ve kurumların taleplere gönderdiği teklifler için PostgreSQL tabloları ile TypeScript DTO'larının tanımlanması.",
+      "database_tables": [
+        "partner_search_listings",
+        "partner_search_applications",
+        "demand_pool_requests",
+        "demand_pool_offers"
+      ],
+      "api_endpoints": [],
+      "target_files": [
+        "packages/database/migrations/0018_partner_search_and_demand_pool.sql",
+        "packages/types/src/index.ts"
+      ],
+      "subtasks": [
+        "partner_search_listings tablosunu oluştur (id, organisation_id, action_code, sector_code, poster_role 'COORDINATOR'|'HOST'|'SENDING_PARTNER', title_tr, title_en, description_tr, description_en, target_countries TEXT[], required_partner_types TEXT[], call_round, application_deadline, working_languages TEXT[], status).",
+        "partner_search_applications tablosunu oluştur (listing_id, applicant_org_id, proposed_role, message, oid_snapshot, status 'PENDING'|'ACCEPTED'|'DECLINED').",
+        "demand_pool_requests tablosunu oluştur (id, requester_org_id, action_code, sector_code, sending_country, preferred_target_countries TEXT[], participant_type, participant_count, start_window, duration_days, support_needs JSONB, filter_snapshot JSONB, status 'OPEN'|'MATCHED'|'CLOSED').",
+        "demand_pool_offers tablosunu oluştur (request_id, responder_org_id, host_id, offer_message, proposed_dates, status 'SENT'|'ACCEPTED'|'REJECTED')."
+      ],
+      "acceptance_criteria": [
+        "0018_partner_search_and_demand_pool.sql hatasız çalışır ve gerekli performans indekslerini içerir.",
+        "packages/types/src/index.ts içinde PartnerSearchListingDto ve DemandPoolRequestDto tipleri tanımlıdır."
+      ]
+    },
+    {
+      "package_id": "PKG-EXP-19",
+      "status": "COMPLETED",
+      "phase": "Phase 4 - Partner Search ve Talep Havuzu",
+      "bundle": "Paket 3 Gençlik & Ağ Modülleri",
+      "title_tr": "Proje Ortağı Arama (Partner Search) Backend API ve Yerel Veri Katmanı",
+      "title_en": "Partner Search Backend API Module and Resilient Data Access Layer",
+      "priority": "YÜKSEK",
+      "category": "Proje Ortağı Arama (API)",
+      "depends_on": [
+        "PKG-EXP-18"
+      ],
+      "summary_tr": "apps/api içinde Partner Search ilanlarının CRUD ve çoklu filtreleme uçlarının, ayrıca apps/web altında Next.js API route ve yerel yedek DB servisinin kurulması.",
+      "database_tables": [
+        "partner_search_listings",
+        "partner_search_applications"
+      ],
+      "api_endpoints": [
+        "GET /api/partner-search",
+        "POST /api/partner-search",
+        "PATCH /api/partner-search/:id",
+        "POST /api/partner-search/:id/apply"
+      ],
+      "target_files": [
+        "apps/api/src/partner-search/partner-search.module.ts",
+        "apps/api/src/partner-search/partner-search.controller.ts",
+        "apps/api/src/partner-search/partner-search.service.ts",
+        "apps/api/src/app.module.ts",
+        "apps/web/lib/partner-search-db.ts",
+        "apps/web/app/api/partner-search/route.ts"
+      ],
+      "subtasks": [
+        "NestJS partner-search modülünü ve DTO doğrulamalarını oluştur; AppModule'e kaydet.",
+        "GET /api/partner-search ucunda sectorCode, actionCode, targetCountry, posterRole, callRound ve arama metnine göre filtreleme sağla.",
+        "POST /api/partner-search/:id/apply ile başvuran kurumun OID, ülke ve aktif rollerini doğrulayarak ortaklık başvurusu kaydetmesini sağla.",
+        "apps/web/lib/partner-search-db.ts ve apps/web/app/api/partner-search/route.ts katmanını kurarak demo/sentetik sahte veri üretmeden gerçek kayıtlarla çalış."
+      ],
+      "acceptance_criteria": [
+        "Tüm Partner Search API uçları CORS, rate limiting ve giriş sanitizasyonuyla çalışır.",
+        "Veritabanı bağlantısı olmadan Next.js yerel katmanı boş/kullanıcı oluşturduğu kayıtlarla hatasız çalışır."
+      ]
+    },
+    {
+      "package_id": "PKG-EXP-20",
+      "status": "COMPLETED",
+      "phase": "Phase 4 - Partner Search ve Talep Havuzu",
+      "bundle": "Paket 3 Gençlik & Ağ Modülleri",
+      "title_tr": "Proje Ortağı Arama (Partner Search) Vitrin, Filtreleme ve Ortaklık Mandatı Gönderme UI",
+      "title_en": "Partner Search Showcase, Multi-Facet Filtering and Mandate Request UI",
+      "priority": "YÜKSEK",
+      "category": "Proje Ortağı Arama (UI)",
+      "depends_on": [
+        "PKG-EXP-19",
+        "PKG-EXP-08"
+      ],
+      "summary_tr": "Kurumların salt ev sahibi ilanları dışında konsorsiyum ve proje ortağı arayabileceği, ilan yayınlayabileceği ve ortaklık niyet/mandat talebi gönderebileceği frontend arayüzünün oluşturulması.",
+      "database_tables": [
+        "partner_search_listings",
+        "partner_search_applications"
+      ],
+      "api_endpoints": [
+        "GET /api/partner-search",
+        "POST /api/partner-search",
+        "POST /api/partner-search/:id/apply"
+      ],
+      "target_files": [
+        "apps/web/app/partner-search/page.tsx",
+        "apps/web/components/layout/AppHeader.tsx",
+        "apps/web/components/partner-search/"
+      ],
+      "subtasks": [
+        "/partner-search sayfasını ve AppHeader navigasyon bağlantısını ekle.",
+        "Sol filtre paneli tasarla: Eylem Türü (KA121..KA154), Sektör (VET/SCH/ADU/YOU/HED), Kurumun Aradığı Rol, Ülke, Çağrı Dönemi ve Çalışma Dili.",
+        "'Yeni Ortak Arama İlanı Oluştur' modalını geliştir (kapsayıcılık/yeşil/dijital öncelik etiketleri ve son başvuru tarihi dahil).",
+        "İlan kartları üzerinde 'Ortaklık Başvurusu Gönder' modalını açarak kurumsal PIF/OID özetiyle başvuru yapılmasını sağla."
+      ],
+      "acceptance_criteria": [
+        "Kullanıcılar /partner-search üzerinde ilan yayınlayabilir, çoklu filtrelerle arama yapabilir ve başvuruları yönetebilir.",
+        "Her ilanda kalan son başvuru günü ve aranan ülke/sektör rozetleri net görünür."
+      ]
+    },
+    {
+      "package_id": "PKG-EXP-21",
+      "status": "COMPLETED",
+      "phase": "Phase 4 - Partner Search ve Talep Havuzu",
+      "bundle": "Paket 3 Gençlik & Ağ Modülleri",
+      "title_tr": "Boş Sonuç (0 Sonuç) Yakalayıcı ve Tek Tıkla Talep Havuzu (Demand Pool) Oluşturma",
+      "title_en": "Zero-Result Interceptor and One-Click Demand Pool Request Creation",
+      "priority": "YÜKSEK",
+      "category": "Talep Havuzu (Demand Pool)",
+      "depends_on": [
+        "PKG-EXP-18",
+        "PKG-EXP-04"
+      ],
+      "summary_tr": "Ev sahibi eşleştirme, rehber (/directory) veya Partner Search aramalarında '0 sonuç' döndüğünde kullanıcıyı çıkmaza sokmadan aranan filtreleri tek tıkla Açık Talep Havuzu kaydına dönüştüren backend ve UI mekanizmasının kurulması.",
+      "database_tables": [
+        "demand_pool_requests"
+      ],
+      "api_endpoints": [
+        "POST /api/demand-pool",
+        "GET /api/demand-pool"
+      ],
+      "target_files": [
+        "apps/api/src/demand-pool/",
+        "apps/web/lib/demand-pool-db.ts",
+        "apps/web/app/api/demand-pool/route.ts",
+        "apps/web/components/demand-pool/"
+      ],
+      "subtasks": [
+        "demand-pool Backend modülü ve Next.js API route (GET/POST /api/demand-pool) katmanını geliştir.",
+        "Eşleştirme motoru, /directory ve /partner-search sayfalarına ZeroResultDemandCard bileşeni ekle.",
+        "ZeroResultDemandCard üzerinde kullanıcının seçmiş olduğu tüm aktif filtreleri (ülke, sektör, eylem kodu, kişi sayısı, tarih aralığı, konaklama/transfer ihtiyacı) otomatik ön izleme olarak doldur.",
+        "'Talebi Talep Havuzunda Yayınla' butonuna basıldığında doğrulama sonrası talebi OPEN statüsünde kaydet ve takip numarası üret."
+      ],
+      "acceptance_criteria": [
+        "Herhangi bir arama 0 sonuç döndürdüğünde kullanıcı seçtiği filtreleri tekrar yazmadan 1 tıkla talep havuzuna gönderebilir.",
+        "Oluşturulan talep kaydında filtre parametrelerinin tamamı (filter_snapshot) eksiksiz saklanır."
+      ]
+    },
+    {
+      "package_id": "PKG-EXP-22",
+      "status": "COMPLETED",
+      "phase": "Phase 4 - Partner Search ve Talep Havuzu",
+      "bundle": "Paket 3 Gençlik & Ağ Modülleri",
+      "title_tr": "Açık Talep Havuzu Panosu ve Kurumların Açık Taleplere Teklif/Davet Gönderme Akışı",
+      "title_en": "Open Demand Pool Board and Host/Partner Offer Response Workflow",
+      "priority": "YÜKSEK",
+      "category": "Talep Havuzu (Demand Pool)",
+      "depends_on": [
+        "PKG-EXP-21"
+      ],
+      "summary_tr": "Ev sahibi (HOSTING) ve proje ortağı (PARTNER) rolündeki kurumların açık talep havuzunu tarayarak kendi kapasitelerine uyan taleplere teklif veya iş birliği daveti gönderebildiği panonun geliştirilmesi.",
+      "database_tables": [
+        "demand_pool_requests",
+        "demand_pool_offers"
+      ],
+      "api_endpoints": [
+        "GET /api/demand-pool",
+        "POST /api/demand-pool/:id/offers",
+        "PATCH /api/demand-pool/offers/:offerId"
+      ],
+      "target_files": [
+        "apps/web/app/demand-pool/page.tsx",
+        "apps/web/components/dashboard/HostDashboardView.tsx",
+        "apps/web/components/dashboard/SchoolDashboardView.tsx"
+      ],
+      "subtasks": [
+        "/demand-pool sayfasını oluştur: sektör, hedef ülke, eylem kodu ve durum ('OPEN' | 'MATCHED') filtreleri ile açık talepleri listele.",
+        "Host ve Partner rolündeki doğrulanmış kurumlar için 'Talep Sahibine Teklif / Davet Gönder' modalını ekle.",
+        "Talep sahibi kurumun Dashboard'unda gelen teklifleri görüntüleme, karşılaştırma ve 'Teklifi Kabul Et -> Doğrudan Başvuru/Inquiry Başlat' dönüşüm akışını bağla."
+      ],
+      "acceptance_criteria": [
+        "Ev sahibi veya ortak rolündeki bir kurum kendi ülke/sektörüyle uyuşan açık taleplere teklif gönderebilir.",
+        "Talep sahibi teklifi kabul ettiğinde ilgili talep MATCHED durumuna geçer ve taraflar arasında standart MobilityInquiry süreci başlar."
+      ]
+    },
+    {
+      "package_id": "PKG-EXP-23",
+      "status": "COMPLETED",
+      "phase": "Phase 5 - KA131-HED, KA154-YOU ve Karar Motoru",
+      "bundle": "Paket 4 İleri Modüller",
+      "title_tr": "PostgreSQL Migration 0019: KA131-HED Üniversite Staj Ağı ve KA154-YOU Gençlik Katılımı Şeması",
+      "title_en": "PostgreSQL Migration 0019: KA131-HED University Traineeships and KA154-YOU Participation Schema",
+      "priority": "YÜKSEK",
+      "category": "Yükseköğretim & Katılım Veritabanı",
+      "depends_on": [
+        "PKG-EXP-02",
+        "PKG-EXP-13"
+      ],
+      "summary_tr": "Yükseköğretim kurumlarının ECHE belgeleri, KA131-HED staj ilanları (SMP / BIP) ve KA154-YOU ulusal/uluslararası gençlik katılımı projeleri için PostgreSQL tablolarının oluşturulması.",
+      "database_tables": [
+        "hei_eche_records",
+        "ka131_traineeship_offers",
+        "ka154_participation_projects"
+      ],
+      "api_endpoints": [],
+      "target_files": [
+        "packages/database/migrations/0019_ka131_hed_traineeships_and_ka154_youth.sql",
+        "packages/types/src/index.ts"
+      ],
+      "subtasks": [
+        "hei_eche_records tablosunu oluştur (organisation_id, eche_code, erasmus_code, is_consortium, accreditation_valid_until).",
+        "ka131_traineeship_offers tablosunu oluştur (host_id, title_tr, title_en, isced_f_codes TEXT[], esco_skills TEXT[], duration_min_months, duration_max_months, accepts_short_term_doctoral, accepts_bip, ola_ready BOOLEAN, stipend_available BOOLEAN, working_languages TEXT[]).",
+        "ka154_participation_projects tablosunu oluştur (organisation_id, scope 'NATIONAL'|'INTERNATIONAL', event_format, target_decision_makers TEXT[], youth_group_count, has_physical_mobility BOOLEAN, timeline JSONB).",
+        "İlgili TypeScript arayüzlerini packages/types/src/index.ts içine ekle."
+      ],
+      "acceptance_criteria": [
+        "0019_ka131_hed_traineeships_and_ka154_youth.sql migration dosyası hatasız uygulanır.",
+        "KA131 staj ilanları ISCED-F ve ESCO kodlarıyla indekslenir."
+      ]
+    },
+    {
+      "package_id": "PKG-EXP-24",
+      "status": "COMPLETED",
+      "phase": "Phase 5 - KA131-HED, KA154-YOU ve Karar Motoru",
+      "bundle": "Paket 4 İleri Modüller",
+      "title_tr": "KA131-HED (Üniversite Staj Ağı) Eşleştirme ve Online Learning Agreement (OLA) Akışı",
+      "title_en": "KA131-HED University Traineeship Matching and Digital Learning Agreement (OLA) Flow",
+      "priority": "YÜKSEK",
+      "category": "Yükseköğretim (HED)",
+      "depends_on": [
+        "PKG-EXP-23",
+        "PKG-EXP-04"
+      ],
+      "summary_tr": "Üniversite Erasmus ofisleri ve yükseköğretim öğrencileri için Avrupa işletmeleriyle staj (SMP: 2-12 ay / doktora kısa dönem 5-30 gün / yeni mezun stajı) eşleştirme akışı ve Digital Learning Agreement (OLA) uyumlu belge çıktısının eklenmesi.",
+      "database_tables": [
+        "hei_eche_records",
+        "ka131_traineeship_offers",
+        "mobility_inquiries"
+      ],
+      "api_endpoints": [
+        "GET /api/hosts",
+        "POST /api/hosts/match",
+        "POST /api/inquiries"
+      ],
+      "target_files": [
+        "apps/web/lib/application-draft-schema.ts",
+        "apps/web/components/export/LearningAgreementExportModal.tsx",
+        "apps/web/components/inquiry/MobilityInquiryModal.tsx",
+        "apps/web/app/marketplace/page.tsx"
+      ],
+      "subtasks": [
+        "Üniversite profilinde ECHE numarası ve Erasmus kodu giriş alanını ekle.",
+        "KA131-HED staj akışını ekle: Öğrenim kademesi (Ön Lisans / Lisans / YL / Doktora / Yeni Mezun), staj süresi (2-12 ay uzun dönem, 5-30 gün kısa doktora/BIP), ISCED-F alan seçicisi ve ESCO becerileri.",
+        "İşletmeler için 'Üniversite Stajyeri Kabul İlanı' oluşturma modalı ekle (mentor unvanı, haftalık çalışma saati, stajyer ücret/destek durumu, OLA dijital imza uyumluluğu).",
+        "LearningAgreementExportModal.tsx içinde sectorCode === 'HED' seçildiğinde resmi Online Learning Agreement for Traineeships (Before/During/After the Mobility) şablon alanlarını üret."
+      ],
+      "acceptance_criteria": [
+        "Üniversite Erasmus ofisleri HED sektöründe staj veren işletmeleri ISCED-F alanı, süre ve ülke kriterlerine göre eşleştirebilir.",
+        "KA131-HED için yükseköğretim stajlarına özel Learning Agreement taslağı dışa aktarılabilir."
+      ]
+    },
+    {
+      "package_id": "PKG-EXP-25",
+      "status": "COMPLETED",
+      "phase": "Phase 5 - KA131-HED, KA154-YOU ve Karar Motoru",
+      "bundle": "Paket 4 İleri Modüller",
+      "title_tr": "KA154-YOU (Gençlik Katılımı Faaliyetleri) Ulusal & Uluslararası Planlama Formu",
+      "title_en": "KA154-YOU (Youth Participation Activities) National & International Planning Form",
+      "priority": "ORTA",
+      "category": "Gençlik Katılımı (KA154)",
+      "depends_on": [
+        "PKG-EXP-23",
+        "PKG-EXP-13"
+      ],
+      "summary_tr": "Gençlerin demokratik hayata ve karar alma mekanizmalarına katılımını hedefleyen KA154-YOU projeleri için Ulusal (tek ülke) ve Uluslararası etkinlik planlama ve diyalog formunun hazırlanması.",
+      "database_tables": [
+        "ka154_participation_projects",
+        "mobility_dossiers"
+      ],
+      "api_endpoints": [
+        "POST /api/dossiers"
+      ],
+      "target_files": [
+        "apps/web/lib/application-draft-schema.ts",
+        "apps/web/components/application-draft/sections/",
+        "apps/web/app/api/generate-draft-narrative/route.ts"
+      ],
+      "subtasks": [
+        "KA154-YOU kapsam seçicisi (NATIONAL: tek ülkede yerel/ulusal katılım vs. INTERNATIONAL: en az 2 ülke ortaklığı) ekle.",
+        "Etkinlik formatları (politika diyaloğu çalıştayı, gençlik meclisi simülasyonu, dijital/hibrit istişare, savunuculuk kampanyası) ve karar alıcı kurum tanımlama alanlarını ekle.",
+        "Fiziksel etkinlik bileşeni (Youth Participation Events) seçildiğinde fiziksel ev sahipliği ve seyahat lojistiği alanlarını koşullu aç; yalnızca dijital/yerel ise fiziksel host adımlarını opsiyonel yap.",
+        "Proje bütçesi için aylık proje yönetim desteği ve koçluk kalemlerini form özetine ekle."
+      ],
+      "acceptance_criteria": [
+        "KA154-YOU 'Ulusal' seçildiğinde tek ülke ile form tamamlanabilir ve yurtdışı host zorunluluğu kaldırılır.",
+        "KA154-YOU 'Uluslararası' seçildiğinde en az 1 yabancı ortak ülke gerekliliği doğrulanır."
+      ]
+    },
+    {
+      "package_id": "PKG-EXP-26",
+      "status": "COMPLETED",
+      "phase": "Phase 5 - KA131-HED, KA154-YOU ve Karar Motoru",
+      "bundle": "Paket 4 İleri Modüller",
+      "title_tr": "Anlık Uygunluk ve Kural Kontrolü Karar Motoru (Eligibility Decision Engine)",
+      "title_en": "Real-Time Action, Country and Role Eligibility Rule Engine",
+      "priority": "KRİTİK",
+      "category": "Karar Motoru (Decision Engine)",
+      "depends_on": [
+        "PKG-EXP-03",
+        "PKG-EXP-09",
+        "PKG-EXP-11",
+        "PKG-EXP-15",
+        "PKG-EXP-16",
+        "PKG-EXP-24",
+        "PKG-EXP-25"
+      ],
+      "summary_tr": "Eylem türü (11 program), ülke eşleşmesi (TR->AB, AB->TR, AB->AB, Ulusal), kurum rolü/akreditasyonu ve süre/yaş/katılımcı limitlerini anlık denetleyen merkezi uygunluk kural motorunun yazılması.",
+      "database_tables": [],
+      "api_endpoints": [
+        "POST /api/hosts/evaluate-criteria"
+      ],
+      "target_files": [
+        "apps/web/lib/eligibility-decision-engine.ts",
+        "apps/api/src/hosts/hosts.service.ts"
+      ],
+      "subtasks": [
+        "Kural matrisini program bazında kodla: KA121/KA151 için akreditasyon sahipliği zorunluluğu; akreditasyon yoksa otomatik KA122 veya KA152/153 önerisi.",
+        "KA131-HED için ECHE sahipliği ve 2-12 ay / 5-30 gün BIP süre kurallarını; KA152-YOU için 13-30 yaş, 5-21 gün ve 16-60 katılımcı kuralını; KA153-YOU için 2-60 gün kuralını; KA154 için Ulusal/Uluslararası ülke kuralını doğrulayan kurallar yaz.",
+        "Çift yönlü ülke eşleşmesi kural kontrolü ekle: gönderen ve ev sahibi ülke aynıysa yalnızca KA154 Ulusal modunda izin ver, diğer eylemlerde uyar.",
+        "evaluateEligibility(input): { isEligible, blockingErrors, warnings, recommendedActions, requiredDocuments[] } tip güvenli karar çıktısını üret."
+      ],
+      "acceptance_criteria": [
+        "Karar motoru akredite olmayan kurum KA121 seçtiğinde bloke edici kural uyarısı ve tek tıkla KA122'ye geçiş önerisi döner.",
+        "Süre veya katılımcı sayısı resmi Program Rehberi limitlerini aştığında açıklayıcı TR/EN kural mesajı üretilir.",
+        "Her eylem için zorunlu resmi belgeler dizisi (requiredDocuments) çıktıya eklenir."
+      ]
+    },
+    {
+      "package_id": "PKG-EXP-27",
+      "status": "COMPLETED",
+      "phase": "Phase 5 - KA131-HED, KA154-YOU ve Karar Motoru",
+      "bundle": "Paket 4 İleri Modüller",
+      "title_tr": "Karar Motoru Form Üstü Canlı Uyarı Arayüzü ve Dinamik Belge Kütüphanesi Bağlantısı",
+      "title_en": "Form Inline Eligibility Decision Banner and Dynamic Document Library Integration",
+      "priority": "YÜKSEK",
+      "category": "Karar Motoru & Belge Kütüphanesi UI",
+      "depends_on": [
+        "PKG-EXP-26"
+      ],
+      "summary_tr": "Başvuru taslağı, ortak arama ve inquiry formlarının üstünde karar motoru sonuçlarını canlı gösteren UI bileşeni ve seçilen harekete özel resmi belgelerin Belge Kütüphanesi'nden otomatik eklenmesi.",
+      "database_tables": [
+        "library_resource"
+      ],
+      "api_endpoints": [
+        "GET /api/library"
+      ],
+      "target_files": [
+        "apps/web/components/gateway/DecisionEngineCard.tsx",
+        "apps/web/lib/knowledge-library-data.ts",
+        "apps/web/components/application-draft/DraftSummaryCard.tsx"
+      ],
+      "subtasks": [
+        "DecisionEngineCard.tsx bileşenini eligibility-decision-engine.ts çıktısına bağla: yeşil (Uygun), amber (Uyarı / Tavsiye), kırmızı (Kural İhlali + Tek Tıkla Düzelt/Yönlendir butonu).",
+        "knowledge-library-data.ts içine yeni program belgelerini ekle: KA122-SCH, KA122-ADU, KA151/152/153/154-YOU (Youthpass, APV Formu, Katılım Beyannamesi) ve KA131-HED (ECHE, OLA Traineeship Agreement, Traineeship Certificate).",
+        "Form özetinde ve PDF/Dossier indirme alanında karar motorunun döndürdüğü zorunlu belgeleri doğrudan indirilebilir/görüntülenebilir kontrol listesi olarak bağla."
+      ],
+      "acceptance_criteria": [
+        "Kullanıcı form üzerinde ülke, eylem veya katılımcı sayısı değiştirdiğinde sayfa yenilenmeden anlık kural uyarısı ve belge listesi güncellenir.",
+        "Belge Kütüphanesi önerileri her sektör (VET/SCH/ADU/YOU/HED) için doğru resmi şablonları gösterir."
+      ]
+    },
+    {
+      "package_id": "PKG-EXP-28",
+      "status": "COMPLETED",
+      "phase": "Phase 5 - KA131-HED, KA154-YOU ve Karar Motoru",
+      "bundle": "Paket 4 İleri Modüller",
+      "title_tr": "Çok Sektörlü Hibe ve Bütçe Hesaplama Motorunun Güncellenmesi (calculations.ts)",
+      "title_en": "Update Multi-Sector Erasmus+ Grant & Budget Calculator Engine",
+      "priority": "ORTA",
+      "category": "Bütçe & Hibe Hesaplama",
+      "depends_on": [
+        "PKG-EXP-03",
+        "PKG-EXP-15",
+        "PKG-EXP-24"
+      ],
+      "summary_tr": "apps/web/lib/calculations.ts içindeki birim maliyet ve seyahat mesafe matrisinin KA121/122 (VET/SCH/ADU), KA151/152/153/154-YOU ve KA131-HED için ülke gruplarına ve yeşil seyahat kurallarına göre genişletilmesi.",
+      "database_tables": [],
+      "api_endpoints": [],
+      "target_files": [
+        "apps/web/lib/calculations.ts",
+        "apps/web/lib/constants.ts"
+      ],
+      "subtasks": [
+        "Ülke grupları (Grup 1, 2, 3 yaşam gideri oranları) tablosunu VET, SCH, ADU, YOU ve HED staj (aylık bireysel destek + staj ek hibesi) için parametrize et.",
+        "Yeşil seyahat (Green Travel) ve standart seyahat mesafe bantlarını (10-99 km, 100-499 km, 500-1999 km vb.) ekle.",
+        "Gençlik (KA152/153) için APV, vize ve kapsayıcılık destek kalemlerini; KA122-SCH/ADU personel kursları için kurs ücreti tavan hesaplamasını (günlük 80 EUR, kişi başı maks. 800 EUR / 10 gün kuralı) ekle."
+      ],
+      "acceptance_criteria": [
+        "Çift yönlü rotalarda hedef ülkenin grup katsayısına göre doğru bireysel destek ve seyahat hibesi tahmini hesaplanır.",
+        "Mevcut VET bütçe hesaplama fonksiyon çağrıları geriye dönük uyumlu çalışmaya devam eder."
+      ]
+    },
+    {
+      "package_id": "PKG-EXP-29",
+      "status": "COMPLETED",
+      "phase": "Phase 6 - Kapsam Dışı Programlar Kütüphanesi & Testler",
+      "bundle": "Kapsam Dışı Programlar Bilgilendirme Modülü",
+      "title_tr": "Kapsam Dışı 5 Program İçin Kütüphane Veri Modülü (lib/informational-programmes-data.ts)",
+      "title_en": "Library Data Module for the 5 Out-of-Scope Informational Programmes",
+      "priority": "YÜKSEK",
+      "category": "Kütüphane (lib) Veri Katmanı",
+      "depends_on": [],
+      "summary_tr": "Platformun eşleştirme/başvuru akışları dışında bırakılan KA171-HED, KA155-YOU (DiscoverEU Kapsayıcılık), KA182-SPO (Spor Personeli), KA130-HED (Konsorsiyum Akreditasyonu) ve Sanal Değişimler programları için apps/web/lib/ altında çift dilli (TR/EN), 6 standart bölümlü bilgilendirme veri setinin oluşturulması.",
+      "database_tables": [],
+      "api_endpoints": [],
+      "target_files": [
+        "apps/web/lib/informational-programmes-data.ts",
+        "apps/web/lib/knowledge-library-data.ts"
+      ],
+      "subtasks": [
+        "InformationalProgrammeGuide arayüzünü tanımla: slug, code, sectorBadge, titleTr/En, overviewTr/En ('Bu Program Nedir?'), eligibilityTr/En ('Kimler Başvurabilir?'), keyRulesAndDurations ('Temel Kurallar, Süreler ve Bütçe'), exclusionReasonTr/En ('Neden Doğrudan Eşleştirme Dışındadır?'), alternativeInPlatformAction? (örn. KA131-HED önerisi) ve officialLinks[].",
+        "5 programın verilerini 2026-2027 Erasmus+ Program Rehberi ve UA Türkiye verileriyle tutarlı şekilde ekle: ka171-hed, ka155-you, ka182-spo, ka130-hed, virtual-exchanges.",
+        "knowledge-library-data.ts içinde bu bilgilendirme sayfalarına referans veren özet bağlantılar oluştur."
+      ],
+      "acceptance_criteria": [
+        "5 kapsam dışı programın her biri için slug ile erişilebilen eksiksiz TR ve EN bilgilendirme içeriği bulunur.",
+        "Her programda neden aktif eşleştirme akışında yer almadığı şeffaf biçimde açıklanır."
+      ]
+    },
+    {
+      "package_id": "PKG-EXP-30",
+      "status": "COMPLETED",
+      "phase": "Phase 6 - Kapsam Dışı Programlar Kütüphanesi & Testler",
+      "bundle": "Kapsam Dışı Programlar Bilgilendirme Modülü",
+      "title_tr": "Kütüphane Altında Program Bazlı Ayrı Bilgilendirme Sayfaları (/library/programmes/[slug])",
+      "title_en": "Dedicated Informational Library Pages per Excluded Programme (/library/programmes/[slug])",
+      "priority": "YÜKSEK",
+      "category": "Kütüphane (UI Sayfaları)",
+      "depends_on": [
+        "PKG-EXP-29"
+      ],
+      "summary_tr": "apps/web/app/library/page.tsx içinde 'Diğer Erasmus+ Programları (Bilgilendirme)' bölümünün açılması ve her kapsam dışı programın salt bilgilendirme sunan kendi alt sayfasına (/library/programmes/[slug]) bağlanması.",
+      "database_tables": [],
+      "api_endpoints": [],
+      "target_files": [
+        "apps/web/app/library/programmes/[slug]/page.tsx",
+        "apps/web/app/library/page.tsx",
+        "apps/web/app/sitemap.ts"
+      ],
+      "subtasks": [
+        "apps/web/app/library/page.tsx içine yeni 'Diğer Programlar (Bilgilendirme)' kart listesi ve sekmesi ekle.",
+        "apps/web/app/library/programmes/[slug]/page.tsx dinamik sayfasını oluştur: slug doğrulaması (notFound() fallback), breadcrumb (Ana Sayfa / Kütüphane / Programlar / [Kod]), 'Salt Bilgilendirme Sayfası' rozeti ve 6 standart bölüm kartları.",
+        "Sayfalarda ilan açma, başvuru taslağı veya talep havuzu butonlarının kesinlikle yer almamasını sağla; varsa platform içi alternatif program sayfasına yönlendirme kartı ekle.",
+        "Resmi Ulusal Ajans ve Avrupa Komisyonu dış bağlantılarını güvenli rel='noopener noreferrer' ile sun; app/sitemap.ts içine 5 sayfa URL'ini ekle."
+      ],
+      "acceptance_criteria": [
+        "/library/programmes/ka171-hed, ka155-you, ka182-spo, ka130-hed ve virtual-exchanges rotalarının tamamı erişilebilir ve TR/EN dil değiştiriciyle uyumludur.",
+        "Sayfalar salt bilgilendirme amaçlıdır ve eşleştirme aksiyonu içermez.",
+        "apps/web üzerinde npx tsc --noEmit ve Next.js route build hatasız tamamlanır."
+      ]
+    },
+    {
+      "package_id": "PKG-EXP-31",
+      "status": "PENDING",
+      "phase": "Phase 6 - Kapsam Dışı Programlar Kütüphanesi & Testler",
+      "bundle": "Genel Kalite & Çeviri",
+      "title_tr": "Çok Dillilik (i18n.tsx) ve Platform Rehberi (platform-guide-data.ts) Güncellemesi",
+      "title_en": "Update Bilingual Dictionary (i18n.tsx) and Platform Handbook (platform-guide-data.ts)",
+      "priority": "ORTA",
+      "category": "Çeviri & Dokümantasyon UI",
+      "depends_on": [
+        "PKG-EXP-08",
+        "PKG-EXP-20",
+        "PKG-EXP-22",
+        "PKG-EXP-30"
+      ],
+      "summary_tr": "Yeni eklenen tüm sektörler, çift yönlü ülke etiketleri, çoklu rol rozetleri, Partner Search, Talep Havuzu, KA131/KA154 modülleri ve kütüphane bilgilendirme sayfalarının TR/EN çeviri anahtarlarının ve /guide rehber içeriklerinin tamamlanması.",
+      "database_tables": [],
+      "api_endpoints": [],
+      "target_files": [
+        "apps/web/lib/i18n.tsx",
+        "apps/web/lib/platform-guide-data.ts"
+      ],
+      "subtasks": [
+        "i18n.tsx içine tüm yeni sektör, eylem, rol, Partner Search, Demand Pool, Karar Motoru ve Kütüphane program sayfalarının TR/EN anahtarlarını ekle.",
+        "platform-guide-data.ts içine çoklu rol geçişi, Partner Search ilanı açma, Talep Havuzu kullanımı, KA152/KA153/KA154 ve KA131-HED rehber konularını ve adım adım akışlarını ekle."
+      ],
+      "acceptance_criteria": [
+        "Uygulama TR ve EN arasında geçiş yapıldığında yeni modüllerin hiçbirinde ham çeviri anahtarı veya eksik dil metni görünmez.",
+        "/guide sayfasında tüm yeni program ve ağ özellikleri güncel adımlarla belgelenmiştir."
+      ]
+    },
+    {
+      "package_id": "PKG-EXP-32",
+      "status": "PENDING",
+      "phase": "Phase 6 - Kapsam Dışı Programlar Kütüphanesi & Testler",
+      "bundle": "Doğrulama & Test Paketi",
+      "title_tr": "Çok Sektörlü Eşleştirme, Çift Yönlü Ülke, Karar Motoru ve Form Şemaları Test Paketi",
+      "title_en": "Unit & Integration Test Suite for Multi-Sector Matching, Bidirectional Routes and Decision Engine",
+      "priority": "KRİTİK",
+      "category": "Kalite & Test Güvencesi",
+      "depends_on": [
+        "PKG-EXP-04",
+        "PKG-EXP-26",
+        "PKG-EXP-28",
+        "PKG-EXP-30"
+      ],
+      "summary_tr": "Yeni eklenen tüm çekirdek iş mantıklarının (çift yönlü ülke eşleştirmesi, 5 sektörlü matching engine, karar motoru kuralları, bütçe hesaplayıcı ve bilgilendirme sayfaları veri bütünlüğü) otomatik birim testleriyle güvence altına alınması.",
+      "database_tables": [],
+      "api_endpoints": [],
+      "target_files": [
+        "apps/api/src/hosts/matching.spec.ts",
+        "apps/api/src/hosts/hosts.service.spec.ts",
+        "apps/web/lib/__tests__/"
+      ],
+      "subtasks": [
+        "apps/api/src/hosts/matching.spec.ts test paketine AB -> TR ve AB -> AB çift yönlü rota senaryoları ile SCH/ADU/YOU/HED sektör eşleştirme test vakalarını ekle.",
+        "eligibility-decision-engine.ts için tüm 11 eylem kodunda akreditasyon, ülke çifti, süre (gün/ay), yaş ve katılımcı sınır testlerini yaz.",
+        "informational-programmes-data.ts içindeki 5 programın zorunlu alan ve geçerli slug bütünlük testini ekle.",
+        "Hem apps/api (npm test) hem apps/web (npx tsc --noEmit) tam doğrulama komutlarını çalıştırarak 0 hata ile geçiş sağla."
+      ],
+      "acceptance_criteria": [
+        "apps/api altındaki tüm Jest test paketleri %100 başarı ile geçer.",
+        "Hem apps/web hem apps/api üzerinde tsc --noEmit 0 hata ile tamamlanır.",
+        "Çift yönlü rotalar ve karar motoru sınır vakaları regresyona karşı otomatik testlerle korunur."
+      ]
+    },
+    {
+      "package_id": "PKG-EXP-33",
+      "status": "PENDING",
+      "phase": "Phase 7 - Sahte ve Sentetik Verilerin Temizlenmesi",
+      "bundle": "Veritabanı & Disk Veri Temizliği",
+      "title_tr": "Disk JSON Veri Depoları, SQL Migration Seed Kayıtları ve Geçici Dosyalardan Sahte Verilerin Silinmesi",
+      "title_en": "Purge Dummy Records from JSON Data Stores, SQL Migration Seeds and Scratch Files",
+      "priority": "KRİTİK",
+      "category": "Veri Temizliği & Veritabanı",
+      "depends_on": [],
+      "summary_tr": "docs/dummy-data-inventory.json (DUMMY-001, DUMMY-004, DUMMY-005, DUMMY-006, DUMMY-008, DUMMY-032, DUMMY-033, DUMMY-034, DUMMY-040) kapsamındaki tüm disk JSON depolarında, PostgreSQL şema migration dosyalarında ve proje kök dizininde bulunan sahte/sentetik kayıtların temizlenerek yalnızca gerçek verilerin bırakılması.",
+      "database_tables": [
+        "inquiries",
+        "organisations",
+        "hosts",
+        "marketplace_courses",
+        "marketplace_job_shadowings",
+        "marketplace_applications",
         "school_coordination_status",
         "school_need_assessment",
-        "coordination_activity_log"
-      ],
-      "api_endpoints": [
-        "GET /admin/coordination/schools - Kayıtlı okul ve kurumların destek durumları ve talepleri",
-        "GET /admin/coordination/schools/:id/need-profile - S1-S8 radar ihtiyaç analizi ve hazırlık karnesi",
-        "POST /admin/coordination/inquiries/:id/note - Koordinatör görüşme notu ve süreç güncellemesi (İncelendi, Randevu Yapıldı, Konsorsiyuma Yönlendirildi)",
-        "GET /admin/coordination/guidance/:id - Okulun durumuna göre otomatik hareketlilik ve konsorsiyum öneri rehberi"
-      ],
-      "frontend_components": [
-        "apps/web/app/admin/coordination/page.tsx (Okul Destek ve Süreç Takip Paneli)",
-        "apps/web/components/coordination/NeedRadarChart.tsx (S1-S8 Kurumsal İhtiyaç Radar Grafiği)",
-        "apps/web/components/coordination/SchoolReadinessCard.tsx",
-        "apps/web/components/coordination/MobilityGuidanceBadge.tsx"
-      ],
-      "acceptance_criteria": [
-        "Sistem ilk yıl 100% ücretsiz modelle çalışmalı; okullara hiçbir ödeme veya paket kısıtı uygulanmamalıdır.",
-        "Okul profilindeki kurumsal ihtiyaçlar ve eksiklikler S1-S8 radar grafiğiyle net şekilde görselleştirilmelidir.",
-        "Operasyon ekibi gelen randevu/danışmanlık taleplerini (`inquiries`) doğrudan koordinasyon masasında yönetebilmelidir."
-      ]
-    },
-    {
-      "package_id": "PKG-X-0",
-      "status": "COMPLETED",
-      "phase": "Arayüz & UX Dönüşümü (UI Overhaul)",
-      "title_tr": "Platform Kılavuzunun Ana Sayfadan Ayrılması ve Çift Odaklı Giriş Kapısı (Okul & Host)",
-      "title_en": "Decoupling Platform Guide from Landing & Dual Entry Gateway (School vs. Host)",
-      "priority": "KRİTİK",
-      "category": "Landing & Navigasyon Mimarisi",
-      "summary_tr": "Ziyaretçiyi ilk açılışta dev metin bloklarıyla boğan PlatformGuideView bileşeninin ana sayfadan (/) kaldırılarak bağımsız /guide sayfasına ve menüye taşınması; ana sayfada ziyaretçiyi demo veriye ihtiyaç duymadan doğrudan karşılayan iki net fonksiyonel kapının ('Okul & Koordinatör Masası' ve 'Avrupa Ev Sahibi Masası') konumlandırılması.",
-      "database_tables": [],
-      "api_endpoints": [],
-      "frontend_components": [
-        "apps/web/app/page.tsx (Ana Sayfa Görünüm Seçici ve Giriş Kapısı Mimarisi)",
-        "apps/web/app/guide/page.tsx (Bağımsız Tam Ekran Platform Kullanım Kılavuzu)",
-        "apps/web/components/gateway/DualActionGateways.tsx (Okul ve Host Karşılama Kartları)",
-        "apps/web/components/layout/AppHeader.tsx (Kılavuz ve Giriş Butonları Navigasyonu)"
-      ],
-      "acceptance_criteria": [
-        "Ziyaretçi ana sayfaya (/) girdiğinde devasa kılavuz metinleriyle değil, temiz ve odaklı çift kapılı (Okul / Host) arayüzle karşılaşmalıdır.",
-        "Kullanım Kılavuzu (/guide) adresinde tüm rehber bölümleriyle eksiksiz ve bağımsız olarak erişilebilir olmalıdır.",
-        "Ziyaretçi sisteme giriş yapmadan da her iki kurumsal kapının sunduğu imkanları tek bakışta anlayabilmelidir."
-      ]
-    },
-    {
-      "package_id": "PKG-X-1",
-      "status": "COMPLETED",
-      "phase": "Arayüz & UX Dönüşümü (UI Overhaul)",
-      "title_tr": "Tipografi Hiyerarşisi, Okunabilirlik ve Bilgi Yoğunluğu Sadeleştirmesi (De-cluttering)",
-      "title_en": "Typography Hierarchy, Legibility & Information Density Reduction (De-cluttering)",
-      "priority": "YÜKSEK",
-      "category": "Tipografi & Bilgi Mimarisi",
-      "summary_tr": "Sayfalardaki mikro-metinlerin (10px-11px), aşırı bürokratik sıkışıklığın ve uzun paragrafların temizlenmesi; büyük, net başlıklar (text-2xl/3xl font-black), sade alt açıklamalar, yüksek okunabilirlikli istatistik rozetleri ve ferah padding/whitespace düzeninin getirilmesi.",
-      "database_tables": [],
-      "api_endpoints": [],
-      "frontend_components": [
-        "apps/web/components/ui/StatHighlightBadge.tsx (Büyük Rakamlı Temiz İstatistik Rozetleri)",
-        "apps/web/components/dashboard/SchoolDashboardView.tsx (Metin Yoğunluğunun Sadeleştirilmesi)",
-        "apps/web/components/dashboard/HostDashboardView.tsx (Ferah Kart ve Başlık Düzeni)",
-        "apps/web/app/globals.css (Tipografi ve Okunabilirlik Yardımcı Sınıfları)"
-      ],
-      "acceptance_criteria": [
-        "Kritik olmayan hiçbir metin 12px altında (text-[10px] veya text-[11px]) sunulmamalı; standart gövde metinleri okunaklı ve ferah olmalıdır.",
-        "Ana metrik ve göstergeler dev metinler yerine büyük sayısal istatistik rozetleriyle (4xl/3xl font-black) vurgulanmalıdır.",
-        "Sayfalardaki aşırı bürokratik metin yükü %40 oranında sadeleştirilerek görsel ferahlık sağlanmalıdır."
-      ]
-    },
-    {
-      "package_id": "PKG-X-2",
-      "status": "COMPLETED",
-      "phase": "Arayüz & UX Dönüşümü (UI Overhaul)",
-      "title_tr": "Fonksiyonel Renk Kodlaması ve Bölgesel Kontrast Mimarisi (Color-Blocking)",
-      "title_en": "Functional Color Coding & Regional High-Contrast Architecture (Color-Blocking)",
-      "priority": "YÜKSEK",
-      "category": "Görsel Tasarım & Renk Mimarisi",
-      "summary_tr": "Sitenin her yerinde kullanılan tekdüze gri ve soluk slate-50/border-slate-200 görünümünün kırılarak; yapay zeka gradient veya bulanıklık (blur glow) klişelerine kaçmadan, rollere ve işlevlere göre net, yüksek kontrastlı renk kodlamasının (Okul: Canlı Kobalt Mavi, Ev Sahibi: Zümrüt Yeşili, Bütçe/Hibe: Sıcak Amber/Turuncu) ve koyu/açık zemin kontrastının uygulanması.",
-      "database_tables": [],
-      "api_endpoints": [],
-      "frontend_components": [
-        "apps/web/components/ui/RoleThemedCard.tsx (Rol Tabanlı Kenarlık ve Rozet Renk Sistemi)",
-        "apps/web/components/gateway/HeroContrastSection.tsx (Koyu Lacivert / Yüksek Kontrastlı Karşılama Alanı)",
-        "apps/web/components/ui/StatusAccentBadge.tsx (Durum ve Aşama Vurgu Rozetleri)"
-      ],
-      "acceptance_criteria": [
-        "Monoton gri/beyaz kutu yığını yerine her kurumsal işlevin (Okul, Host, Hibe) belirgin bir kimlik rengi ve kenarlık kontrastı olmalıdır.",
-        "Yapay zeka tarzı anlamsız mesh gradient veya neon blur efektleri kesinlikle kullanılmamalı; kurumsal ve ciddi ama canlı renk blokları tercih edilmelidir.",
-        "Koyu lacivert zemin ile açık kart alanları arasındaki kontrast oranı WCAG AAA standartlarında olmalıdır."
-      ]
-    },
-    {
-      "package_id": "PKG-X-3",
-      "status": "COMPLETED",
-      "phase": "Arayüz & UX Dönüşümü (UI Overhaul)",
-      "title_tr": "Veriden Bağımsız İnteraktif Süreç Adımları ve Vektörel Rota Görseli",
-      "title_en": "Data-Independent Interactive Process Stepper & Vector Mobility Route Component",
-      "priority": "YÜKSEK",
-      "category": "İnteraktif Bileşenler & Görselleştirme",
-      "summary_tr": "Veritabanında kayıtlı tek bir demo veri veya sahte kullanıcı olmasa dahi sitenin dinamik, canlı ve modern görünmesini sağlayan; CSS/SVG tabanlı 3 adımlı interaktif süreç akış bileşeni (1. Hazırlık & OID -> 2. Eşleşme & Hareketlilik -> 3. Resmi İhraç) ve Türkiye'den Avrupa'ya hareketlilik rotalarını sembolize eden vektörel akış ağı.",
-      "database_tables": [],
-      "api_endpoints": [],
-      "frontend_components": [
-        "apps/web/components/gateway/InteractiveProcessStepper.tsx (3 Adımlı İnteraktif Akış Kartı)",
-        "apps/web/components/gateway/EuropeanRouteNetwork.tsx (Saf CSS/SVG Hareketlilik Rota ve Düğüm Grafiği)"
-      ],
-      "acceptance_criteria": [
-        "Görsel canlılık ve dinamizm hiçbir demo veriye, sahte fotoğrafa veya stok görsele bağımlı olmamalıdır.",
-        "Kullanıcı süreç adımlarına tıkladığında veya hover ettiğinde ilgili aşamanın kazanımlarını dinamik olarak görebilmelidir.",
-        "SVG tabanlı Avrupa hareketlilik rota düğümleri hafif, responsive ve saf vektörel olmalıdır."
-      ]
-    },
-    {
-      "package_id": "PKG-L-1",
-      "status": "COMPLETED",
-      "phase": "Lokalizasyon & Çift Dilli Altyapı (i18n Overhaul)",
-      "title_tr": "Lokalizasyon Çekirdeği, Dinamik HTML lang ve CSS/JS Büyük İ Sorununun Kökten Çözümü",
-      "title_en": "Core i18n Architecture, Dynamic HTML Lang & CSS/JS Uppercase Dotted 'İ' Fix",
-      "priority": "YÜKSEK",
-      "category": "Lokalizasyon & i18n",
-      "summary_tr": "Platformda İngilizce seçildiğinde dahi tarayıcıların Türkçe harf dönüşüm tablosunu uygulayarak 'INQUIRY' yerine 'İNQUİRY', 'ID' yerine 'İD', 'MOBILITY' yerine 'MOBİLİTY' yazmasına yol açan kök nedenin (sabit <html lang=\"tr\"> ve senkronize edilmeyen LanguageProvider) giderilmesi; 214 adet CSS 'uppercase' kullanımının ve JS toUpperCase/toLowerCase fonksiyonlarının locale-aware hale getirilmesi; i18n.tsx sözlüğündeki çevrilmemiş kısımların (copyright vb.) ve şapkalı harflerin temizlenmesi.",
-      "database_tables": [],
-      "api_endpoints": [],
-      "frontend_components": [
-        "apps/web/app/layout.tsx (Dinamik <html lang={locale}> entegrasyonu)",
-        "apps/web/lib/i18n.tsx (LanguageProvider içinde document.documentElement.lang güncellemesi ve eksik EN çevirileri)",
-        "apps/web/lib/locale-case.ts (İngilizce ve Türkçe için güvenli toLocaleUpperCase / toLocaleLowerCase yardımcı fonksiyonları)",
-        "apps/web/components/layout/AppHeader.tsx (Dil değiştirici senkronizasyonu)"
-      ],
-      "acceptance_criteria": [
-        "İngilizce diline geçildiğinde <html lang=\"en\"> anında güncellenmeli ve tarayıcı hiçbir İngilizce metne noktalı 'İ' (İNQUİRY, İD, MOBİLİTY vb.) uygulamamalıdır.",
-        "i18n.tsx dosyasındaki İngilizce sözlükte hiçbir Türkçe karakter (ğ, ü, ş, ı, ö, ç, İ) veya çevrilmemiş satır kalmamalıdır.",
-        "Metinlerde gereksiz şapkalı harf (î, â, û) kullanılmamalı, standart Türkçe imla korunmalıdır.",
-        "npm run build hatasız ve 0 uyarı ile derlenmelidir."
-      ]
-    },
-    {
-      "package_id": "PKG-L-2",
-      "status": "COMPLETED",
-      "phase": "Lokalizasyon & Çift Dilli Altyapı (i18n Overhaul)",
-      "title_tr": "Kamusal Alan, Navigasyon, Onboarding & Okul/Host Paneli Tam Çift Dilli Lokalizasyonu",
-      "title_en": "Public Gateway, Navigation, Onboarding & User Dashboards Full Bilingual Localization",
-      "priority": "YÜKSEK",
-      "category": "Lokalizasyon & i18n",
-      "summary_tr": "Kullanıcıların ilk karşılaştığı 123 satırlık sabit Türkçe içeren Onboarding sihirbazı (apps/web/app/onboarding/page.tsx), 3 adımlı süreç akışı (InteractiveProcessStepper), Avrupa hareketlilik rotası (EuropeanRouteNetwork), yapışkan navigasyon (NavSticky) ve yasal/program açılır pencerelerinin (LegalModal, ProgrammesModal, BeneficiariesModal) eksiksiz İngilizce ve Türkçe desteğine kavuşturulması.",
-      "database_tables": [],
-      "api_endpoints": [],
-      "frontend_components": [
-        "apps/web/app/onboarding/page.tsx (123 satırlık sabit Türkçe metnin locale duyarlı hale getirilmesi)",
-        "apps/web/components/gateway/InteractiveProcessStepper.tsx (3 Adımlı Süreç Akışının EN/TR çift dilli yapılması)",
-        "apps/web/components/gateway/EuropeanRouteNetwork.tsx (Rota ağı etiket ve açıklamalarının lokalizasyonu)",
-        "apps/web/components/layout/NavSticky.tsx (Eksik useTranslation kancasının eklenmesi)",
-        "apps/web/components/ui/LegalModal.tsx (67 satırlık GDPR/KVKK yasal metninin EN/TR çift dilli yapılması)",
-        "apps/web/components/ui/ProgrammesModal.tsx (44 satırlık program detaylarının lokalizasyonu)",
-        "apps/web/components/dashboard/SchoolDashboardView.tsx & HostDashboardView.tsx (Kontrol paneli aksiyonlarının tam çevirisi)"
-      ],
-      "acceptance_criteria": [
-        "Onboarding sürecinde okul veya host kaydı yapan yabancı bir kullanıcı tek bir satır dahi Türkçe ile karşılaşmamalıdır.",
-        "Anasayfa, süreç kartları ve harita/rota bileşenleri dil değiştiğinde anında akıcı İngilizceye geçmelidir.",
-        "Yasal metinler ve modal içerikleri her iki dilde de kurumsal terminolojiye tam uyumlu olmalıdır."
-      ]
-    },
-    {
-      "package_id": "PKG-L-3",
-      "status": "COMPLETED",
-      "phase": "Lokalizasyon & Çift Dilli Altyapı (i18n Overhaul)",
-      "title_tr": "Başvuru Taslak Sihirbazı, Pazaryeri ve Yönetici Koordinasyonu Çift Dilli Tamamlama",
-      "title_en": "Application Draft Assistant, Marketplace & Admin Coordination Bilingual Completion",
-      "priority": "YÜKSEK",
-      "category": "Lokalizasyon & i18n",
-      "summary_tr": "Platformun en kapsamlı modülleri olan Başvuru Taslak Sihirbazı'ndaki 5 ana form kesitinde bulunan 300+ satırlık sabit Türkçe alanın (ActivityDetails, AiOfficialQuestions, QualityTeam, OrgProfile, NeedsObjectives, Ka120Import), Pazaryeri kurs ve işbaşı ilan pencerelerinin (MarketplaceApplicationModal, HostCreateCourseModal, HostCreateJobShadowingModal) ve Yönetici Doğrulama/Koordinasyon Masası'nın tam çift dilli çalışır hale getirilmesi.",
-      "database_tables": [],
-      "api_endpoints": [],
-      "frontend_components": [
-        "apps/web/components/application-draft/sections/* (Tüm başvuru formu alanları ve AI soru kompozisyonları)",
-        "apps/web/components/application-draft/Ka120ImportPreviewModal.tsx (PDF içe aktarım önizleme penceresi)",
-        "apps/web/components/marketplace/MarketplaceApplicationModal.tsx & HostCreateCourseModal.tsx",
-        "apps/web/components/marketplace/CourseSessionPickerModal.tsx & JobShadowingCard.tsx",
-        "apps/web/components/marketplace/CourseCard.tsx, HostCreateSessionModal.tsx, HostCreateJobShadowingModal.tsx & HostApplicationReviewModal.tsx",
-        "apps/web/app/marketplace/page.tsx (Pazar Yeri ve Ev Sahibi Konsolu Çift Dilli Tamamlama)",
-        "apps/web/components/admin/AdminVerificationQueueModal.tsx & CategoryTagManager.tsx",
-        "apps/web/components/coordination/NeedRadarChart.tsx & MobilityGuidanceBadge.tsx"
-      ],
-      "acceptance_criteria": [
-        "Başvuru taslak sihirbazında KA121 ve KA122 form alanları dil seçimine göre kusursuz İngilizce/Türkçe olarak doldurulup indirilebilmelidir.",
-        "Pazaryerindeki Avrupa ev sahibi işletmeleri kurs veya işbaşı ilanı oluştururken formu tamamen İngilizce kullanabilmelidir.",
-        "Yönetici onay kuyruğu ve koordinasyon araçlarında tüm kriterler ve bildirimler iki dilde de net anlaşılır olmalıdır."
-      ]
-    },
-    {
-      "package_id": "PKG-04",
-      "status": "COMPLETED",
-      "phase": "3. Ay - Öğrenci Hazırlık Portalı",
-      "title_tr": "Katılımcı Hazırlık Portalı (Öğrenci & Personel LMS)",
-      "title_en": "Participant Mobility Preparation Portal (LMS)",
-      "priority": "ORTA",
-      "category": "Öğrenci / Katılımcı Yönetimi",
-      "summary_tr": "Hareketliliğe seçilen öğrencilerin ve öğretmenlerin seyahat öncesi kültürel uyum, dilsel hazırlık, iş sağlığı ve güvenlik mikro-eğitimlerini tamamlayabildiği ve koordinatörün süreci izlediği portal.",
-      "database_tables": [
-        "prep_module",
-        "prep_assignment",
-        "prep_completion"
-      ],
-      "api_endpoints": [
-        "GET /preparation/modules - 10 mikro-öğrenme modül listesi ve içerikleri",
-        "POST /preparation/complete-step - Katılımcı modül tamamlama ve mini test kaydı",
-        "GET /preparation/progress/:participantId - İlerleme yüzdesi ve hazırlık karnesi",
-        "GET /preparation/participants - Okul koordinatörü toplu izleme ve filtreleme"
-      ],
-      "frontend_components": [
-        "apps/web/app/preparation/page.tsx (Katılımcı Hazırlık Portalı - Çift Mod: LMS & Koordinatör Masası)",
-        "apps/web/components/preparation/MicroLearningCard.tsx (İnteraktif Modül & Mini Quiz Değerlendirme)",
-        "apps/web/components/preparation/ProgressOverviewBar.tsx (Hazırlık İlerleme & İstatistik Barı)",
-        "apps/web/components/preparation/CoordinatorParticipantTable.tsx (Koordinatör Katılımcı İzleme Tablosu)",
-        "apps/web/components/preparation/PreparationCertificateModal.tsx (Resmi Hazırlık Başarı Belgesi / PDF Çıktısı)"
-      ],
-      "acceptance_criteria": [
-        "Katılımcılar interaktif hazırlık adımlarını tamamladıkça ilerleme çubukları güncellenmeli.",
-        "Okul koordinatörü hangi öğrencinin hareketlilik hazırlığını tamamladığını tek ekranda görebilmeli.",
-        "Tüm modüller ve arayüzler TR/EN çift dilli çalışmalı, erasmus-edu-ui kurallarına tam uyumlu olmalıdır."
-      ]
-    },
-    {
-      "package_id": "PKG-05",
-      "status": "COMPLETED",
-      "phase": "4. Ay - Resmi Evrak & Dosya İhracı",
-      "title_tr": "Resmi Hareketlilik Evrak İhracı ve Otomasyon Motoru",
-      "title_en": "Official Mobility Dossier & Formal Document Export Engine",
-      "priority": "YÜKSEK",
-      "category": "Resmi Dokümantasyon & Raporlama",
-      "summary_tr": "İlk yıl ücretsiz model kapsamında tüm onaylanan ve eşleşen hareketlilikler için resmi Avrupa Komisyonu Learning Agreement, Europass Mobility ve Kurumlararası Sözleşme evraklarının doldurulmuş Word/PDF olarak tek tıkla dışa aktarılması.",
-      "database_tables": [
-        "mobility_dossier",
-        "dossier_document",
-        "export_log"
-      ],
-      "api_endpoints": [
-        "GET /api/dossiers - Kayıtlı hareketlilik dosyaları listesi",
-        "GET /api/dossiers/:id - Dosya detayı, evrak listesi ve önizleme yükü",
-        "POST /api/documents/export-learning-agreement - Doldurulmuş resmi Learning Agreement belgesi (Word/PDF)",
-        "POST /api/documents/export-europass - Resmi Europass Mobility yetkinlik belgesi çıktısı",
-        "POST /api/documents/export-inter-institutional-agreement - Kurumlararası resmi ortaklık protokolü",
-        "GET /api/documents/logs - İhraç ve indirme geçmişi denetim izi"
-      ],
-      "frontend_components": [
-        "apps/web/app/dossier/page.tsx (Resmi Hareketlilik Dosya ve Evrak İhraç Masası)",
-        "apps/web/components/export/LearningAgreementExportModal.tsx (Resmi EC VET Öğrenme Sözleşmesi Önizleme & PDF)",
-        "apps/web/components/export/EuropassExportModal.tsx (Resmi Europass Hareketlilik Belgesi Şablonu)",
-        "apps/web/components/export/InterInstitutionalAgreementExportModal.tsx (İkili Kurumlararası Ortaklık Protokolü)",
-        "apps/web/components/export/DossierDownloadCard.tsx (Evrak Önizleme & Hızlı İhraç Kartı)"
-      ],
-      "acceptance_criteria": [
-        "Learning Agreement çıktısı resmi Avrupa Komisyonu VET şablonuna birebir uyumlu olmalıdır.",
-        "Europass Mobility çıktısı katılımcının ESCO kazanımları ve ev sahibi işletme bilgileriyle otomatik doldurulmalıdır.",
-        "Tüm resmi ihracat araçları kayıtlı okullara ilk yıl 100% ücretsiz ve sınırsız sunulmalıdır."
-      ]
-    },
-    {
-      "package_id": "PKG-06",
-      "status": "COMPLETED",
-      "phase": "4. Ay - Canlıya Alım & Kalite Kontrol",
-      "title_tr": "Sistem Kalite Metrikleri (QA), Canlıya Alım ve Stabilizasyon",
-      "title_en": "System QA Metrics, Production Deployment & Hardening",
-      "priority": "YÜKSEK",
-      "category": "Canlıya Alım & Güvenlik",
-      "summary_tr": "Sistemin canlı sunucularda yüksek erişilebilirlik ve sıfır veri sızıntısıyla çalışması için yük testleri, hata loglama, performans metrikleri paneli ve canlı ortam devreye alımı.",
-      "database_tables": [
-        "qa_test_run",
-        "system_metric",
-        "commercial_metric_snapshot"
-      ],
-      "api_endpoints": [
-        "GET /api/admin/qa - Sistem yük ve güvenlik test sonuçları ve kilit denetimi",
-        "POST /api/admin/qa - Canlı QA test koşusu tetikleme motoru",
-        "GET /api/admin/metrics - API p95 yanıt süreleri ve veritabanı sağlık göstergeleri",
-        "GET /api/analytics/commercial - Kayıtlı kurum, aktif eşleşme ve dönüşüm metrikleri"
-      ],
-      "frontend_components": [
-        "apps/web/app/admin/qa-dashboard/page.tsx (Sistem Sağlık ve Hata Takip Ekranı)",
-        "apps/web/components/admin/SystemHealthIndicator.tsx (Canlı Servis ve SLA Sağlık Rozeti)",
-        "apps/web/components/admin/qa/ProductionHardeningChecklist.tsx (10 Maddelik Canlı Güvenlik & 30 Günlük Garanti)",
-        "apps/web/components/admin/qa/QaTestRunTable.tsx (Otomatik Test Koşuları ve İnceleme Çekmecesi)",
-        "apps/web/components/admin/qa/SystemMetricCharts.tsx (Uç Nokta p95 Gecikme ve Kaynak Kullanım Grafikleri)"
-      ],
-      "acceptance_criteria": [
-        "API yanıt süreleri p95 bazında 500ms altında kalmalı.",
-        "Tüm ortam değişkenleri (.env.production) canlı güvenlik kriterlerine göre kilitlenmeli.",
-        "Sistem canlıya alındıktan sonraki ilk 30 günlük ücretsiz bakım ve hata giderme döngüsü başlatılmalı."
-      ]
-    },
-    {
-      "package_id": "PKG-IMP-01",
-      "status": "COMPLETED",
-      "phase": "Phase 5 - Önerilen İyileştirmeler",
-      "title_tr": "Ana Sayfa Kapsam Netleştirmesi, 'Plan your mobility' Ana CTA'sı ve 5 Adımlı Süreç Akışı",
-      "title_en": "Homepage Scope Clarity, 'Plan your mobility' Primary CTA & 5-Step Process Workflow",
-      "priority": "YÜKSEK",
-      "category": "Ana Sayfa & Süreç Akışı",
-      "summary_tr": "Ana sayfa hero alanında platformun Türkiye'den Avrupa'ya KA121/KA122 hareketliliği planlayan kurumları desteklediğinin netleştirilmesi, 'Plan your mobility' butonunun ana eylem çağrısı yapılması ve 5 adımlı (talep oluştur -> ihtiyaçları tanımla -> sağlayıcıları karşılaştır -> teklif iste -> hareketliliği planla) 'Nasıl Çalışır?' bölümünün eklenmesi.",
-      "database_tables": [],
-      "api_endpoints": [],
-      "frontend_components": [
-        "apps/web/components/gateway/HeroContrastSection.tsx (TR-to-EU KA121/KA122 kapsam metni ve 'Plan your mobility' ana CTA)",
-        "apps/web/components/gateway/HowItWorksProcessSection.tsx (5 Adımlı 'Nasıl Çalışır?' Süreç Kartları)",
-        "apps/web/app/page.tsx (Yeni süreç akışının ana sayfaya entegrasyonu)",
-        "apps/web/lib/i18n.tsx (Ana sayfa kapsamı ve 5 adım için TR/EN sözlük güncellemeleri)"
-      ],
-      "acceptance_criteria": [
-        "Ana sayfa hero alanında 'Türkiye'den Avrupa'ya KA121/KA122 hareketliliği planlayan kurumlar için' kapsamı TR ve EN dillerinde belirgin şekilde vurgulanmalıdır.",
-        "Ana sayfa birincil CTA butonu 'Plan your mobility' ('Hareketliliğinizi Planlayın') olarak ayarlanmalı ve doğrudan /school/pipeline akışına yönlendirmelidir.",
-        "5 adımlı 'Nasıl Çalışır?' (How it works) süreci: 1. Talep oluştur (Submit request), 2. İhtiyaçları tanımla (Describe needs), 3. Sağlayıcıları karşılaştır (Compare providers), 4. Teklif iste (Request offers), 5. Hareketliliği planla (Plan mobility) sırasıyla sunulmalıdır."
-      ]
-    },
-    {
-      "package_id": "PKG-IMP-02",
-      "status": "COMPLETED",
-      "phase": "Phase 5 - Önerilen İyileştirmeler",
-      "title_tr": "Güven ve Kapsam: Platform Rolü, Resmi AB/Ulusal Ajans Feragatnamesi (Disclaimer) ve Yasal Metinler",
-      "title_en": "Trust & Scope: Platform Role, Official EU/NA Disclaimer & Legal Compliance Revision",
-      "priority": "YÜKSEK",
-      "category": "Güven, Uyum & Hukuk",
-      "summary_tr": "Platformun rolünün ve ne sunduğunun net anlatılması; resmi bir Erasmus+ veya Türkiye Ulusal Ajansı platformu olduğu algısı yaratabilecek tüm ifade ve başlıklardan kaçınılması; Header, Footer, Hero ve LegalModal içerisine görünür ve net feragatnamelerin eklenmesi.",
-      "database_tables": [],
-      "api_endpoints": [],
-      "frontend_components": [
-        "apps/web/components/layout/AppHeader.tsx (Resmi kurum algısını önleyen marka ve rozet revizyonu)",
-        "apps/web/components/layout/AppFooter.tsx (Görünür Bağımsız Destek Platformu Feragatnamesi)",
-        "apps/web/components/ui/LegalModal.tsx (Platform Rolü, Sorumluluk Sınırı ve Veri İşleme Revizyonu)",
-        "apps/web/components/gateway/HeroContrastSection.tsx (Nötr ve şeffaf platform rolü etiketi)",
-        "apps/web/lib/i18n.tsx (Disclaimer ve platform rolü çift dilli sözlük güncellemeleri)"
-      ],
-      "acceptance_criteria": [
-        "AppHeader, AppFooter ve Landing alanlarında 'ErasmusMobility bağımsız bir destek ve planlama aracıdır; Avrupa Birliği, Avrupa Komisyonu veya Türkiye Ulusal Ajansı'nın resmi bir platformu değildir' feragatnamesi açıkça yer almalıdır.",
-        "Resmi AB organı çağrışımı yapabilecek başlıklar ('Erasmus+ Mesleki Eğitim Portalı' vb.) bağımsız destek platformu kimliğine uygun hale getirilmelidir.",
-        "LegalModal içindeki KVKK ve Katılım Koşulları metinlerine platformun aracı rolü, sorumluluk sınırları ve veri işleme amaçları şeffaf bir madde olarak eklenmelidir."
-      ]
-    },
-    {
-      "package_id": "PKG-IMP-03",
-      "status": "COMPLETED",
-      "phase": "Phase 5 - Önerilen İyileştirmeler",
-      "title_tr": "Şeffaf Sağlayıcı Eşleştirme Kriterleri, Uygunluk Skoru Kırılımı ve Uyuşmazlık (Mismatch) Analizi",
-      "title_en": "Transparent Provider Matching Criteria, Suitability Score Breakdown & Mismatch Diagnostics",
-      "priority": "YÜKSEK",
-      "category": "Eşleştirme Algoritması & Tanılama",
-      "summary_tr": "/platform sayfasına eşleştirme kriterleri, skorlama mantığı ve uyuşmazlık analizinin eklenmesi; pipeline ve pazar yerinde her aday sağlayıcı için 7 temel kriterin (ülke, faaliyet türü, hedef grup, tarihler, süre, katılımcı sayısı, ihtiyaçlar) eşleşme ve uyuşmazlık (match vs mismatch) dökümünün görselleştirilmesi.",
-      "database_tables": [],
-      "api_endpoints": [
-        "POST /matching/evaluate-criteria - 7 kriterli detaylı eşleşme/uyuşmazlık dökümü ve skor açıklaması"
-      ],
-      "frontend_components": [
-        "apps/web/app/platform/page.tsx (Hareketlilik Eşleştirme Kriterleri, Skor Açıklamaları ve Uyuşmazlık Kılavuzu)",
-        "apps/web/components/platform/MatchingCriteriaExplainer.tsx (İnteraktif Kriter Karşılaştırma & Mismatch Simülatörü)",
-        "apps/web/components/gateway/HostMatchingCard.tsx (7 Kriterli Eşleşme [✓] / Uyuşmazlık [✕] Rozetleri ve Skor Detayı)",
-        "apps/web/lib/matching-engine.ts (Kriter bazlı teşhis ve uyuşmazlık nesnesi üretimi)"
-      ],
-      "acceptance_criteria": [
-        "/platform sayfasına 'Nasıl Eşleşir?' başlığı altında 7 kriterin ağırlıkları ve formülü açıklayıcı bir bölüm olarak eklenmelidir.",
-        "Her sağlayıcı kartında; Ülke, Faaliyet Türü, Hedef Grup, Tarihler, Süre, Katılımcı Sayısı ve Lojistik İhtiyaçlar kriterlerinin hangilerinin karşılandığı (✓) ve hangilerinde uyumsuzluk olduğu (⚠️/✕) tek tek listelenmelidir.",
-        "Diskalifiye veya düşük skor alan adaylar için uyuşmazlık nedenleri anlaşılır ve aksiyon alınabilir şekilde gösterilmelidir."
-      ]
-    },
-    {
-      "package_id": "PKG-IMP-04",
-      "status": "COMPLETED",
-      "phase": "Phase 5 - Önerilen İyileştirmeler",
-      "title_tr": "Çok Adımlı (Multi-Step) Ön Talep Formu ve Gönderim Sonrası Yol Haritası",
-      "title_en": "Multi-Step Mobility Request Form & Post-Submission Next Steps Roadmap",
-      "priority": "YÜKSEK",
-      "category": "Talep & İletişim Akışı",
-      "summary_tr": "Kullanıcıyı yoran uzun tek parça talep formunun 2 net adıma bölünmesi; gönderim sonrası onay ekranında 'Bundan sonra ne olacak?' (What happens next: ev sahibi incelemesi, teklif/revizyon, kabul mektubu) sürecinin görsel bir yol haritasıyla anlatılması.",
-      "database_tables": [],
-      "api_endpoints": [],
-      "frontend_components": [
-        "apps/web/components/inquiry/MobilityInquiryModal.tsx (2 Adımlı Form Mimarisi ve Sonraki Adımlar Akışı)",
-        "apps/web/components/inquiry/InquiryStepIndicator.tsx (Adım Gösterge Barı)",
-        "apps/web/components/inquiry/PostSubmissionRoadmap.tsx (Gönderim Sonrası 3 Aşamalı Yol Haritası)",
-        "apps/web/lib/i18n.tsx (Çok adımlı form ve bilgilendirme metinleri)"
-      ],
-      "acceptance_criteria": [
-        "Hareketlilik talep formu iki kısa adıma ayrılmalıdır: 1. Adım: Hareketlilik Türü, Tarihler & Katılımcılar; 2. Adım: Lojistik Tercihler & İletişim.",
-        "Form gönderildiğinde onay modalı gösterilmeli ve ardından gerçekleşecek süreç (48-72 saat inceleme süresi, teklif/kontenjan onayı, LoI hazırlanması) madde madde açıklanmalıdır.",
-        "Kullanıcı talep durumunu Okul Paneli üzerinden tek tıkla izleyebilmelidir."
-      ]
-    },
-    {
-      "package_id": "PKG-IMP-05",
-      "status": "COMPLETED",
-      "phase": "Phase 5 - Önerilen İyileştirmeler",
-      "title_tr": "Kapsamlı Sağlayıcı Profilleri, İptal Koşulları ve 5 Boyutlu Performans Değerlendirmesi",
-      "title_en": "Comprehensive Provider Profiles, Cancellation Policies & 5-Dimensional Review Assessment",
-      "priority": "ORTA",
-      "category": "Pazaryeri & Sağlayıcı Kalitesi",
-      "summary_tr": "Sağlayıcı ve kurs profillerine hizmetler, konum, hedef gruplar, kapasite, diller, erişilebilirlik, iptal koşulları ve son güncelleme tarihinin eklenmesi; değerlendirme sisteminin yalnızca yıldız puanı olmaktan çıkarılıp 5 boyutta (yanıt süresi, iletişim, hizmet tamamlama, program uygunluğu, sorun çözme) puanlanması.",
-      "database_tables": [
+        "coordination_activity_log",
+        "host_cancellation_policy",
         "host_review_metric",
-        "host_cancellation_policy"
+        "library_resource",
+        "cms_content_revision"
       ],
-      "api_endpoints": [
-        "GET /hosts/:id/reviews-breakdown - 5 boyutlu performans değerlendirme puanları",
-        "POST /hosts/:id/reviews - 5 kriterli değerlendirme gönderme"
+      "api_endpoints": [],
+      "target_files": [
+        "apps/web/data/inquiries.json",
+        "apps/web/data/organisations.json",
+        "apps/web/data/contact_messages.json",
+        "apps/web/data/hosts.json",
+        "apps/web/data/marketplace.json",
+        "packages/database/migrations/0009_admin_cms_and_library.sql",
+        "packages/database/migrations/0010_school_coordination_and_need_assessment.sql",
+        "packages/database/migrations/0014_provider_profiles_and_reviews.sql",
+        "packages/database/migrations/0020_purge_synthetic_seed_data.sql"
       ],
-      "frontend_components": [
-        "apps/web/components/marketplace/CourseCard.tsx (İptal Koşulları, Son Güncelleme Tarihi ve Erişilebilirlik Rozetleri)",
-        "apps/web/components/marketplace/JobShadowingCard.tsx (Kapasite, Hedef Grup ve Güncelleme Bilgisi)",
-        "apps/web/components/host/HostPortfolioModal.tsx (İptal Şartları, Erişilebilirlik ve Hedef Grup Form Alanları)",
-        "apps/web/components/marketplace/ProviderFeedbackBreakdown.tsx (5 Boyutlu Değerlendirme Radar/Bar Bileşeni)",
-        "packages/types/src/index.ts (ProviderProfile ve Review tiplerine yeni alanların eklenmesi)"
+      "subtasks": [
+        "apps/web/data/inquiries.json içindeki 'inq-mock-*' (Kapadokya, Ankara, İzmir, Bursa) taleplerini, apps/web/data/organisations.json içindeki sahte test okullarını ('şlksdfşlsd', 'Istanbul Pendik MTAL') ve apps/web/data/contact_messages.json içindeki localhost Lorem Ipsum mesajlarını temizle.",
+        "apps/web/data/hosts.json içindeki 2 manuel test kaydını ('host-mvjgvj2n-jr8x', 'host-mu87yrf5-l3vv') sil; gerçek Avrupa kurumlarına ('host-sp-*') toplu atanmış sahte '+49 30 1234567' telefon numarasını ve yapay kontenjan/deneyim değerlerini temizle.",
+        "apps/web/data/marketplace.json (ve varsa coordination_status.json, dossiers.json, preparation.json, qa_launch.json) içindeki sentetik kursları ('crs-*'), işbaşı gözlem ilanlarını ('jso-*') ve sahte okul başvurularını ('app-mkt-*') sıfırla.",
+        "0009, 0010 ve 0014 numaralı SQL migration dosyalarından sahte INSERT ifadelerini çıkar ve mevcut veritabanlarındaki sentetik seed kayıtlarını (scs-01..04, sna-01..04, cal-01..03, rev-bavaria-*, pol-bavaria-*, rev-init-*, is_mock = true) temizleyen 0020_purge_synthetic_seed_data.sql migration dosyasını ekle.",
+        "Proje kök dizinindeki geçici geliştirici dosyalarını (scratch_read_excel.py, scratch_read_excel2.py, excel_summary.json, excel_data_summary.json, apps/web/scripts/migrate_store.py) sil."
       ],
       "acceptance_criteria": [
-        "Tüm sağlayıcı ve kurs kartlarında 'Son Güncellenme Tarihi' ve 'İptal Koşulları' açıkça görülebilmelidir.",
-        "Sağlayıcı profillerinde tekerlekli sandalye, özel diyet vb. erişilebilirlik olanakları ve hedef kitle (öğrenci, çırak, personel) listelenmelidir.",
-        "Geri bildirim alanı; Yanıt Süresi, İletişim, Hizmet Tamamlama, Program Uygunluğu ve Problem Çözme olmak üzere 5 boyutta kırılımlı gösterilmelidir."
+        "apps/web/data/*.json dosyalarında hiçbir 'inq-mock-*', 'app-mkt-001..003', 'crs-muc-01..', 'jso-stu-01..' veya sahte test okulu/mesajı kalmaz.",
+        "Veritabanı migration'ları çalıştırıldığında üretim tablolarına hiçbir sahte okul, yorum, CRM kaydı veya kırık PDF linki eklenmez."
       ]
     },
     {
-      "package_id": "PKG-IMP-06",
-      "status": "COMPLETED",
-      "phase": "Phase 5 - Önerilen İyileştirmeler",
-      "title_tr": "Ayrıştırılmış Navigasyon Mimarisi, Mobil & Klavye Erişilebilirliği (WCAG) ve İçerik Arşivi",
-      "title_en": "Distinct Section Navigation, Mobile & Keyboard Accessibility (WCAG) & Content Archival",
-      "priority": "ORTA",
-      "category": "Erişilebilirlik, Navigasyon & Arşiv",
-      "summary_tr": "Platform, Library, News & Events ve Contact bölümlerine net, ayrışmış roller tanımlanması ve en faydalı bilgilere doğrudan hızlı linkler verilmesi; mobil cihazlarda form ve filtrelerin kusursuz çalışması; görünür klavye odağı (visible focus), renk kontrastı, resim alt metinleri (alt text) ve süresi geçmiş duyuruların arşivlenmesi.",
-      "database_tables": [],
-      "api_endpoints": [],
-      "frontend_components": [
-        "apps/web/components/layout/AppHeader.tsx (Bölüm amaçlarını açıklayan zengin menü başlıkları ve doğrudan hızlı bağlantılar)",
-        "apps/web/app/news-and-events/page.tsx (Geçmiş ve Süresi Dolan Duyurular İçin Arşiv Sekmesi)",
-        "apps/web/app/platform/page.tsx, /library/page.tsx, /contact/page.tsx (Ayrışmış amaç kartları)",
-        "apps/web/app/globals.css (Görünür klavye odak halkaları [focus-visible:ring-2] ve WCAG kontrast yardımcıları)"
-      ],
-      "acceptance_criteria": [
-        "Navigasyondaki her ana bölüm (Platform, Kütüphane, Haberler, İletişim) kendi özel amacını tek cümleyle tanımlamalı ve en çok aranan 3 kaynağa doğrudan bağlantı sunmalıdır.",
-        "Tüm formlar ve filtreler mobil ekranlarda test edilmiş olmalı; tab tuşuyla gezinirken tüm etkileşimli elemanlarda görünür odak (visible focus ring) bulunmalıdır.",
-        "Haberler ve Etkinlikler sayfasında süresi geçmiş çağrılar için 'Arşiv' sekmesi bulunmalı; eski içerikler arşive kaldırılabilmelidir."
-      ]
-    },
-    {
-      "package_id": "PKG-IMP-07",
-      "status": "COMPLETED",
-      "phase": "Phase 6 - QA Hardening & Data Integrity",
-      "title_tr": "Pipeline, Karar Motoru & Taslak Senkronizasyonu ve Dinamik Çıktı Bütünlüğü",
-      "title_en": "Pipeline, Decision Engine & Application Draft Synchronization and Dynamic Outcome Integrity",
-      "priority": "YÜKSEK",
-      "category": "Veri Bütünlüğü & Karar Motoru",
-      "summary_tr": "Akreditasyonlu okullar için önerilen KA121 rotasının başvuru taslağına doğru aktarılması ve form tipi uyumsuzluk uyarıları; faaliyet süresinin tarihlerden dinamik hesaplanıp seyahat günlerinden ayrıştırılması; öğretmen/öğrenci profil değişiminde öğrenme çıktılarının otomatik güncellenmesi; kurum bilgisi girilmemiş taslakların 'Eksik Taslak' olarak etiketlenmesi.",
-      "database_tables": [],
-      "api_endpoints": [],
-      "frontend_components": [
-        "apps/web/lib/store.ts (loadDemoData, syncPipelineToDraft, generateOutcomes dinamik tetikleyicisi)",
-        "apps/web/app/school/pipeline/page.tsx (Form yönlendirme, KA121/KA122 rotalama ve eksik profil uyarıları)",
-        "apps/web/components/gateway/RecommendationReportCard.tsx (Eksik taslak bannerı ve profil senkronizasyon bildirimi)",
-        "apps/web/lib/application-draft-schema.ts (Dinamik faaliyet süresi ve seyahat günleri hesaplama yardımcıları)"
-      ],
-      "acceptance_criteria": [
-        "Demo verisi yüklendiğinde akredite kurum için KA121-VET öneriliyorsa 'Başvuru Taslağını Başlat' butonu KA121 taslağına yönlendirmeli; form tipi değiştirilecekse kullanıcıya açık bir bilgilendirme sunulmalıdır.",
-        "Plandaki başlangıç ve bitiş tarihleri arasındaki gün sayısı (örn. 15–25 Ekim 2026 için 11 gün) taslak süresine otomatik yansıtılmalı, seyahat günleri (1-2 gün) toplam faaliyet süresinden ayrı tutulmalıdır.",
-        "Katılımcı tipi 'student'tan 'teacher'a geçtiğinde rapordaki öğrenme çıktıları öğretmen yetkinliklerine otomatik güncellenmeli veya 'Profil güncellendi, rapor güncel değil' uyarısı verilmelidir.",
-        "Kurum adı veya OID bilgisi doldurulmadan rapor adımına geçildiğinde taslak 'Eksik Taslak' olarak işaretlenmeli ve yapay olarak tamamlanmış değerlendirme izlenimi verilmemelidir."
-      ]
-    },
-    {
-      "package_id": "PKG-IMP-08",
-      "status": "COMPLETED",
-      "phase": "Phase 6 - QA Hardening & Data Integrity",
-      "title_tr": "Uygunluk Kuralları Konsolidasyonu, Senaryo Durum Takibi ve Misafir/Oturum Ayrımı",
-      "title_en": "Single-Source Eligibility Rules, Scenario State Tracking & Guest/Auth Distinction",
-      "priority": "YÜKSEK",
-      "category": "Uygunluk & Oturum Yönetimi",
-      "summary_tr": "KA122 uygunluk kurallarının ve hibe geçmişi sınırlamalarının (çağrı yılları ve azami proje sayıları) tek merkezden yönetilmesi; KA122 için geçersiz olan 24 ay seçeneğinin kaldırılarak 6-18 ay standardının getirilmesi; taslaktaki senaryo butonlarının canlı form verisiyle karşılaştırılarak 'Özelleştirilmiş Senaryo' durumunun belirtilmesi; giriş yapmamış misafir kullanıcılar için 'Demo Okul Profili' ayrımının yapılması.",
-      "database_tables": [],
-      "api_endpoints": [],
-      "frontend_components": [
-        "apps/web/lib/calculations.ts & apps/web/lib/platform-guide-data.ts (KA122 uygunluk kuralları ve hibe limitleri tek merkez)",
-        "apps/web/components/application-draft/sections/ContextSection.tsx (KA122 için 6, 12, 18 ay kısıtı, 24 ayın elenmesi)",
-        "apps/web/app/school/application-draft/page.tsx (Senaryo aktiflik doğrulaması ve Demo Okul Profili rozeti)",
-        "apps/web/components/application-draft/DraftSummaryCard.tsx (Katılımcı sayısı ve profil tutarlılık kontrolü)"
-      ],
-      "acceptance_criteria": [
-        "Tüm planlama ve taslak ekranlarındaki KA122 uygunluk metinleri ve hibe sınırları (son 5 çağrı yılında azami 3 KA122 hibesi) tek bir doğruluk kaynağından (single source of truth) beslenmelidir.",
-        "KA122-VET bağlamında proje süresi seçenekleri Erasmus+ Program Rehberi gereği yalnızca 6, 12 ve 18 ay olmalı; 24 ay seçeneği sunulmamalıdır.",
-        "Senaryo 1 (6 katılımcı) seçildikten sonra katılımcı sayısı değiştirilirse (örn. 5 katılımcı), kart '✓ Aktif Senaryo' yerine 'Özelleştirilmiş Senaryo' veya nötr olarak gösterilmelidir.",
-        "Clerk kimlik doğrulaması yapılmamış oturumlarda taslak başlığında 'Aktif Giriş Yapan Okul' yerine 'Demo Okul Profili (Misafir Modu)' etiketi gösterilmelidir."
-      ]
-    },
-    {
-      "package_id": "PKG-IMP-09",
-      "status": "COMPLETED",
-      "phase": "Phase 6 - QA Hardening & Data Integrity",
-      "title_tr": "Arayüz Metin İnterpolasyonu, Faaliyet Etiketleri ve Haber Etkileşimi",
-      "title_en": "UI String Interpolation, Human-Readable Activity Labels & News Content Interaction",
-      "priority": "ORTA",
-      "category": "Kullanıcı Deneyimi & İçerik Erişimi",
-      "summary_tr": "DraftSummaryCard içindeki %{overallPercentage} değişken interpolasyon hatasının düzeltilmesi; tavsiye ve özet raporlarında JOB_SHADOWING gibi teknik kodlar yerine çift dilli insani faaliyet adlarının gösterilmesi; Haberler ve Etkinlikler sayfasında 'Detaylar →' butonuna basıldığında detay modalı veya orijinal haber/çağrı kaynağına dış yönlendirme açılması.",
-      "database_tables": [],
-      "api_endpoints": [],
-      "frontend_components": [
-        "apps/web/components/application-draft/DraftSummaryCard.tsx (%{overallPercentage} sözdizimi düzeltmesi)",
-        "apps/web/components/gateway/RecommendationReportCard.tsx (Faaliyet tipi çevirici: İşbaşı Gözlem / Job Shadowing)",
-        "apps/web/app/news-and-events/page.tsx (Haber detay modalı veya hedef AB/Ulusal Ajans harici bağlantısı)",
-        "apps/web/lib/i18n.tsx (Faaliyet türleri ve haber modalı çift dilli çeviri sözlüğü)"
-      ],
-    },
-    {
-      "package_id": "PKG-IMP-10",
-      "status": "COMPLETED",
-      "phase": "Phase 6 - QA Hardening & Data Integrity",
-      "title_tr": "Form Doğrulama, Veri Bütünlüğü ve Karar Motoru Ön Geçidi",
-      "title_en": "Form Validation, Data Integrity & Decision Engine Pre-Validation Gatekeeper",
+      "package_id": "PKG-EXP-34",
+      "status": "PENDING",
+      "phase": "Phase 7 - Sahte ve Sentetik Verilerin Temizlenmesi",
+      "bundle": "Web Veri Katmanı Temizliği",
+      "title_tr": "Web In-Memory Veritabanı Katmanlarında (*-db.ts) Otomatik Seed ve Sahte Puan Fallback'lerinin Kaldırılması",
+      "title_en": "Remove In-Memory Seed Arrays and Fake Rating Fallbacks Across Web DB Modules",
       "priority": "KRİTİK",
-      "category": "Veri Bütünlüğü & Validasyon",
-      "summary_tr": "Refakatçi ve katılımcı sayısı girişlerindeki negatif/sıfır hatalarının giderilmesi; ters tarih sırası (startDate > endDate) durumunda form hata stilleri ve karar motorunun durdurulması; geçersiz veri varken uygunluk puanı ve 'Önerilir' üretilmesinin engellenerek kullanıcıya düzeltilecek alanların gösterilmesi; yetkinlik değerlendirmesindeki 12/12 rozeti ile eksik sorular hata mesajının tek bir kaynaktan reaktif senkronize edilmesi.",
+      "category": "Backend & Veri Katmanı",
+      "depends_on": [
+        "PKG-EXP-33"
+      ],
+      "summary_tr": "docs/dummy-data-inventory.json (DUMMY-007, DUMMY-009, DUMMY-011, DUMMY-012, DUMMY-013, DUMMY-014, DUMMY-015, DUMMY-019) uyarınca apps/web/lib/*-db.ts ve matching-engine.ts dosyalarındaki INITIAL_* bellek içi tohumlama dizilerinin, '[MOCK]' eşleştirme havuzunun ve 0 yorumda 4.8 puan döndüren sahte fallback'lerin kaldırılması.",
       "database_tables": [],
-      "api_endpoints": [],
-      "frontend_components": [
-        "apps/web/components/gateway/ParticipantProfileCard.tsx (Sıfır ve negatif giriş validasyonları, tarih sırası hata stilleri)",
-        "apps/web/components/gateway/CompetenceAssessmentCard.tsx (Rozet ve sonuç mesajı tek gerçeğe bağlama)",
-        "apps/web/lib/calculations.ts (makeDecision ve validatePipelineData veri bütünlüğü geçidi)",
-        "apps/web/components/gateway/RecommendationReportCard.tsx (Geçersiz veri uyarı paneli ve karar askıya alma)",
-        "apps/web/app/school/pipeline/page.tsx (Canlı validasyon durumu ve reaktif yetkinlik senkronizasyonu)"
+      "api_endpoints": [
+        "POST /api/hosts/match",
+        "GET /api/marketplace/courses",
+        "GET /api/marketplace/job-shadowing",
+        "GET /api/marketplace/applications",
+        "GET /api/admin/coordination/schools",
+        "GET /api/dossiers",
+        "GET /api/preparation/participants",
+        "GET /api/hosts/[id]/reviews-breakdown",
+        "GET /api/admin/qa"
+      ],
+      "target_files": [
+        "apps/web/lib/marketplace-db.ts",
+        "apps/web/lib/matching-engine.ts",
+        "apps/web/app/api/hosts/match/route.ts",
+        "apps/web/lib/coordination-db.ts",
+        "apps/web/lib/dossier-db.ts",
+        "apps/web/lib/preparation-db.ts",
+        "apps/web/lib/provider-reviews-db.ts",
+        "apps/web/lib/qa-db.ts",
+        "apps/web/lib/library-db.ts"
+      ],
+      "subtasks": [
+        "apps/web/lib/marketplace-db.ts içindeki INITIAL_COURSES, INITIAL_SESSIONS, INITIAL_OUTCOMES, INITIAL_JOB_SHADOWING_OFFERS ve INITIAL_APPLICATIONS dizilerini boşalt ([] yap); dosya boşken diske sahte veri geri yazılmasını engelle.",
+        "apps/web/app/api/hosts/match/route.ts ve matching-engine.ts içinde CLIENT_SEED_HOSTS ('[MOCK] TechNordic' vb. 8 sahte kurum) listesinin gerçek eşleştirme sonuçlarına eklenmesini kaldır ve mapStoredHostToClientRecord içindeki sahte Berlin / E10000000 / 25 katılımcı varsayılanlarını temizle.",
+        "apps/web/lib/coordination-db.ts (INITIAL_COORDINATION_RECORDS, INITIAL_CALL_LOGS), dossier-db.ts (INITIAL_DOSSIERS — 'Gianluigi Buffon' / 'Alperen Yılmaz' ve INITIAL_EXPORT_LOGS), preparation-db.ts (INITIAL_ASSIGNMENTS, INITIAL_COMPLETIONS) ve library-db.ts (INITIAL_REVISIONS) içindeki tüm sentetik başlangıç kayıtlarını boş dizi ([]) yap.",
+        "apps/web/lib/provider-reviews-db.ts içindeki sahte yorumları/politikaları temizle ve değerlendirmesi olmayan (list.length === 0) kurumlar için getReviewsBreakdown() fonksiyonunun 4.8 yerine 0 döndürmesini sağla.",
+        "apps/web/lib/qa-db.ts içindeki sabit ticari özet sayılarını (48 okul, 112 host, 1.45M EUR) gerçek kayıt sayılarından (COUNT) dinamik hesapla ve Math.random() ile sahte 'PASSED' üreten triggerTestRun simülasyonunu kaldır."
       ],
       "acceptance_criteria": [
-        "Refakatçi alanına negatif sayı (-1 vb.) girilememeli; manuel yazılsa dahi Math.max(0, ...) ile 0'a çekilmeli ve raporda '+-1 Refakatçi' gibi bozulmalar oluşmamalıdır.",
-        "Katılımcı sayısına 0 yazıldığında gizlice 1'e çevrilmemeli; 'En az 1 katılımcı girilmelidir' kırmızı validasyon mesajı gösterilerek form uyarısı verilmelidir.",
-        "Bitiş tarihi başlangıç tarihinden önce seçildiğinde tarih alanında görsel hata (kırmızı çerçeve ve açıklama) gösterilmeli; karar motoruna hatalı tarih akışı kesilmelidir.",
-        "Negatif refakatçi, 0 katılımcı veya geçersiz tarih içeren bir planda karar motoru 'Önerilir' ve başarı puanı üretmemeli; değerlendirme durdurulup düzeltilecek alanlar listelenmelidir.",
-        "Yetkinlik ekranında '12/12 Tamamlandı' rozeti varken altta '1-12 numaralı soruları yanıtlayın' çelişkisi oluşmamalı; rozet ve mesaj aynı cevap kaydından senkronize üretilmelidir."
+        "Uygulama sıfır veriyle ayağa kalktığında Pazar Yeri, Dossier, Hazırlık, CRM ve Yorum modüllerinde hiçbir uydurma kayıt görünmez.",
+        "Hiç yorumu olmayan bir ev sahibi kurumun puanı 4.8 değil, 0 (Henüz Değerlendirme Yok) olarak döner.",
+        "Host eşleştirme sonuçlarında '[MOCK]' etiketli hiçbir sentetik işletme yer almaz."
       ]
     },
     {
-      "package_id": "PKG-IMP-11",
-      "status": "COMPLETED",
-      "phase": "Phase 6 - QA Hardening & Data Integrity",
-      "title_tr": "Kaydet/Yükle, Test Otomasyon Uyumluluğu ve Belge Dışa Aktarım Sertleştirmesi",
-      "title_en": "Persistence, Headless Test Automation Resilience & Document Export Hardening",
-      "priority": "YÜKSEK",
-      "category": "Depolama & Dışa Aktarım",
-      "summary_tr": "Test araçlarını zaman aşımına uğratan window.alert çağrılarının kaldırılıp modern Toast bildirimlerine dönüştürülmesi; LocalStorage kaydet-yükle döngüsünde tüm parametrelerin eksiksiz geri yüklenmesi; JSON indirme dosyasının form alanlarıyla tam eşleşmesi ve PDF/yazdırma çıktısının Türkçe karakter ve kesilmeyen tablolarla optimize edilmesi.",
+      "package_id": "PKG-EXP-35",
+      "status": "PENDING",
+      "phase": "Phase 7 - Sahte ve Sentetik Verilerin Temizlenmesi",
+      "bundle": "API & İstemci Fallback Temizliği",
+      "title_tr": "NestJS Backend API (apps/api) ve İstemci apiClient Sahte Veri Tohumlama ve Hata Fallback'lerinin Kaldırılması",
+      "title_en": "Remove Synthetic Seeding in NestJS Services and Fake Success Fallbacks in Web apiClient",
+      "priority": "KRİTİK",
+      "category": "API & İstemci Güvenilirliği",
+      "depends_on": [
+        "PKG-EXP-34"
+      ],
+      "summary_tr": "docs/dummy-data-inventory.json (DUMMY-016, DUMMY-017, DUMMY-018, DUMMY-028) kapsamındaki NestJS servislerinde uygulama başlangıcında belleğe yüklenen sahte kurum/üye/host kayıtlarının ve apps/web/lib/api-client.ts içinde sunucu hatası durumunda sahte başarı/yorum üreten 7 fallback mekanizmasının kaldırılması.",
       "database_tables": [],
-      "api_endpoints": [],
-      "frontend_components": [
-        "apps/web/app/school/pipeline/page.tsx (window.alert yerine Toast bildirimi, tam veri seti kaydet-yükle)",
-        "apps/web/components/gateway/RecommendationReportCard.tsx (JSON export eşitlemesi ve @media print tablo düzenlemeleri)",
-        "apps/web/lib/store.ts (Tam döngü yükleme ve kayıt şeması bütünlüğü)"
+      "api_endpoints": [
+        "GET /api/v1/hosts",
+        "GET /api/v1/organisations/:id",
+        "GET /api/v1/organisations/:id/members"
+      ],
+      "target_files": [
+        "apps/api/src/hosts/hosts.service.ts",
+        "apps/api/src/organisations/organisations.service.ts",
+        "apps/api/src/members/members.service.ts",
+        "apps/web/lib/api-client.ts"
+      ],
+      "subtasks": [
+        "apps/api/src/hosts/hosts.service.ts içinde onModuleInit -> seedDefaultHosts() ile 8 '[MOCK]' host ve 5 sahte değerlendirmenin belleğe yüklenmesini kaldır; 0 yorumlu hostlarda overallAverage değerini 4.8 yerine 0 döndür.",
+        "apps/api/src/organisations/organisations.service.ts içindeki 'Ankara Mesleki ve Teknik Anadolu Lisesi' (E10123456) ve apps/api/src/members/members.service.ts içindeki 'Mustafa Demir' (u1111111-...) otomatik constructor tohumlamalarını kaldır; davet URL'sinde FRONTEND_URL ortam değişkenini kullan.",
+        "apps/web/lib/api-client.ts içinde API hatası alındığında sahte 'org-loc-*', 'host-loc-*', 'inv-tok-*' ID'leri üreten, getHostReviewsBreakdown'da 12 yorum / 4.8 puan uyduran ve submitHostReview'da sahte onaylı yorum döndüren tüm catch fallback'lerini kaldırarak gerçek hata fırlatmasını sağla."
       ],
       "acceptance_criteria": [
-        "'Tarayıcıya Kaydet' ve 'Yükle' işlemlerinde senkron window.alert yerine ekranda kaybolan Toast bildirimi kullanılmalı; otomatik test araçları zaman aşımına uğramamalıdır.",
-        "Plan kaydedilip sayfa yenilendiğinde ve 'Yükle' denildiğinde okul, katılımcı, tarihler, hedefler, yetkinlik cevapları ve ev sahibi seçimleri %100 eksiksiz geri gelmelidir.",
-        "JSON indirme dosyasındaki alanlar o an ekrandaki güncel değerlerle birebir aynı olmalı; PDF çıktısında tablolar sayfa bölünmesinde kırılmamalıdır."
+        "NestJS API servisleri başlatıldığında bellekte hiçbir '[MOCK]' host, 'Ankara MTAL' veya 'Mustafa Demir' kaydı oluşmaz.",
+        "Bir API çağrısı başarısız olduğunda istemci sahte başarı verisi veya uydurma 12 yorum göstermek yerine gerçek hata durumunu kullanıcıya bildirir."
+      ]
+    },
+    {
+      "package_id": "PKG-EXP-36",
+      "status": "PENDING",
+      "phase": "Phase 7 - Sahte ve Sentetik Verilerin Temizlenmesi",
+      "bundle": "UI Prefill & Demo Temizliği",
+      "title_tr": "Arayüz Form Ön-Dolumları (Prefill), Dashboard Sahte Fallback'leri ve Kurum Demo Senaryolarının Temizlenmesi",
+      "title_en": "Remove Hardcoded UI Form Prefills, Dashboard Fake Fallbacks and Fabricated School Demo Presets",
+      "priority": "KRİTİK",
+      "category": "Arayüz & Form Veri Bütünlüğü",
+      "depends_on": [
+        "PKG-EXP-34",
+        "PKG-EXP-35"
+      ],
+      "summary_tr": "docs/dummy-data-inventory.json (DUMMY-002, DUMMY-003, DUMMY-010, DUMMY-020, DUMMY-021, DUMMY-022, DUMMY-023, DUMMY-024, DUMMY-025, DUMMY-026, DUMMY-027, DUMMY-029, DUMMY-030, DUMMY-035) kapsamındaki tüm form modallarında, gösterge panellerinde, PDF ihracında ve başvuru taslağında yer alan sahte kurum/kişi/OID ön-dolumlarının kaldırılması.",
+      "database_tables": [],
+      "api_endpoints": [
+        "POST /api/inquiries",
+        "POST /api/generate-draft-narrative"
+      ],
+      "target_files": [
+        "apps/web/lib/store.ts",
+        "apps/web/components/inquiry/MobilityInquiryModal.tsx",
+        "apps/web/components/marketplace/MarketplaceApplicationModal.tsx",
+        "apps/web/components/dashboard/HostDashboardView.tsx",
+        "apps/web/components/dashboard/SchoolDashboardView.tsx",
+        "apps/web/components/dashboard/HostInquiriesSection.tsx",
+        "apps/web/components/admin/cms/AdminCreateCourseModal.tsx",
+        "apps/web/components/export/LearningAgreementExportModal.tsx",
+        "apps/web/app/api/inquiries/route.ts",
+        "apps/web/lib/application-draft-demo-presets.ts",
+        "apps/web/lib/application-draft-schema.ts",
+        "apps/web/lib/knowledge-library-data.ts"
+      ],
+      "subtasks": [
+        "apps/web/lib/store.ts içindeki createDemoInquiries(), loadDemoData(), loadHostDemoData() ('Kapadokya Teknik Lisesi [MOCK]', 'Seyrek Teknik Lisesi [MOCK]', 'demo-host-berlin') fonksiyonlarını ve sahte '2021-1-TR01-KA120-VET-000000' akreditasyon kodu atamasını kaldır.",
+        "MobilityInquiryModal.tsx ve MarketplaceApplicationModal.tsx içinde form alanlarının 'Kapadokya Teknik Lisesi [MOCK]', 'İstanbul Pendik Borsa İstanbul MTAL', 'Ahmet Yılmaz', 'E10999001', 'E10384729' ile ön-dolumlu açılmasını kaldır; yalnızca oturum açmış kullanıcının gerçek kurum verisini (currentOrg) kullan veya boş bırakıp zorunlu doğrulama uygula.",
+        "HostDashboardView.tsx ('Berlin VET Training Solutions GmbH' / 'E10345678'), SchoolDashboardView.tsx (sahte OID 'E10389241' ve '82 / 100' skor), HostInquiriesSection.tsx ('demo-host-berlin' ve 'erasmus@kapadokyateknik.k12.tr') ve AdminCreateCourseModal.tsx ('admin-cappinno' / 'E10009988') içindeki tüm sahte fallback profilleri kaldırıp gerçek boş durum (empty state / onboarding yönlendirmesi) göster.",
+        "LearningAgreementExportModal.tsx içindeki sahte 'Metin Demir', 'Bursa', 'E10123456' ve POST /api/inquiries ile draft-narrative-prompt.ts içindeki 'E10000000' OID fallback'lerini temizle.",
+        "application-draft-demo-presets.ts içindeki uydurma gerçek okul senaryolarını ('kapadokya-ka121', 'seyrek-ka122', 'inegol-ka122') kaldır (yalnızca kurum adı içermeyen boş yapısal kılavuz şablonlarını bırak), DEFAULT_DRAFT_STATE içindeki 450 öğrenci / 35 öğretmen ön-dolumunu sıfırla ve knowledge-library-data.ts içindeki uydurma dosya boyutlarını ('420 KB' vb.) 'Dinamik Şablon' olarak güncelle."
+      ],
+      "acceptance_criteria": [
+        "Hiçbir modal, form veya PDF çıktısı kullanıcının girmediği bir okul adını, OID'yi ('E10999001', 'E10384729', 'E10000000'), kişi adını ('Ahmet Yılmaz', 'Metin Demir') veya e-postayı otomatik doldurmaz.",
+        "Kayıt/onboarding tamamlamamış kullanıcılar gösterge panelinde sahte şirket/okul görmek yerine temiz boş durum ve kayıt yönlendirmesi görür."
+      ]
+    },
+    {
+      "package_id": "PKG-EXP-37",
+      "status": "PENDING",
+      "phase": "Phase 7 - Sahte ve Sentetik Verilerin Temizlenmesi",
+      "bundle": "Sıfır Dummy Veri Denetimi",
+      "title_tr": "Sıfır Dummy Veri (Zero-Dummy-Data) Otomatik Denetim Testi ve Boş Durum (Empty-State) Doğrulaması",
+      "title_en": "Automated Zero-Dummy-Data Audit Test Suite and Production Empty-State Verification",
+      "priority": "KRİTİK",
+      "category": "Kalite & Regresyon Güvencesi",
+      "depends_on": [
+        "PKG-EXP-33",
+        "PKG-EXP-34",
+        "PKG-EXP-35",
+        "PKG-EXP-36"
+      ],
+      "summary_tr": "docs/dummy-data-inventory.json içindeki quickLookupSuspectIdentifiers listesinde yer alan hiçbir sahte ID, OID, e-posta, telefon veya kişi adının çalışma zamanı kodunda ve veri dosyalarında kalmadığını doğrulayan otomatik denetim testinin yazılması.",
+      "database_tables": [],
+      "api_endpoints": [],
+      "target_files": [
+        "apps/web/lib/__tests__/zero-dummy-data-audit.test.ts",
+        "docs/dummy-data-inventory.json"
+      ],
+      "subtasks": [
+        "apps/web/lib/__tests__/zero-dummy-data-audit.test.ts içinde apps/web/data/*.json, apps/web/lib/*, apps/web/components/*, apps/web/app/* ve apps/api/src/* (yalnızca *.spec.ts birim test dosyaları hariç) dosyalarını tarayarak suspectIdentifiers ('inq-mock-', 'demo-host-berlin', 'E10999001', 'E10999002', 'E10999003', 'E10384729', 'Gianluigi Buffon', 'kapadokyateknik.k12.tr', 'pendikmtal.k12.tr', '[MOCK]') için 0 eşleşme zorunluluğu getir.",
+        "Tüm ana ekranların (/, /marketplace, /directory, /school/pipeline, /school/application-draft, /dossier, /preparation, /admin) yalnızca gerçek verilerle veya temiz boş durum (empty state) bileşenleriyle hatasız çalıştığını, tsc --noEmit ve production build'in 0 hata ile geçtiğini doğrula."
+      ],
+      "acceptance_criteria": [
+        "zero-dummy-data-audit.test.ts birim testi %100 başarıyla geçer ve üretim kodunda/verisinde tek bir dummy kayıt bulunmaz.",
+        "Hem apps/web hem apps/api derlemeleri ve mevcut tüm test paketleri 0 hata ile tamamlanır."
       ]
     }
   ]

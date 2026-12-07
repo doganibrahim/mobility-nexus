@@ -1,82 +1,6 @@
 [
   {
     "host": {
-      "id": "host-mvjgvj2n-jr8x",
-      "name": "Anadolu Özel Eğitim ve Lojistik Hizmetleri",
-      "tradingName": "Anadolu Lojistik",
-      "organisationType": "Company",
-      "countryCode": "DE",
-      "city": "Frankfurt",
-      "address": "Mainzer Landstraße 150, 60327 Frankfurt, Germany",
-      "registeredAddress": "Mainzer Landstraße 150, 60327 Frankfurt, Germany",
-      "operationalAddress": null,
-      "yearEstablished": 2021,
-      "oid": "E10887766",
-      "picNumber": null,
-      "websiteUrl": "https://anadolulogistics.de",
-      "generalEmail": "info@anadolulogistics.de",
-      "telephone": "+49 69 9876543",
-      "primarySector": "logistics",
-      "sectors": [
-        "logistics"
-      ],
-      "verificationStatus": "PENDING",
-      "contactPerson": "Ahmet Yılmaz",
-      "contactTitle": "Genel Koordinatör",
-      "contactEmail": "ahmet@anadolulogistics.de",
-      "contactPhone": "+49 69 9876543",
-      "consentPublicDisplay": true,
-      "languages": [
-        "EN"
-      ],
-      "workingLanguages": [
-        "EN"
-      ],
-      "maxLearnersPerTerm": 8,
-      "totalAnnualCapacity": 12,
-      "activities": [
-        "VET_INTERNSHIP"
-      ],
-      "isActive": true,
-      "createdAt": "2026-10-22T11:37:44.783Z",
-      "updatedAt": "2026-10-22T11:38:10.289Z",
-      "profileCompletenessScore": 40
-    },
-    "userId": "test_user_custom_456",
-    "userEmail": "ahmet@anadolulogistics.de",
-    "userFullName": "Ahmet Yılmaz"
-  },
-  {
-    "host": {
-      "id": "host-mu87yrf5-l3vv",
-      "name": "Bavaria VET Academy",
-      "tradingName": "Bavaria VET Academy",
-      "organisationType": "Company",
-      "countryCode": "DE",
-      "city": "Munich",
-      "address": null,
-      "websiteUrl": null,
-      "generalEmail": null,
-      "verificationStatus": "PENDING",
-      "contactEmail": "info@bavariavet.de",
-      "contactPhone": null,
-      "languages": [
-        "EN"
-      ],
-      "maxLearnersPerTerm": 4,
-      "totalAnnualCapacity": 12,
-      "activities": [
-        "VET_INTERNSHIP"
-      ],
-      "isActive": true,
-      "createdAt": "2026-09-19T10:03:08.753Z",
-      "updatedAt": "2026-09-19T10:03:08.753Z"
-    },
-    "userId": "user_host_456",
-    "userEmail": "info@bavariavet.de"
-  },
-  {
-    "host": {
       "id": "host-sp-actilingua-academy",
       "name": "ActiLingua Academy",
       "tradingName": "ActiLingua Academy",
@@ -91,7 +15,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@actilingua.com",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "DE"
@@ -139,7 +63,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@bfi.wien",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "DE"
@@ -188,7 +112,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "office@ecq-bg.com",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "BG"
@@ -237,7 +161,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@talentzonecroatia.com",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "HR"
@@ -285,7 +209,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@erasmusmobilitycroatia.eu",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "HR"
@@ -335,7 +259,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@shipcon.eu.com",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "EL"
@@ -385,7 +309,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@emphasyscentre.com",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "EL"
@@ -432,7 +356,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@dorea.org",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "EL"
@@ -481,7 +405,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@itc-international.eu",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "CS"
@@ -530,7 +454,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@scholaempirica.org",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "CS"
@@ -577,7 +501,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "tec@tec.dk",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "DA"
@@ -628,7 +552,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "courses@euneos.eu",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "ET"
@@ -675,7 +599,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "kool@teeninduskool.ee",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "ET"
@@ -723,7 +647,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@visitedufinn.com",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "FI"
@@ -772,7 +696,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@berlink.eu",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "DE"
@@ -821,7 +745,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@kultur-life.de",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "DE"
@@ -869,7 +793,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "mail@vividus-international.com",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "DE"
@@ -917,7 +841,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@wisamar.de",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "DE"
@@ -968,7 +892,7 @@
       "contactPerson": "Ristov Blagoj",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "erasmus@evec.org.gr",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "EL"
@@ -1019,7 +943,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "inplanetgreece@gmail.com",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "EL"
@@ -1067,7 +991,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@meout.org",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "HU"
@@ -1114,7 +1038,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "contact@careertraining.ie",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN"
       ],
@@ -1161,7 +1085,7 @@
       "contactPerson": "Antonino Sottile",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@eprojectconsult.com",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "IT"
@@ -1214,7 +1138,7 @@
       "contactPerson": "Ramsa Shahab, Neno Gabelia",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@hoschool.it",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "IT"
@@ -1261,7 +1185,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@sistematurismo.it",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "IT"
@@ -1310,7 +1234,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "infoessenia@esseniauetp.it",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "IT"
@@ -1359,7 +1283,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@ceipes.org",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "IT"
@@ -1408,7 +1332,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@erasmuslearningacademy.eu",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "IT"
@@ -1457,7 +1381,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@eurofortis.lv",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "LV"
@@ -1505,7 +1429,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "rvt@rvt.lv",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "LV"
@@ -1556,7 +1480,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@uni.li",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "DE"
@@ -1604,7 +1528,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@beti.lt",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "LT"
@@ -1651,7 +1575,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@tavoeuropa.eu",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "LT"
@@ -1699,7 +1623,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@lexema.net",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN"
       ],
@@ -1747,7 +1671,7 @@
       "contactPerson": "Safeer",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@safeerglobal.com",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN"
       ],
@@ -1794,7 +1718,7 @@
       "contactPerson": "Georgi Timcenko",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@projectedu.eu",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN"
       ],
@@ -1841,7 +1765,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@easysl.com",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN"
       ],
@@ -1887,7 +1811,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@cid.mk",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "MK"
@@ -1935,7 +1859,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@semperavanti.org",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "PL"
@@ -1986,7 +1910,7 @@
       "contactPerson": "Nuno Varajao Barbosa",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@mobilityfriends.org",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "PT"
@@ -2040,7 +1964,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@dnaeurope.org",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "PT"
@@ -2090,7 +2014,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@bragamobilityopen.com",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "PT"
@@ -2142,7 +2066,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "office@team4excellence.ro",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "RO"
@@ -2191,7 +2115,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "contact@cpip.ro",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "RO"
@@ -2239,7 +2163,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "office@bdc.rs",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "SR"
@@ -2288,7 +2212,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@placementslovakia.com",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "SK"
@@ -2338,7 +2262,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@simoexperience.com",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "SL"
@@ -2386,7 +2310,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@primera.si",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "SL"
@@ -2484,7 +2408,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@europex-change.com",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "ES"
@@ -2534,7 +2458,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@europeanera.eu",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "ES"
@@ -2586,7 +2510,7 @@
       "contactPerson": "Esther",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@rosesinternacional.com",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "ES"
@@ -2633,7 +2557,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@kedaro.com",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "ES"
@@ -2682,7 +2606,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@piktalent.com",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "ES"
@@ -2732,7 +2656,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@europeconnexion.eu",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "ES"
@@ -2780,7 +2704,7 @@
       "contactPerson": "Erasmus Coordinator",
       "contactTitle": "Erasmus+ Mobility Coordinator",
       "contactEmail": "info@ya.se",
-      "contactPhone": "+49 30 1234567",
+      "contactPhone": null,
       "languages": [
         "EN",
         "SV"
