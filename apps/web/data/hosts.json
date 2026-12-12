@@ -24,8 +24,8 @@
         "EN",
         "DE"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING",
@@ -72,8 +72,8 @@
         "EN",
         "DE"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING"
@@ -121,8 +121,8 @@
         "EN",
         "BG"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING",
@@ -170,8 +170,8 @@
         "EN",
         "HR"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING"
@@ -218,8 +218,8 @@
         "EN",
         "HR"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING",
@@ -268,8 +268,8 @@
         "EN",
         "EL"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING",
@@ -318,8 +318,8 @@
         "EN",
         "EL"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING"
@@ -365,8 +365,8 @@
         "EN",
         "EL"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "JOB_SHADOWING",
         "TEACHING_ASSIGNMENT",
@@ -414,8 +414,8 @@
         "EN",
         "CS"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING"
@@ -463,8 +463,8 @@
         "EN",
         "CS"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "JOB_SHADOWING",
         "TEACHING_ASSIGNMENT"
@@ -510,8 +510,8 @@
         "EN",
         "DA"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING",
@@ -561,8 +561,8 @@
         "EN",
         "ET"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "JOB_SHADOWING",
         "TEACHING_ASSIGNMENT"
@@ -608,8 +608,8 @@
         "EN",
         "ET"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING"
@@ -656,8 +656,8 @@
         "EN",
         "FI"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "JOB_SHADOWING",
         "TEACHING_ASSIGNMENT",
@@ -705,8 +705,8 @@
         "EN",
         "DE"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING"
@@ -754,8 +754,8 @@
         "EN",
         "DE"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING"
@@ -802,8 +802,8 @@
         "EN",
         "DE"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING"
@@ -850,8 +850,8 @@
         "EN",
         "DE"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING",
@@ -901,8 +901,8 @@
         "EN",
         "EL"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING",
@@ -925,7 +925,7 @@
     },
     "userId": "system_sp-evec-athens",
     "userEmail": "erasmus@evec.org.gr",
-    "userFullName": "Ristov Blagoj"
+    "userFullName": "EVEC Athens"
   },
   {
     "host": {
@@ -952,8 +952,8 @@
         "EN",
         "EL"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING"
@@ -1000,8 +1000,8 @@
         "EN",
         "HU"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING"
@@ -1045,8 +1045,8 @@
       "workingLanguages": [
         "EN"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING"
@@ -1094,8 +1094,8 @@
         "EN",
         "IT"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING",
@@ -1120,7 +1120,7 @@
     },
     "userId": "system_sp-eprojectconsult",
     "userEmail": "info@eprojectconsult.com",
-    "userFullName": "Antonino Sottile"
+    "userFullName": "EProjectConsult"
   },
   {
     "host": {
@@ -1147,8 +1147,8 @@
         "EN",
         "IT"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING"
@@ -1167,7 +1167,7 @@
     },
     "userId": "system_sp-italian-hospitality-school",
     "userEmail": "info@hoschool.it",
-    "userFullName": "Ramsa Shahab, Neno Gabelia"
+    "userFullName": "Italian Hospitality School"
   },
   {
     "host": {
@@ -1194,8 +1194,8 @@
         "EN",
         "IT"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING"
@@ -1243,8 +1243,8 @@
         "EN",
         "IT"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING"
@@ -1292,8 +1292,8 @@
         "EN",
         "IT"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING",
@@ -1341,8 +1341,8 @@
         "EN",
         "IT"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "JOB_SHADOWING",
         "TEACHING_ASSIGNMENT",
@@ -1390,8 +1390,8 @@
         "EN",
         "LV"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING"
@@ -1438,8 +1438,8 @@
         "EN",
         "LV"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING",
@@ -1489,8 +1489,8 @@
         "EN",
         "DE"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "JOB_SHADOWING",
         "TEACHING_ASSIGNMENT"
@@ -1537,8 +1537,8 @@
         "EN",
         "LT"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING"
@@ -1584,8 +1584,8 @@
         "EN",
         "LT"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING"
@@ -1630,8 +1630,8 @@
       "workingLanguages": [
         "EN"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING",
@@ -1678,8 +1678,8 @@
       "workingLanguages": [
         "EN"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING"
@@ -1700,7 +1700,7 @@
     },
     "userId": "system_sp-safeer-global",
     "userEmail": "info@safeerglobal.com",
-    "userFullName": "Safeer"
+    "userFullName": "Safeer Global"
   },
   {
     "host": {
@@ -1725,8 +1725,8 @@
       "workingLanguages": [
         "EN"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "JOB_SHADOWING",
         "TEACHING_ASSIGNMENT",
@@ -1747,7 +1747,7 @@
     },
     "userId": "system_sp-edu-project",
     "userEmail": "info@projectedu.eu",
-    "userFullName": "Georgi Timcenko"
+    "userFullName": "EDU Project Ltd."
   },
   {
     "host": {
@@ -1772,8 +1772,8 @@
       "workingLanguages": [
         "EN"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "JOB_SHADOWING",
         "VET_INTERNSHIP",
@@ -1820,8 +1820,8 @@
         "EN",
         "MK"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING"
@@ -1868,8 +1868,8 @@
         "EN",
         "PL"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING",
@@ -1919,8 +1919,8 @@
         "EN",
         "PT"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING",
@@ -1946,7 +1946,7 @@
     },
     "userId": "system_sp-mobility-friends",
     "userEmail": "info@mobilityfriends.org",
-    "userFullName": "Nuno Varajao Barbosa"
+    "userFullName": "Mobility Friends"
   },
   {
     "host": {
@@ -1973,8 +1973,8 @@
         "EN",
         "PT"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING",
@@ -2023,8 +2023,8 @@
         "EN",
         "PT"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING",
@@ -2075,8 +2075,8 @@
         "EN",
         "RO"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING"
@@ -2124,8 +2124,8 @@
         "EN",
         "RO"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING"
@@ -2172,8 +2172,8 @@
         "EN",
         "SR"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING"
@@ -2221,8 +2221,8 @@
         "EN",
         "SK"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING"
@@ -2271,8 +2271,8 @@
         "EN",
         "SL"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING"
@@ -2319,8 +2319,8 @@
         "EN",
         "SL"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "JOB_SHADOWING",
         "TEACHING_ASSIGNMENT"
@@ -2349,48 +2349,53 @@
       "organisationType": "Company",
       "countryCode": "ES",
       "city": "Seville",
-      "address": "Calle Sierpes 48, 41004 Seville, Spain",
-      "registeredAddress": "Calle Sierpes 48, 41004 Seville, Spain",
+      "address": "Seville, Spain",
+      "registeredAddress": "Seville, Spain",
       "websiteUrl": "https://www.euromind.es/erasmus",
       "generalEmail": "info@euromind.es",
       "verificationStatus": "VERIFIED",
-      "contactPerson": "Amelia Wojcik",
-      "contactTitle": "Erasmus Coordinator",
-      "contactEmail": "amelia@euromind.es",
-      "contactPhone": "+34 954 123456",
+      "contactPerson": "Amelia Wojcik, Inma Doblado",
+      "contactTitle": "Erasmus+ Mobility Coordinator",
+      "contactEmail": "info@euromind.es",
+      "contactPhone": null,
       "languages": [
-        "EN"
+        "EN",
+        "ES"
       ],
       "workingLanguages": [
-        "EN"
+        "EN",
+        "ES"
       ],
-      "maxLearnersPerTerm": 15,
-      "totalAnnualCapacity": 12,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
-        "JOB_SHADOWING"
+        "JOB_SHADOWING",
+        "TEACHING_ASSIGNMENT",
+        "PREPARATORY_VISIT"
       ],
       "primarySector": "tourism",
       "sectors": [
-        "tourism"
+        "tourism",
+        "ict",
+        "automotive",
+        "electrical",
+        "machinery",
+        "health",
+        "logistics",
+        "green_energy"
       ],
       "shortDescription": "Öğrenci stajı, personel hareketliliği, konaklama ve transfer (İspanya ve Portekiz)",
       "shortDescriptionEn": "Euromind Projects provides accredited Erasmus+ hosting, internship and training placements in Seville, Spain.",
       "isActive": true,
       "isPredefinedProvider": true,
-      "profileCompletenessScore": 75,
+      "profileCompletenessScore": 80,
       "createdAt": "2026-01-15T10:00:00.000Z",
-      "updatedAt": "2026-10-22T11:38:10.230Z",
-      "operationalAddress": null,
-      "yearEstablished": 2014,
-      "oid": "E10294819",
-      "picNumber": null,
-      "telephone": "+34 954 123456",
-      "consentPublicDisplay": true
+      "updatedAt": "2026-10-22T11:38:10.230Z"
     },
-    "userId": "test_user_euromind_123",
-    "userEmail": "amelia@euromind.es",
-    "userFullName": "Amelia Wojcik"
+    "userId": "system_sp-euromind-projects",
+    "userEmail": "info@euromind.es",
+    "userFullName": "Euromind Projects"
   },
   {
     "host": {
@@ -2417,8 +2422,8 @@
         "EN",
         "ES"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING",
@@ -2467,8 +2472,8 @@
         "EN",
         "ES"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING"
@@ -2519,8 +2524,8 @@
         "EN",
         "ES"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING"
@@ -2539,7 +2544,7 @@
     },
     "userId": "system_sp-roses-international-tours",
     "userEmail": "info@rosesinternacional.com",
-    "userFullName": "Esther"
+    "userFullName": "Roses International Tours"
   },
   {
     "host": {
@@ -2566,8 +2571,8 @@
         "EN",
         "ES"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "JOB_SHADOWING",
         "VET_INTERNSHIP",
@@ -2615,8 +2620,8 @@
         "EN",
         "ES"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING"
@@ -2665,8 +2670,8 @@
         "EN",
         "ES"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING"
@@ -2713,8 +2718,8 @@
         "EN",
         "SV"
       ],
-      "maxLearnersPerTerm": 12,
-      "totalAnnualCapacity": 36,
+      "maxLearnersPerTerm": null,
+      "totalAnnualCapacity": null,
       "activities": [
         "VET_INTERNSHIP",
         "JOB_SHADOWING"

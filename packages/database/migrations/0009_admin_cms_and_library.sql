@@ -93,11 +93,6 @@ VALUES
 ('cat-official', 'OFFICIAL', 'Avrupa Komisyonu Program Rehberleri', 'European Commission Programme Guides', 'official', 'Her çağrı dönemi için yayımlanan resmi Erasmus+ kurallar el kitabı.', 'Official Commission handbook and unit cost matrices.', 'Sparkles', 'indigo', 5)
 ON CONFLICT (id) DO NOTHING;
 
--- Initial Resources Seeding
-INSERT INTO library_resource (id, category_code, title_tr, title_en, description_tr, description_en, file_format, file_size, download_url, tags, is_featured)
-VALUES
-('doc-ka121-guide', 'FORMS', 'KA121-VET Akredite Kurumlar Yıllık Hibe ve Bütçe Talep Formu Kılavuzu', 'KA121-VET Annual Grant Allocation Form & Budget Rules Official Guide', 'Erasmus Akreditasyonu sahibi mesleki eğitim kurumlarının her çağrı yılında resmi form üzerinde doldurduğu alanlar, hibe hesaplama ve seyahat matrisleri.', 'Official section-by-section guidelines for accredited VET organisations requesting annual mobility budget allocations.', 'PDF', '2.4 MB', '/guides/ka121-vet-guide-2026.pdf', ARRAY['KA121', 'VET', 'Akreditasyon', 'Bütçe'], TRUE),
-('doc-ka122-guide', 'FORMS', 'KA122-VET Kısa Dönemli Öğrenici ve Personel Hareketliliği Başvuru Kılavuzu', 'KA122-VET Short-Term Mobility of Learners and Staff Application Guidelines', 'İlk kez veya münferit başvuru yapacak okullar için proje hedefleri, ihtiyaç analizi, seçim kriterleri ve risk yönetimi rehberi.', 'Comprehensive guide for schools applying for short-term European learner internships and staff training.', 'PDF', '3.1 MB', '/guides/ka122-vet-guide-2026.pdf', ARRAY['KA122', 'VET', 'Başvuru', 'İlk Başvuru'], TRUE),
-('doc-learning-agreement-template', 'TEMPLATES', 'Resmi Avrupa Komisyonu VET Learning Agreement (Öğrenme Anlaşması) Şablonu', 'Official European Commission VET Learning Agreement Master Template', 'Gönderen okul, ev sahibi işletme ve öğrenici arasında imzalanması zorunlu olan EQF ve ECVET uyumlu resmi öğrenme sözleşmesi şablonu.', 'Standard tripartite learning agreement required for all VET work-based learning and internships abroad.', 'DOCX', '480 KB', '/templates/erasmus-vet-learning-agreement-template.docx', ARRAY['Learning Agreement', 'ECVET', 'EQF', 'Staj Sözleşmesi'], TRUE),
-('doc-erasmus-programme-guide', 'OFFICIAL', '2026-2027 Erasmus+ Resmi Program Rehberi (Avrupa Komisyonu)', '2026-2027 Official Erasmus+ Programme Guide (European Commission)', 'Tüm Erasmus+ sektörlerini kapsayan resmi kurallar, öncelikler, hibe oranları ve uygunluk kriterleri ana el kitabı.', 'The definitive European Commission rulebook covering all key actions, grant unit costs, and accreditation criteria.', 'PDF', '6.8 MB', 'https://erasmus-plus.ec.europa.eu/programme-guide/erasmusplus-programme-guide', ARRAY['Program Rehberi', 'Resmi', 'Avrupa Komisyonu'], TRUE)
-ON CONFLICT (id) DO NOTHING;
+-- Note: Synthetic library_resource and cms_content_revision seed INSERTs were removed
+-- in PKG-EXP-33 so schema migrations never insert broken local PDF/DOCX paths.
+
