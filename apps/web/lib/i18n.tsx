@@ -783,13 +783,140 @@ export interface Translations {
     completionRate: string;
     requiredFields: string;
   };
+  sectors: {
+    all: string;
+    vetShort: string;
+    vetLabel: string;
+    vetDesc: string;
+    schShort: string;
+    schLabel: string;
+    schDesc: string;
+    aduShort: string;
+    aduLabel: string;
+    aduDesc: string;
+    youShort: string;
+    youLabel: string;
+    youDesc: string;
+    hedShort: string;
+    hedLabel: string;
+    hedDesc: string;
+  };
+  actions: {
+    ka121Vet: string;
+    ka122Vet: string;
+    ka121Sch: string;
+    ka122Sch: string;
+    ka121Adu: string;
+    ka122Adu: string;
+    ka151You: string;
+    ka152You: string;
+    ka153You: string;
+    ka154You: string;
+    ka131Hed: string;
+  };
+  roles: {
+    sending: string;
+    hosting: string;
+    partner: string;
+    dualRole: string;
+    coordinator: string;
+    switchRoleCta: string;
+    sectorAccreditationTitle: string;
+    dualRoleHint: string;
+  };
+  directions: {
+    trToEu: string;
+    euToTr: string;
+    euToEu: string;
+    national: string;
+  };
+  partnerSearch: {
+    pageTitle: string;
+    pageSubtitle: string;
+    createListingBtn: string;
+    applyMandateBtn: string;
+    manageApplicationsBtn: string;
+    filterSector: string;
+    filterAction: string;
+    filterCountry: string;
+    filterRole: string;
+    filterCallRound: string;
+    filterLanguage: string;
+    deadlineLabel: string;
+    emptyTitle: string;
+    emptyDesc: string;
+  };
+  demandPool: {
+    pageTitle: string;
+    pageSubtitle: string;
+    zeroResultTitle: string;
+    zeroResultDesc: string;
+    createDemandBtn: string;
+    trackingCodeLabel: string;
+    sendOfferBtn: string;
+    acceptOfferBtn: string;
+    rejectOfferBtn: string;
+    statusOpen: string;
+    statusMatched: string;
+    statusClosed: string;
+    autoInquiryNotice: string;
+  };
+  decisionEngine: {
+    statusEligible: string;
+    statusWarnings: string;
+    statusBlocked: string;
+    oneClickFixLabel: string;
+    requiredDocsTitle: string;
+    mandatoryBadge: string;
+    conditionalBadge: string;
+    stagePreApplication: string;
+    stagePreMobility: string;
+    stageDuringMobility: string;
+    stagePostMobility: string;
+    openLibraryCta: string;
+  };
+  libraryProgrammes: {
+    tabLabel: string;
+    informationalOnlyBadge: string;
+    section1Overview: string;
+    section2Eligibility: string;
+    section3RulesDurations: string;
+    section4ExclusionReason: string;
+    section5Alternative: string;
+    section6OfficialLinks: string;
+    backToLibrary: string;
+    readGuideCta: string;
+  };
+  ka131Hed: {
+    tabTitle: string;
+    echeLabel: string;
+    erasmusCodeLabel: string;
+    consortiumLabel: string;
+    modeSmp: string;
+    modeShortDoctoral: string;
+    modeBlendedBip: string;
+    olaTitle: string;
+    olaBefore: string;
+    olaDuring: string;
+    olaAfter: string;
+  };
+  ka154You: {
+    sectionTitle: string;
+    scopeNational: string;
+    scopeInternational: string;
+    decisionMakersLabel: string;
+    physicalMobilityToggle: string;
+    monthlyManagementLabel: string;
+    coachingSupportLabel: string;
+    ceilingNotice: string;
+  };
 }
 
-const TRANSLATIONS: Record<Locale, Translations> = {
+export const TRANSLATIONS: Record<Locale, Translations> = {
   tr: {
     header: {
       title: 'ErasmusMobility',
-      subtitle: 'KA121-VET • KA122-VET • ESCO & ISCED-F • Yetkinlik Ölçümü • Ev Sahibi Kuruluş Eşleştirmesi',
+      subtitle: 'VET • SCH • ADU • YOU • HED • Çift Yönlü Rotalar • Partner Search • Talep Havuzu',
       badge: 'EMaaS v1.0 • 2026',
       langToggle: 'Dil',
       themeLabel: 'Tema',
@@ -1565,11 +1692,138 @@ const TRANSLATIONS: Record<Locale, Translations> = {
       completionRate: 'Tamamlanma Oranı',
       requiredFields: 'Zorunlu Alanlar',
     },
+    sectors: {
+      all: 'Tüm Sektörler',
+      vetShort: 'VET',
+      vetLabel: 'Mesleki Eğitim (VET)',
+      vetDesc: 'Meslek liseleri, çıraklık/staj merkezleri ve işletme eğitimleri',
+      schShort: 'SCH',
+      schLabel: 'Okul Eğitimi (SCH)',
+      schDesc: 'İlkokul, ortaokul ve lise düzeyinde öğrenci ve öğretmen hareketlilikleri',
+      aduShort: 'ADU',
+      aduLabel: 'Yetişkin Eğitimi (ADU)',
+      aduDesc: 'Halk eğitimi merkezleri, yaşam boyu öğrenme ve EPALE ağları',
+      youShort: 'YOU',
+      youLabel: 'Gençlik (YOU)',
+      youDesc: 'Gençlik değişimleri, gençlik çalışanları, katılım faaliyetleri ve Youthpass',
+      hedShort: 'HED',
+      hedLabel: 'Yükseköğretim (HED)',
+      hedDesc: 'ECHE sahibi üniversiteler, Avrupa işletme stajları ve OLA süreci',
+    },
+    actions: {
+      ka121Vet: 'KA121-VET Akredite Mesleki Eğitim',
+      ka122Vet: 'KA122-VET Kısa Dönemli Mesleki Eğitim',
+      ka121Sch: 'KA121-SCH Akredite Okul Eğitimi',
+      ka122Sch: 'KA122-SCH Kısa Dönemli Okul Eğitimi',
+      ka121Adu: 'KA121-ADU Akredite Yetişkin Eğitimi',
+      ka122Adu: 'KA122-ADU Kısa Dönemli Yetişkin Eğitimi',
+      ka151You: 'KA151-YOU Akredite Gençlik Kuruluşu',
+      ka152You: 'KA152-YOU Gençlik Değişimleri (13–30 Yaş)',
+      ka153You: 'KA153-YOU Gençlik Çalışanlarının Hareketliliği',
+      ka154You: 'KA154-YOU Gençlik Katılımı Faaliyetleri',
+      ka131Hed: 'KA131-HED Yükseköğretim Staj Ağı',
+    },
+    roles: {
+      sending: 'Gönderici Kurum',
+      hosting: 'Ev Sahibi Kurum',
+      partner: 'Proje Ortağı',
+      dualRole: 'Çift Rol (Gönderen + Ev Sahibi)',
+      coordinator: 'Konsorsiyum Koordinatörü',
+      switchRoleCta: 'Aktif Rolü Değiştir',
+      sectorAccreditationTitle: 'Sektör Bazlı Akreditasyon & ECHE',
+      dualRoleHint: 'Tek kurumsal hesapla hem öğrenci/personel gönderebilir hem Avrupa’dan katılımcı ağırlayabilirsiniz.',
+    },
+    directions: {
+      trToEu: 'TR → Avrupa',
+      euToTr: 'Avrupa → TR',
+      euToEu: 'Avrupa ↔ Avrupa',
+      national: 'Ulusal (Tek Ülke)',
+    },
+    partnerSearch: {
+      pageTitle: 'Proje Ortağı Arama (Partner Search)',
+      pageSubtitle: 'KA121–KA220 projeleriniz için doğrulanmış uluslararası koordinatör, ev sahibi ve ortak kurumlarla buluşun.',
+      createListingBtn: 'Yeni Ortak Arama İlanı Oluştur',
+      applyMandateBtn: 'Ortaklık Başvurusu Gönder',
+      manageApplicationsBtn: 'Gelen Başvuruları Yönet',
+      filterSector: 'Erasmus+ Sektörü',
+      filterAction: 'Eylem Kodu',
+      filterCountry: 'Hedef Ülke',
+      filterRole: 'İlan Sahibi Rolü',
+      filterCallRound: 'Çağrı Dönemi',
+      filterLanguage: 'Çalışma Dili',
+      deadlineLabel: 'Son Başvuru',
+      emptyTitle: 'Seçili filtrelere uygun proje ortağı ilanı bulunamadı',
+      emptyDesc: 'İlk ilanı yayınlayabilir veya Açık Talep Havuzuna tek tıkla ortaklık talebi bırakabilirsiniz.',
+    },
+    demandPool: {
+      pageTitle: 'Açık Talep Havuzu (Demand Pool)',
+      pageSubtitle: 'Henüz doğrudan eşleşme bulunmayan kurumların açık hareketlilik taleplerini inceleyin ve teklif gönderin.',
+      zeroResultTitle: 'Doğrudan eşleşme bulunamadı mı? Açık Talep Havuzuna Bırakın',
+      zeroResultDesc: 'Mevcut arama filtrelerinizle tek tıkla açık talep oluşturun; uygun ev sahibi kurumlar size doğrudan teklif göndersin.',
+      createDemandBtn: 'Açık Talep Havuzuna Bırak',
+      trackingCodeLabel: 'Takip Kodu',
+      sendOfferBtn: 'Ev Sahipliği Teklifi Gönder',
+      acceptOfferBtn: 'Teklifi Kabul Et',
+      rejectOfferBtn: 'Reddet',
+      statusOpen: 'Açık Talep',
+      statusMatched: 'Eşleşti',
+      statusClosed: 'Kapandı',
+      autoInquiryNotice: 'Bir teklifi kabul ettiğinizde standart hareketlilik talebi otomatik oluşturulur.',
+    },
+    decisionEngine: {
+      statusEligible: 'Program Rehberine Uygun',
+      statusWarnings: 'Uygun (Uyarı / Tavsiye Mevcut)',
+      statusBlocked: 'Kural İhlali — Düzeltme Gerekli',
+      oneClickFixLabel: 'Tek Tıkla Düzelt / Geç',
+      requiredDocsTitle: 'Zorunlu Resmi Belgeler Kontrol Listesi',
+      mandatoryBadge: 'Zorunlu',
+      conditionalBadge: 'Koşullu',
+      stagePreApplication: 'Başvuru Öncesi',
+      stagePreMobility: 'Hareketlilik Öncesi',
+      stageDuringMobility: 'Faaliyet Sürecinde',
+      stagePostMobility: 'Sonuç & Tanınma',
+      openLibraryCta: 'Belge Kütüphanesinde Aç',
+    },
+    libraryProgrammes: {
+      tabLabel: 'Diğer Programlar (Bilgilendirme)',
+      informationalOnlyBadge: 'Salt Bilgilendirme Sayfası',
+      section1Overview: '1. Bu Program Nedir?',
+      section2Eligibility: '2. Kimler Başvurabilir?',
+      section3RulesDurations: '3. Temel Kurallar, Süreler ve Bütçe',
+      section4ExclusionReason: '4. Neden Doğrudan Eşleştirme Dışındadır?',
+      section5Alternative: '5. Platform İçi Alternatif Program',
+      section6OfficialLinks: '6. Resmi Kaynaklar ve Bağlantılar',
+      backToLibrary: 'Kütüphaneye Dön',
+      readGuideCta: 'Bilgilendirme Rehberini İncele',
+    },
+    ka131Hed: {
+      tabTitle: 'Üniversite Stajları (KA131-HED)',
+      echeLabel: 'ECHE Belge Numarası',
+      erasmusCodeLabel: 'Erasmus Kodu',
+      consortiumLabel: 'KA130-HED Konsorsiyum Akreditasyonu',
+      modeSmp: 'Uzun Dönem Staj (SMP — 2–12 Ay)',
+      modeShortDoctoral: 'Kısa Dönem Doktora (5–30 Gün)',
+      modeBlendedBip: 'Karma Hareketlilik (BIP — 5–30 Gün + Sanal)',
+      olaTitle: 'Online Learning Agreement for Traineeships (OLA)',
+      olaBefore: 'Before the Mobility',
+      olaDuring: 'During the Mobility',
+      olaAfter: 'After the Mobility',
+    },
+    ka154You: {
+      sectionTitle: 'KA154-YOU Gençlik Katılımı Faaliyetleri',
+      scopeNational: 'Ulusal (Tek Ülke — Yurt Dışı Ev Sahibi Gerekmez)',
+      scopeInternational: 'Uluslararası (En Az 2 Ülke Ortaklığı)',
+      decisionMakersLabel: 'Hedef Karar Alıcı Kurumlar',
+      physicalMobilityToggle: 'Fiziksel Gençlik Katılımı Etkinliği (Youth Participation Events)',
+      monthlyManagementLabel: 'Aylık Proje Yönetimi (500 EUR/Ay)',
+      coachingSupportLabel: 'Koçluk Desteği (241 EUR/Gün, Maks. 12 Gün)',
+      ceilingNotice: 'KA154-YOU proje başına azami 60.000 EUR hibe tavanına tabidir.',
+    },
   },
   en: {
     header: {
       title: 'ErasmusMobility.com',
-      subtitle: 'KA121-VET • KA122-VET • ESCO & ISCED-F • Competence Assessment • Hosting Organisation Matching',
+      subtitle: 'VET • SCH • ADU • YOU • HED • Bidirectional Routes • Partner Search • Demand Pool',
       badge: 'EMaaS v1.0 • 2026',
       langToggle: 'Language',
       themeLabel: 'Color Theme',
@@ -2344,6 +2598,133 @@ const TRANSLATIONS: Record<Locale, Translations> = {
       templateLoadedToast: 'form template loaded',
       completionRate: 'Completion Rate',
       requiredFields: 'Required Fields',
+    },
+    sectors: {
+      all: 'All Sectors',
+      vetShort: 'VET',
+      vetLabel: 'Vocational Education & Training (VET)',
+      vetDesc: 'Vocational high schools, apprenticeship centres, and enterprise traineeships',
+      schShort: 'SCH',
+      schLabel: 'School Education (SCH)',
+      schDesc: 'Primary and secondary school pupil and teacher mobilities',
+      aduShort: 'ADU',
+      aduLabel: 'Adult Education (ADU)',
+      aduDesc: 'Public lifelong learning centres, adult educators, and EPALE networks',
+      youShort: 'YOU',
+      youLabel: 'Youth (YOU)',
+      youDesc: 'Youth exchanges, youth workers, democratic participation, and Youthpass',
+      hedShort: 'HED',
+      hedLabel: 'Higher Education (HED)',
+      hedDesc: 'ECHE-holding universities, European enterprise traineeships, and OLA workflow',
+    },
+    actions: {
+      ka121Vet: 'KA121-VET Accredited VET Mobility',
+      ka122Vet: 'KA122-VET Short-Term VET Mobility',
+      ka121Sch: 'KA121-SCH Accredited School Education',
+      ka122Sch: 'KA122-SCH Short-Term School Education',
+      ka121Adu: 'KA121-ADU Accredited Adult Education',
+      ka122Adu: 'KA122-ADU Short-Term Adult Education',
+      ka151You: 'KA151-YOU Accredited Youth Organisation',
+      ka152You: 'KA152-YOU Youth Exchanges (Ages 13–30)',
+      ka153You: 'KA153-YOU Mobility of Youth Workers',
+      ka154You: 'KA154-YOU Youth Participation Activities',
+      ka131Hed: 'KA131-HED Higher Education Traineeships',
+    },
+    roles: {
+      sending: 'Sending Organisation',
+      hosting: 'Hosting Organisation',
+      partner: 'Project Partner',
+      dualRole: 'Dual Role (Sending + Hosting)',
+      coordinator: 'Consortium Coordinator',
+      switchRoleCta: 'Switch Active Role',
+      sectorAccreditationTitle: 'Sector Accreditations & ECHE',
+      dualRoleHint: 'Send learners/staff and host incoming European participants from a single institutional account.',
+    },
+    directions: {
+      trToEu: 'TR → Europe',
+      euToTr: 'Europe → TR',
+      euToEu: 'Europe ↔ Europe',
+      national: 'National (Single Country)',
+    },
+    partnerSearch: {
+      pageTitle: 'Partner Search Network',
+      pageSubtitle: 'Connect with verified international coordinators, hosts, and project partners for KA121–KA220 calls.',
+      createListingBtn: 'Create Partner Search Listing',
+      applyMandateBtn: 'Submit Partnership Application',
+      manageApplicationsBtn: 'Manage Incoming Applications',
+      filterSector: 'Erasmus+ Sector',
+      filterAction: 'Action Code',
+      filterCountry: 'Target Country',
+      filterRole: 'Poster Role',
+      filterCallRound: 'Call Round',
+      filterLanguage: 'Working Language',
+      deadlineLabel: 'Deadline',
+      emptyTitle: 'No partner search listings match your active filters',
+      emptyDesc: 'Publish the first call or post an open request to the Demand Pool in one click.',
+    },
+    demandPool: {
+      pageTitle: 'Open Demand Pool',
+      pageSubtitle: 'Review open mobility requests without an immediate host match and send verified hosting offers.',
+      zeroResultTitle: 'No direct match yet? Post to the Open Demand Pool',
+      zeroResultDesc: 'Convert your current search filters into an open request so eligible European hosts can send offers directly.',
+      createDemandBtn: 'Post to Demand Pool',
+      trackingCodeLabel: 'Tracking Code',
+      sendOfferBtn: 'Send Hosting Offer',
+      acceptOfferBtn: 'Accept Offer',
+      rejectOfferBtn: 'Decline',
+      statusOpen: 'Open Demand',
+      statusMatched: 'Matched',
+      statusClosed: 'Closed',
+      autoInquiryNotice: 'Accepting an offer automatically creates a standard Mobility Inquiry with the host.',
+    },
+    decisionEngine: {
+      statusEligible: 'Eligible per Programme Guide',
+      statusWarnings: 'Eligible with Advisories',
+      statusBlocked: 'Rule Violation — Action Required',
+      oneClickFixLabel: 'Fix / Switch in One Click',
+      requiredDocsTitle: 'Required Official Documents Checklist',
+      mandatoryBadge: 'Mandatory',
+      conditionalBadge: 'Conditional',
+      stagePreApplication: 'Pre-Application',
+      stagePreMobility: 'Pre-Mobility',
+      stageDuringMobility: 'During Mobility',
+      stagePostMobility: 'Post-Mobility',
+      openLibraryCta: 'Open in Document Library',
+    },
+    libraryProgrammes: {
+      tabLabel: 'Other Programmes (Info)',
+      informationalOnlyBadge: 'Informational Guide Only',
+      section1Overview: '1. What Is This Programme?',
+      section2Eligibility: '2. Who Can Apply?',
+      section3RulesDurations: '3. Key Rules, Durations & Funding',
+      section4ExclusionReason: '4. Why Is This Outside Direct Platform Matching?',
+      section5Alternative: '5. Supported Platform Alternative',
+      section6OfficialLinks: '6. Official Sources & Links',
+      backToLibrary: 'Back to Library',
+      readGuideCta: 'Read Informational Guide',
+    },
+    ka131Hed: {
+      tabTitle: 'University Traineeships (KA131-HED)',
+      echeLabel: 'ECHE Charter Number',
+      erasmusCodeLabel: 'Erasmus Code',
+      consortiumLabel: 'KA130-HED Consortium Accreditation',
+      modeSmp: 'Long-Term Traineeship (SMP — 2–12 Months)',
+      modeShortDoctoral: 'Short-Term Doctoral (5–30 Days)',
+      modeBlendedBip: 'Blended Mobility (BIP — 5–30 Days + Virtual)',
+      olaTitle: 'Online Learning Agreement for Traineeships (OLA)',
+      olaBefore: 'Before the Mobility',
+      olaDuring: 'During the Mobility',
+      olaAfter: 'After the Mobility',
+    },
+    ka154You: {
+      sectionTitle: 'KA154-YOU Youth Participation Activities',
+      scopeNational: 'National (Single Country — No Foreign Host Required)',
+      scopeInternational: 'International (Min 2 Participating Countries)',
+      decisionMakersLabel: 'Target Decision-Maker Institutions',
+      physicalMobilityToggle: 'Physical Youth Participation Events',
+      monthlyManagementLabel: 'Monthly Project Management (500 EUR/Mo)',
+      coachingSupportLabel: 'Coaching Support (241 EUR/Day, Max 12 Days)',
+      ceilingNotice: 'KA154-YOU projects are subject to a 60,000 EUR maximum grant cap.',
     },
   },
 };

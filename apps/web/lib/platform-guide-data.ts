@@ -58,13 +58,13 @@ export interface GuideCategory {
 export const PLATFORM_GUIDE_DATA: GuideCategory[] = [
   {
     id: 'SCHOOL',
-    labelTr: 'Hizmet Alıcı (Meslek Lisesi / VET Okulu)',
-    labelEn: 'Service Beneficiary (Vocational School / VET)',
+    labelTr: 'Hizmet Alıcı (Okul, Üniversite, Gençlik & Yetişkin Kurumları)',
+    labelEn: 'Service Beneficiary (VET, School, Adult, Youth & HEI)',
     icon: '🏛️',
-    badgeTr: 'Okul Müdürleri, Koordinatörler ve Proje Ekipleri',
-    badgeEn: 'Principals, Coordinators & VET Project Teams',
-    descriptionTr: 'Mesleki ve Teknik Anadolu Liseleri, Mesleki Eğitim Merkezleri ve konsorsiyum koordinatörleri için OID kurulumundan 5 adımlı hareketlilik pipeline\'ına, host eşleştirmeden resmi KA121/KA122 web başvuru taslağına kadar tam süreç rehberi.',
-    descriptionEn: 'End-to-end operational handbook covering OID setup, the 5-step mobility pipeline, European host matching, and official KA121/KA122 application draft preparation.',
+    badgeTr: 'VET, SCH, ADU, YOU & HED Koordinatörleri',
+    badgeEn: 'VET, SCH, ADU, YOU & HED Coordinators',
+    descriptionTr: 'Meslek liseleri (VET), okullar (SCH), yetişkin eğitimi merkezleri (ADU), gençlik kuruluşları (YOU) ve üniversiteler (HED) için OID kurulumundan çoklu rol yönetimine, Partner Search, Talep Havuzu, KA151–154 ve KA131-HED/OLA süreçlerine kadar tam el kitabı.',
+    descriptionEn: 'End-to-end operational handbook for VET, School, Adult Education, Youth, and Higher Education institutions covering OID, multi-role switching, Partner Search, Demand Pool, KA151–154, and KA131-HED/OLA workflows.',
     topics: [
       {
         id: 'school-onboarding',
@@ -151,7 +151,7 @@ export const PLATFORM_GUIDE_DATA: GuideCategory[] = [
             titleEn: 'Enter Official Commission OID',
             actionTr: 'Kurumunuzun 8 haneli resmi OID numarasını girin (Örn: E10389241).',
             actionEn: 'Enter your 8-digit official Commission OID starting with E (e.g. E10389241).',
-            uiTargetTr: 'Form Alanı: [OID Numarası (E10389241)]',
+            uiTargetTr: 'Form Alanı: [OID Numarası (E10XXXXXX)]',
             uiTargetEn: 'Input: [OID Code (e.g. E10389241)]',
             expectedStateTr: 'Format doğrulanır; geçerli OID yanında yeşil onay simgesi belirir.',
             expectedStateEn: 'Format is validated; valid OID receives a green validation checkmark.',
@@ -654,6 +654,251 @@ export const PLATFORM_GUIDE_DATA: GuideCategory[] = [
             uiTargetEn: 'Fields: [Date, Time Slot, Contact Email, Context Note]',
             expectedStateTr: 'Randevu onaylanır, e-posta bildirim ve takvim daveti oluşturulur.',
             expectedStateEn: 'Appointment is confirmed with email notification and calendar invitation.'
+          }
+        ]
+      },
+      {
+        id: 'multi-role-and-accreditations',
+        audience: 'SCHOOL',
+        icon: '🔄',
+        titleTr: '8. Çoklu Rol Geçişi (Gönderen + Ev Sahibi) ve Sektörel Akreditasyonlar',
+        titleEn: '8. Multi-Role Switching (Sending + Hosting) & Sector Accreditations',
+        summaryTr: 'Tek kurumsal hesap üzerinden hem gönderici hem ev sahibi hem de proje ortağı rollerini etkinleştirme, 5 sektör için ayrı akreditasyon ve ECHE/Erasmus kodu tanımlama.',
+        summaryEn: 'Enable Sending, Hosting, and Partner roles under one institutional account and manage separate accreditations plus ECHE/Erasmus Codes across all 5 sectors.',
+        goalTr: 'Aynı kurumun ikinci bir hesap açmadan çift yönlü (TR↔AB ve AB↔AB) hareketlilik yürütmesini ve sektör akreditasyonlarını güncel tutmasını sağlamak.',
+        goalEn: 'Allow a single institution to send and host participants bidirectionally while keeping sector accreditations synchronized.',
+        route: '/profile',
+        routeLabelTr: 'Profil & Akreditasyon Ayarlarına Git',
+        routeLabelEn: 'Open Profile & Accreditations',
+        demoRole: 'SCHOOL',
+        keyHighlightsTr: [
+          'Çoklu Rol (Dual Role): Profil ekranından Gönderen (SENDING), Ev Sahibi (HOSTING) ve Ortak (PARTNER) yetkilerini tek tıkla açıp kapatabilirsiniz.',
+          '5 Sektör Ayrı Akreditasyon: VET, SCH, ADU, YOU (KA150-YOU) ve HED (ECHE + Erasmus Kodu + KA130-HED Konsorsiyum) kayıtları birbirinden bağımsız saklanır.',
+          'Canlı Senkronizasyon: Profilde tanımlanan akreditasyon ve ECHE kodları Başvuru Taslağı ve Karar Motoru formlarına otomatik yansır.'
+        ],
+        keyHighlightsEn: [
+          'Dual Role: Toggle Sending, Hosting, and Partner capabilities from one organisation profile without creating separate accounts.',
+          '5-Sector Accreditations: Maintain separate accreditation codes for VET, SCH, ADU, YOU (KA150-YOU), and HED (ECHE + Erasmus Code + KA130-HED).',
+          'Live Sync: Saved accreditation and ECHE records auto-populate Application Drafts and the live Eligibility Decision Engine.'
+        ],
+        steps: [
+          {
+            stepNumber: 1,
+            titleTr: 'Kurum Profilinden Rolleri Etkinleştirin',
+            titleEn: 'Activate Roles in Organisation Profile',
+            actionTr: '/profile sayfasına gidin ve "Kurumsal Roller ve Sektörler" kartında Gönderen, Ev Sahibi ve Proje Ortağı seçeneklerinden uygun olanları işaretleyin.',
+            actionEn: 'Open /profile and select your active Sending, Hosting, and Partner roles in the Institutional Roles card.',
+            uiTargetTr: 'Profil Kartı: [Kurumsal Roller & Sektörler]',
+            uiTargetEn: 'Profile Card: [Institutional Roles & Sectors]',
+            expectedStateTr: 'Dashboard üst çubuğunda aktif rolleriniz arasında tek tıkla geçiş düğmeleri belirir.',
+            expectedStateEn: 'One-click role switcher tabs appear in your dashboard header.'
+          },
+          {
+            stepNumber: 2,
+            titleTr: 'Sektörel Akreditasyon ve ECHE Kodlarını Kaydedin',
+            titleEn: 'Save Sector Accreditation & ECHE Codes',
+            actionTr: 'İlgili sektör kartında (VET, SCH, ADU, YOU veya HED) akreditasyon kodunu, üniversiteler için ECHE belgesini ve Erasmus kodunu girip kaydedin.',
+            actionEn: 'Enter sector-specific accreditation codes (or ECHE & Erasmus Code for HED) and save changes.',
+            uiTargetTr: 'Bölüm: [Sektör Bazlı Akreditasyon & ECHE]',
+            uiTargetEn: 'Section: [Sector Accreditations & ECHE]',
+            expectedStateTr: 'Karar Motoru ve KA121/KA151/KA131 formları yeni kodları anında tanır.',
+            expectedStateEn: 'The Decision Engine and KA121/KA151/KA131 forms automatically pick up the updated codes.'
+          }
+        ]
+      },
+      {
+        id: 'partner-search-workflow',
+        audience: 'SCHOOL',
+        icon: '🤝',
+        titleTr: '9. Proje Ortağı Arama (Partner Search) ve Ortaklık Mandatı Gönderme',
+        titleEn: '9. Partner Search Network & Submitting Partnership Mandates',
+        summaryTr: 'KA121–KA220 projeleri için uluslararası ortak ilanı yayınlama, 8 boyutlu filtreleme, PIF/OID doğrulamalı ortaklık başvurusu ve gelen başvuruları yönetme.',
+        summaryEn: 'Publish bilingual KA121–KA220 partner search calls, filter across 8 facets, apply with verified PIF/OID summaries, and manage incoming applicants.',
+        goalTr: 'Doğrulanmış Avrupa ve Türkiye kurumlarıyla konsorsiyum ve proje ortaklığı kurmak.',
+        goalEn: 'Build verified Erasmus+ project consortia and partnerships across Programme Countries.',
+        route: '/partner-search',
+        routeLabelTr: 'Partner Search Vitrinine Git',
+        routeLabelEn: 'Open Partner Search',
+        demoRole: 'SCHOOL',
+        keyHighlightsTr: [
+          '3 Adımlı İlan Sihirbazı: Sektör/eylem seçimi, TR/EN başlık-açıklama, hedef ülkeler, yatay öncelikler ve son başvuru tarihi.',
+          'Canlı Uygunluk Kontrolü: KA1 eylemleri seçildiğinde form üstünde aynı ülke ve kapsam kuralları anında denetlenir.',
+          'PIF/OID Doğrulamalı Başvuru: Ortaklık başvurusunda kurum OID, ülke ve aktif roller otomatik eklenir; kendi ilanına veya mükerrer başvuru engellenir.'
+        ],
+        keyHighlightsEn: [
+          '3-Step Listing Wizard: Choose sector/action, enter TR/EN details, select target countries, horizontal priorities, and deadline.',
+          'Live Eligibility Check: Inline Decision Engine rules validate KA1 country routes and scope while drafting the call.',
+          'PIF/OID Verified Applications: Institutional OID, country, and active roles attach automatically, preventing self or duplicate applications.'
+        ],
+        steps: [
+          {
+            stepNumber: 1,
+            titleTr: 'Sol Panelden Çok Boyutlu Filtre Uygulayın',
+            titleEn: 'Filter Listings Across Multiple Facets',
+            actionTr: '/partner-search sayfasında sektör, eylem kodu (KA121–KA220), hedef ülke, ilan sahibi rolü, çağrı dönemi ve çalışma diline göre arama yapın.',
+            actionEn: 'On /partner-search, narrow calls by sector, action code, target country, poster role, call round, and working language.',
+            uiTargetTr: 'Sol Filtre Çubuğu: [PartnerSearchFilterSidebar]',
+            uiTargetEn: 'Left Sidebar: [PartnerSearchFilterSidebar]',
+            expectedStateTr: 'Son başvuru geri sayımı ve öncelik etiketleriyle güncel ilanlar listelenir.',
+            expectedStateEn: 'Matching listings render with live deadline countdowns and priority tags.'
+          },
+          {
+            stepNumber: 2,
+            titleTr: 'Yeni İlan Yayınlayın veya Ortaklık Başvurusu Gönderin',
+            titleEn: 'Publish a Listing or Send a Mandate Application',
+            actionTr: '"Yeni İlan Oluştur" ile 3 adımlı çağrı açın ya da mevcut bir ilanda "Ortaklık Başvurusu Gönder" butonundan kurumsal motivasyon ve rol önerinizi iletin.',
+            actionEn: 'Click "Create Listing" for the 3-step wizard, or click "Submit Partnership Application" on any open listing.',
+            uiTargetTr: 'Modallar: [CreatePartnerSearchModal / ApplyPartnerSearchModal]',
+            uiTargetEn: 'Modals: [CreatePartnerSearchModal / ApplyPartnerSearchModal]',
+            expectedStateTr: 'İlan canlı vitrine eklenir; ilan sahibi gelen başvuruları Kabul/Ret ile yönetebilir.',
+            expectedStateEn: 'The listing publishes immediately and owners can review/accept incoming applications.'
+          }
+        ]
+      },
+      {
+        id: 'demand-pool-workflow',
+        audience: 'SCHOOL',
+        icon: '📥',
+        titleTr: '10. Boş Sonuç Yakalayıcı ve Açık Talep Havuzu (Demand Pool)',
+        titleEn: '10. Zero-Result Capture & Open Demand Pool Workflow',
+        summaryTr: 'Arama sonucu sıfır (0) çıktığında mevcut filtrelerle tek tıkla DP-YYYY-XXXXXX takip kodlu açık talep oluşturma, ev sahiplerinden teklif alma ve tek tıkla standart talebe dönüştürme.',
+        summaryEn: 'Convert zero-result searches into OPEN demand requests with DP-YYYY-XXXXXX tracking codes, collect verified host offers, and convert accepted offers into standard inquiries.',
+        goalTr: 'Doğrudan ev sahibi bulunamadığında talebi kaybetmeden uygun kurumların teklif göndermesini sağlamak.',
+        goalEn: 'Prevent dead-end searches by letting eligible European hosts proactively bid on open mobility needs.',
+        route: '/demand-pool',
+        routeLabelTr: 'Açık Talep Havuzuna Git',
+        routeLabelEn: 'Open Demand Pool',
+        demoRole: 'SCHOOL',
+        keyHighlightsTr: [
+          'Filtre Kaybı Yok: Eşleştirme Motoru, Kurum Rehberi veya Partner Search ekranında 0 sonuç çıktığında aktif filtreleriniz otomatik talep formuna aktarılır.',
+          'Teklif ve Kabul Akışı: Uygun ülke ve sektördeki ev sahipleri /demand-pool panosundan teklif gönderir; teklif kabul edildiğinde talep MATCHED olur ve standart MobilityInquiry kaydı otomatik açılır.'
+        ],
+        keyHighlightsEn: [
+          'Zero Filter Loss: ZeroResultDemandCard carries over all active sector, country, and participant filters into a one-click demand submission.',
+          'Offer-to-Inquiry Conversion: Eligible hosts submit offers on /demand-pool; accepting an offer transitions the request to MATCHED and automatically creates a standard MobilityInquiry.'
+        ],
+        steps: [
+          {
+            stepNumber: 1,
+            titleTr: '0 Sonuç Kartından Açık Talep Oluşturun',
+            titleEn: 'Post an Open Request from the Zero-Result Card',
+            actionTr: 'Arama sonucu bulunamadığında görünen "Açık Talep Havuzuna Bırak" kartında katılımcı sayısı ve tarih aralığını onaylayıp gönderin.',
+            actionEn: 'When a search returns 0 results, review the prefilled snapshot in ZeroResultDemandCard and submit.',
+            uiTargetTr: 'Kart: [ZeroResultDemandCard]',
+            uiTargetEn: 'Card: [ZeroResultDemandCard]',
+            expectedStateTr: 'Benzersiz DP-YYYY-XXXXXX takip kodlu OPEN talep oluşturulur.',
+            expectedStateEn: 'An OPEN demand request is created with a unique DP-YYYY-XXXXXX tracking code.'
+          },
+          {
+            stepNumber: 2,
+            titleTr: 'Gelen Teklifleri İnceleyip Kabul Edin',
+            titleEn: 'Review and Accept Host Offers',
+            actionTr: 'Okul Dashboard’undaki "Açık Talep Tekliflerim" bölümünden gelen ev sahibi tekliflerini karşılaştırın ve uygun teklifi "Kabul Et" ile onaylayın.',
+            actionEn: 'Inspect incoming offers in your dashboard’s Demand Pool section and click "Accept Offer" on the best match.',
+            uiTargetTr: 'Panel: [SchoolDemandOffersSection / /demand-pool]',
+            uiTargetEn: 'Panel: [SchoolDemandOffersSection / /demand-pool]',
+            expectedStateTr: 'Talep durumu MATCHED olarak güncellenir ve standart Hareketlilik Talebi (MobilityInquiry) otomatik başlar.',
+            expectedStateEn: 'Demand transitions to MATCHED and a standard MobilityInquiry is automatically created.'
+          }
+        ]
+      },
+      {
+        id: 'youth-programmes-ka151-154',
+        audience: 'SCHOOL',
+        icon: '🌍',
+        titleTr: '11. Gençlik Programları Rehberi: KA151, KA152, KA153, KA154 ve Youthpass',
+        titleEn: '11. Youth Programmes Handbook: KA151, KA152, KA153, KA154 & Youthpass',
+        summaryTr: 'Akredite gençlik (KA151), 13–30 yaş Gençlik Değişimleri + APV (KA152), yaş üst sınırı olmayan Gençlik Çalışanları (KA153) ve Ulusal/Uluslararası Gençlik Katılımı (KA154) taslak akışları.',
+        summaryEn: 'End-to-end drafting guide for Accredited Youth (KA151), Youth Exchanges + APV (KA152), Mobility of Youth Workers (KA153), and National/International Youth Participation (KA154).',
+        goalTr: 'Gençlik kuruluşları ve gruplarının doğru KA15x eylemini seçip Youthpass ve Program Rehberi kurallarına tam uyumlu taslak üretmesini sağlamak.',
+        goalEn: 'Guide youth organisations and informal youth groups through compliant KA151–KA154 project planning and Youthpass preparation.',
+        route: '/school/application-draft?type=KA152',
+        routeLabelTr: 'Gençlik Başvuru Taslağını Aç',
+        routeLabelEn: 'Open Youth Application Draft',
+        demoRole: 'SCHOOL',
+        keyHighlightsTr: [
+          'KA151-YOU: KA150-YOU akreditasyon senkronizasyonu ve Youthpass 8 Anahtar Yetkinlik matrisi.',
+          'KA152-YOU: 13–30 yaş, 5–21 gün, 16–60 genç katılımcı, her ulusal grupta 18+ grup lideri, opsiyonel APV (680 EUR/kişi) ve günlük yaygın eğitim programı.',
+          'KA153-YOU: 2–60 gün, maks. 50 katılımcı, yaş üst sınırı yok; Training Course, Seminar, PBA, Study Visit ve Job Shadowing formatları.',
+          'KA154-YOU: Ulusal (tek ülke, yurt dışı ev sahibi zorunluluğu yok) veya Uluslararası (en az 2 ülke), karar alıcı diyaloğu, koşullu fiziksel etkinlik, 500 EUR/ay yönetim + 241 EUR/gün koçluk (maks. 12 gün, tavan 60.000 EUR).'
+        ],
+        keyHighlightsEn: [
+          'KA151-YOU: KA150-YOU accreditation sync and Youthpass 8 Key Competences matrix.',
+          'KA152-YOU: Ages 13–30, 5–21 days, 16–60 youth, 18+ group leader per national group, optional APV (680 EUR/pax), and non-formal daily timetable.',
+          'KA153-YOU: 2–60 days, max 50 participants, no upper age cap across 5 official formats.',
+          'KA154-YOU: National (single country, zero foreign host required) or International (min 2 countries), decision-maker dialogue, conditional physical events, 500 EUR/mo management + 241 EUR/d coaching (max 12d, 60,000 EUR cap).'
+        ],
+        steps: [
+          {
+            stepNumber: 1,
+            titleTr: 'Başvuru Taslağından KA151–KA154 Kartını Seçin',
+            titleEn: 'Select KA151–KA154 in Application Draft',
+            actionTr: '/school/application-draft sayfasında kuruluşunuzun akreditasyon ve faaliyet türüne uygun KA151, KA152, KA153 veya KA154 kartına tıklayın.',
+            actionEn: 'On /school/application-draft, select KA151-YOU, KA152-YOU, KA153-YOU, or KA154-YOU based on your accreditation and activity format.',
+            uiTargetTr: 'Form Seçici: [KA151 / KA152 / KA153 / KA154]',
+            uiTargetEn: 'Form Selector: [KA151 / KA152 / KA153 / KA154]',
+            expectedStateTr: 'Eyleme özel doğrulama kuralları, bütçe özeti ve Youthpass adımları yüklenir.',
+            expectedStateEn: 'Action-specific validation rules, budget calculator, and Youthpass steps activate.'
+          },
+          {
+            stepNumber: 2,
+            titleTr: 'Youthpass ve TR/EN Taslak Metinleri Üretin',
+            titleEn: 'Complete Youthpass & Generate TR/EN Draft Narratives',
+            actionTr: '8 Anahtar Yetkinlik seçimlerini işaretleyip Taslak Metin Asistanından seçilen gençlik eylemine özel TR veya EN taslak metin oluşturun.',
+            actionEn: 'Configure Youthpass competences and generate action-tailored TR or EN draft narratives.',
+            uiTargetTr: 'Sekmeler: [Youthpass & Taslak Metin Asistanı]',
+            uiTargetEn: 'Tabs: [Youthpass & Draft Narrative Assistant]',
+            expectedStateTr: 'Gençlik terminolojisine uygun, değerlendirici kriterli taslak metin ve PDF özeti hazır olur.',
+            expectedStateEn: 'Evaluator-aligned youth draft text and printable dossier summary are generated.'
+          }
+        ]
+      },
+      {
+        id: 'ka131-hed-traineeships-ola',
+        audience: 'SCHOOL',
+        icon: '🎓',
+        titleTr: '12. Üniversite Staj Ağı (KA131-HED), ECHE ve Online Learning Agreement (OLA)',
+        titleEn: '12. University Traineeship Network (KA131-HED), ECHE & OLA Workflow',
+        summaryTr: 'ECHE sahibi üniversiteler için ISCED-F ve ESCO beceri tabanlı Avrupa işletme stajı eşleştirmesi (SMP 2–12 ay, kısa doktora 5–30 gün, BIP) ve resmi OLA ihracı.',
+        summaryEn: 'ISCED-F and ESCO-matched European enterprise traineeships for ECHE universities (SMP 2–12m, short doctoral 5–30d, BIP) plus official Before/During/After OLA exports.',
+        goalTr: 'Üniversite Erasmus ofislerinin ve öğrencilerin işletmelerle doğrudan staj eşleşmesi yapmasını ve resmi OLA belgesini hazırlamasını sağlamak.',
+        goalEn: 'Connect university Erasmus offices and students with European enterprise traineeships and streamline OLA preparation.',
+        route: '/marketplace',
+        routeLabelTr: 'KA131-HED Staj Ağına Git',
+        routeLabelEn: 'Open KA131-HED Marketplace',
+        demoRole: 'SCHOOL',
+        keyHighlightsTr: [
+          'ECHE & Erasmus Kodu: /profile ekranındaki HED bölümüne kaydedilen ECHE numarası ve Erasmus kodu tüm KA131 taleplerine otomatik yansır.',
+          'Resmi Süre Modları: Uzun dönem SMP (2–12 ay + 150 EUR/ay staj ek hibesi), Kısa Dönem Doktora (5–30 gün) ve Karma Hareketlilik BIP (5–30 gün + zorunlu sanal bileşen).',
+          'Resmi OLA Şablonu: Before / During / After the Mobility bölümlerini içeren dijital OLA önizleme ve PDF çıktısı.'
+        ],
+        keyHighlightsEn: [
+          'ECHE & Erasmus Code: Saved under Profile → HED and auto-filled into every KA131-HED traineeship inquiry.',
+          'Official Duration Modes: Long-term SMP (2–12m + 150 EUR/mo top-up), Short-Term Doctoral (5–30d), and Blended BIP (5–30d + mandatory virtual component).',
+          'Official OLA Template: Complete Before / During / After the Mobility Online Learning Agreement preview and print-ready PDF.'
+        ],
+        steps: [
+          {
+            stepNumber: 1,
+            titleTr: 'Pazar Yerinde Üniversite Stajları (KA131) Sekmesini Açın',
+            titleEn: 'Open the University Traineeships (KA131) Tab',
+            actionTr: '/marketplace sayfasında "Üniversite Stajları (KA131)" sekmesine geçin; ISCED-F alanı, öğrenim kademesi, ülke ve OLA dijital imza durumuna göre ilanları filtreleyin.',
+            actionEn: 'Switch to the "University Traineeships (KA131)" tab on /marketplace and filter by ISCED-F field, study cycle, country, and OLA readiness.',
+            uiTargetTr: 'Sekme: [Üniversite Stajları (KA131)]',
+            uiTargetEn: 'Tab: [University Traineeships (KA131)]',
+            expectedStateTr: 'Uyum puanı hesaplanmış Avrupa işletme staj kontenjanları listelenir.',
+            expectedStateEn: 'Scored European enterprise traineeship offers appear.'
+          },
+          {
+            stepNumber: 2,
+            titleTr: 'KA131-HED Talebi Gönderin ve Resmi OLA Belgesini Önizleyin',
+            titleEn: 'Send KA131-HED Inquiry & Preview Official OLA',
+            actionTr: 'Uygun işletmede "KA131 Staj Talebi Gönder" ile öğrenim kademesi, süre modu ve ECHE bilgisini iletin; "OLA Önizle" ile Before/During/After şablonunu PDF olarak dışa aktarın.',
+            actionEn: 'Click "Send KA131 Inquiry" with study cycle, duration mode, and ECHE code, or open "Preview OLA" to export the official PDF.',
+            uiTargetTr: 'Modallar: [MobilityInquiryModal (KA131-HED) & LearningAgreementExportModal (OLA)]',
+            uiTargetEn: 'Modals: [MobilityInquiryModal (KA131-HED) & LearningAgreementExportModal (OLA)]',
+            expectedStateTr: 'Staj talebi kaydedilir ve resmi OLA taslağı yazdırılabilir PDF olarak hazırlanır.',
+            expectedStateEn: 'The traineeship inquiry is saved and the official OLA document is ready for export.'
           }
         ]
       }
@@ -1420,24 +1665,24 @@ export const PLATFORM_GUIDE_DATA: GuideCategory[] = [
           'Hibe Hesabı Testi: Demo verisiyle mesafe bandı, harcırah ve yeşil seyahat hesaplamalarını anında test edebilirsiniz.'
         ],
         keyHighlightsEn: [
-          'Simulation Bar: Positioned at the top of the interface and in the guide sidebar for instant sandbox access.',
-          'School Demo: Loads Kapadokya VET (KA121 accredited, 6 cybersecurity interns, pre-calculated grant budget, and active sent inquiries).',
-          'Host Demo: Loads Berlin VET Training Solutions GmbH (Tier 2 verified showcase, incoming internship inquiries awaiting LoI decisions).',
-          'Zero Risk Reset: Sandbox state can be cleared or reloaded anytime with a single click.',
-          'Instant Subsistence Test: Test distance bands, subsistence tables, and green travel formulas with live realistic data.'
+          'Structural Guidance Templates: Positioned in the Application Draft header for fast, empty-institution onboarding.',
+          'VET Templates: Load KA121-VET and KA122-VET structural outlines with [Guide] hints and zero fabricated school or OID fields.',
+          'SCH & ADU Templates: Provide School Education and Adult Education outlines aligned with Erasmus+ programme rules.',
+          'Zero Risk Reset: Draft templates can be cleared or replaced anytime with your real institutional data.',
+          'Instant Grant Test: Test distance bands, subsistence tables, and green travel formulas with your real mobility parameters.'
         ],
         parametersTable: [
           {
-            labelTr: 'Demo Profili: Meslek Lisesi',
-            labelEn: 'Demo Profile: Vocational School',
-            valueTr: 'Kapadokya Teknik Lisesi (E10999001 - KA121 Akredite)',
-            valueEn: 'Kapadokya Technical High School (E10999001 - KA121 Accredited)'
+            labelTr: 'Yapısal Rehber Şablonu: Mesleki Eğitim',
+            labelEn: 'Structural Guidance Template: VET',
+            valueTr: 'KA121-VET / KA122-VET Boş Yapısal Şablon (Kurum adı ve OID kullanıcının gerçek profilinden alınır)',
+            valueEn: 'KA121-VET / KA122-VET Empty Structural Template (Organisation name and OID come from your real profile)'
           },
           {
-            labelTr: 'Demo Profili: Avrupa Ev Sahibi',
-            labelEn: 'Demo Profile: European Host',
-            valueTr: 'Berlin VET Training Solutions GmbH (DE - Tier 2 Onaylı)',
-            valueEn: 'Berlin VET Training Solutions GmbH (DE - Tier 2 Verified)'
+            labelTr: 'Yapısal Rehber Şablonu: Okul & Yetişkin Eğitimi',
+            labelEn: 'Structural Guidance Template: SCH & ADU',
+            valueTr: 'KA122-SCH ve KA122-ADU Boş Yapısal Kılavuz Şablonları',
+            valueEn: 'KA122-SCH and KA122-ADU Empty Structural Guidance Templates'
           }
         ],
         steps: [
@@ -1636,6 +1881,54 @@ export const PLATFORM_GUIDE_DATA: GuideCategory[] = [
             uiTargetEn: 'Input: [Erasmus Chat Input]',
             expectedStateTr: '2026 Erasmus+ rehberine dayalı madde madde resmi kaynaklı yanıtlar üretilir.',
             expectedStateEn: 'Structured answers citing 2026 Erasmus+ Programme Guide criteria are returned.'
+          }
+        ]
+      },
+      {
+        id: 'decision-engine-and-info-library',
+        audience: 'ARCHITECTURE',
+        icon: '⚖️',
+        titleTr: 'Canlı Uygunluk Karar Motoru, Çok Sektörlü Bütçe ve Kapsam Dışı Programlar Kütüphanesi',
+        titleEn: 'Live Eligibility Decision Engine, Multi-Sector Grant Calculator & Informational Library',
+        summaryTr: '11 resmi eylemi anlık denetleyen Yeşil/Amber/Kırmızı kural şeridi, hedef ülke grubuna göre hibe hesabı, dinamik belge listesi ve 5 kapsam dışı program rehberi.',
+        summaryEn: 'Real-time Green/Amber/Red inline eligibility banners across all 11 actions, destination country group grant estimates, dynamic required documents, and 5 out-of-scope programme guides.',
+        goalTr: 'Başvuru öncesinde kural hatalarını (akreditasyon, aynı ülke, süre/yaş/kota) anında yakalamak ve doğru resmi belgelere tek tıkla ulaşmak.',
+        goalEn: 'Catch eligibility conflicts before submission and link every action directly to official Knowledge Library templates.',
+        route: '/library?tab=programmes',
+        routeLabelTr: 'Bilgi Kütüphanesi & Program Rehberlerini Aç',
+        routeLabelEn: 'Open Library & Programme Guides',
+        keyHighlightsTr: [
+          'Anlık Kural Şeridi: Başvuru Taslağı, Partner Search ve Hareketlilik Talebi formlarında eylem, ülke veya katılımcı değiştiğinde sayfa yenilenmeden kural sonucu ve tek tıkla geçiş önerisi güncellenir.',
+          'Çok Sektörlü Hibe Motoru: Grup 1/2/3 ülke yaşam gideri katsayıları, 7 mesafe bandı, Yeşil Seyahat ek destekleri, SCH/ADU kurs ücreti 800 EUR tavanı ve HED 150 EUR/ay staj ek hibesi hesaplanır.',
+          '5 Kapsam Dışı Program: KA171-HED, DiscoverEU (KA155), Spor (KA182), KA130-HED ve Sanal Değişimler için /library/programmes/[slug] altında salt bilgilendirme rehberleri bulunur.'
+        ],
+        keyHighlightsEn: [
+          'Inline Rule Banner: Updates instantly without page reload across Application Draft, Partner Search, and Inquiry modals with one-click action switching.',
+          'Multi-Sector Grant Engine: Calculates Group 1/2/3 destination living rates, 7 travel bands, Green Travel top-ups, 800 EUR course fee caps, and 150 EUR/mo HED traineeship top-ups.',
+          '5 Out-of-Scope Programmes: Dedicated read-only /library/programmes/[slug] guides explain KA171-HED, DiscoverEU (KA155), Sport (KA182), KA130-HED, and Virtual Exchanges.'
+        ],
+        steps: [
+          {
+            stepNumber: 1,
+            titleTr: 'Form Üstü Karar Motoru Şeridini Kontrol Edin',
+            titleEn: 'Inspect the Inline Decision Engine Banner',
+            actionTr: 'Başvuru Taslağı veya Talep Modalında kırmızı kural uyarısı görürseniz (ör. akreditasyonsuz KA121) "Tek Tıkla Geç" butonuyla uygun eyleme geçin.',
+            actionEn: 'When a red blocking rule appears (e.g., non-accredited KA121), click the one-click switch button to move to the eligible action.',
+            uiTargetTr: 'Bileşen: [DecisionEngineCard Banner]',
+            uiTargetEn: 'Component: [DecisionEngineCard Banner]',
+            expectedStateTr: 'Form otomatik doğru programa geçer ve zorunlu resmi belgeler listesi güncellenir.',
+            expectedStateEn: 'The form switches automatically and the required official documents checklist refreshes.'
+          },
+          {
+            stepNumber: 2,
+            titleTr: 'Kütüphane ve Kapsam Dışı Program Rehberlerini İnceleyin',
+            titleEn: 'Browse Document Library & Out-of-Scope Guides',
+            actionTr: 'Özet karttaki zorunlu belge bağlantılarından /library sayfasına veya "Diğer Programlar (Bilgilendirme)" sekmesinden 5 kapsam dışı programın kendi sayfasına gidin.',
+            actionEn: 'Open matched templates via /library or visit "Other Programmes (Info)" to read the 5 dedicated read-only programme guides.',
+            uiTargetTr: 'Sayfalar: [/library & /library/programmes/[slug]]',
+            uiTargetEn: 'Pages: [/library & /library/programmes/[slug]]',
+            expectedStateTr: 'İlgili sektör belgeleri filtrelenmiş olarak açılır; kapsam dışı programlarda alternatif platform rotaları gösterilir.',
+            expectedStateEn: 'Filtered sector templates open directly, and out-of-scope guides link to supported alternatives.'
           }
         ]
       }
@@ -2078,6 +2371,105 @@ export const PLATFORM_GUIDE_DATA: GuideCategory[] = [
             uiTargetEn: 'Profile Page: [/profile]',
             expectedStateTr: 'Kurum ve OID düzenleme seçenekleri açılır.',
             expectedStateEn: 'Institutional edit controls become available.'
+          }
+        ]
+      },
+      {
+        id: 'faq-bidirectional-routes',
+        audience: 'FAQ',
+        icon: '✈️',
+        titleTr: 'Avrupa’dan Türkiye’ye veya AB Ülkeleri Arasında Eşleştirme Yapılabilir mi?',
+        titleEn: 'Can Organisations Match Europe-to-Türkiye or Intra-EU Routes?',
+        summaryTr: 'Platform artık yalnızca Türkiye’den Avrupa’ya değil; AB→TR, AB↔AB ve KA154-YOU Ulusal rotalarının tamamını çift yönlü destekler.',
+        summaryEn: 'The platform supports bidirectional matching across TR→EU, EU→TR, EU↔EU, and KA154-YOU National routes.',
+        goalTr: 'Çift yönlü ülke eşleştirme kurallarını ve hedef ülke yaşam gideri grubunun nasıl belirlendiğini açıklamak.',
+        goalEn: 'Clarify bidirectional country routing and how destination country living-cost groups are resolved.',
+        keyHighlightsTr: [
+          'Desteklenen 4 Rota Yönü: TR → Avrupa, Avrupa → TR, Avrupa ↔ Avrupa ve Ulusal (yalnızca KA154-YOU).',
+          'Bütçe Hesabı: Günlük/aylık bireysel destek her zaman hedef (ev sahibi) ülkenin Grup 1, 2 veya 3 katsayısına göre hesaplanır.'
+        ],
+        keyHighlightsEn: [
+          '4 Supported Directions: TR → Europe, Europe → TR, Europe ↔ Europe, and National (KA154-YOU only).',
+          'Grant Calculation: Individual living support always uses the destination/hosting country’s official Group 1, 2, or 3 rate.'
+        ],
+        steps: [
+          {
+            stepNumber: 1,
+            titleTr: 'Kurum Ülkenizi ve Hedef Ülkeyi Seçin',
+            titleEn: 'Select Your Sending and Destination Countries',
+            actionTr: 'Profilinizde kendi ülkenizi (ör. DE veya TR) kaydedin; eşleştirme ve formlarda farklı bir Program Ülkesi seçtiğinizde rota yönü otomatik belirlenir.',
+            actionEn: 'Set your organisation country in /profile; selecting a different Programme Country in matching or forms auto-resolves the direction.',
+            uiTargetTr: 'Ülke Seçiciler: [Eşleştirme / Partner Search / Taslak]',
+            uiTargetEn: 'Country Selectors: [Matching / Partner Search / Draft]',
+            expectedStateTr: 'Rota etiketi ve hedef ülke grubu canlı hesaplanır.',
+            expectedStateEn: 'Route badge and destination country group update automatically.'
+          }
+        ]
+      },
+      {
+        id: 'faq-ka154-national-vs-intl',
+        audience: 'FAQ',
+        icon: '🗳️',
+        titleTr: 'KA154-YOU Ulusal Projelerde Yurt Dışı Ev Sahibi Zorunlu mudur?',
+        titleEn: 'Is a Foreign Host Required for KA154-YOU National Projects?',
+        summaryTr: 'Hayır. KA154-YOU Gençlik Katılımı Faaliyetleri Ulusal (NATIONAL) modda tek ülke ile yurt dışı ev sahibi olmadan yürütülebilir.',
+        summaryEn: 'No. KA154-YOU Youth Participation projects in NATIONAL scope run within a single country with zero foreign host requirement.',
+        goalTr: 'KA154-YOU Ulusal ve Uluslararası kapsam farkını netleştirmek.',
+        goalEn: 'Clarify the distinction between KA154-YOU National and International scopes.',
+        keyHighlightsTr: [
+          'Ulusal (NATIONAL): Tek ülke yeterlidir; fiziksel seyahat kapalıysa ev sahibi lojistik adımı isteğe bağlıdır.',
+          'Uluslararası (INTERNATIONAL): Başvuran ülke dışında en az 1 yabancı ortak ülke zorunludur.'
+        ],
+        keyHighlightsEn: [
+          'NATIONAL Scope: Single country is sufficient; hosting/travel logistics stay optional when digital/local only.',
+          'INTERNATIONAL Scope: Requires at least 1 foreign partner country distinct from the applicant country.'
+        ],
+        steps: [
+          {
+            stepNumber: 1,
+            titleTr: 'KA154-YOU Kapsam Seçicisini Ayarlayın',
+            titleEn: 'Set the KA154-YOU Scope Selector',
+            actionTr: '/school/application-draft?type=KA154 sayfasında "Ulusal" veya "Uluslararası" kapsamını seçin; karar motoru ülke kuralını anında doğrular.',
+            actionEn: 'On /school/application-draft?type=KA154, choose National or International scope; the Decision Engine validates country rules live.',
+            uiTargetTr: 'Bölüm: [KA154-YOU Kapsam & Bütçe]',
+            uiTargetEn: 'Section: [KA154-YOU Scope & Budget]',
+            expectedStateTr: 'Ulusal seçimde tek ülke hatasız onaylanır ve 500 EUR/ay yönetim + koçluk özeti gösterilir.',
+            expectedStateEn: 'National scope validates cleanly with 1 country and displays the 500 EUR/mo management + coaching summary.'
+          }
+        ]
+      },
+      {
+        id: 'faq-excluded-programmes',
+        audience: 'FAQ',
+        icon: '🧭',
+        titleTr: 'KA171-HED, DiscoverEU (KA155), Spor (KA182) ve Sanal Değişimler Neden Sadece Bilgilendirme Sayfasında?',
+        titleEn: 'Why Are KA171-HED, DiscoverEU (KA155), Sport (KA182) & Virtual Exchanges Info-Only?',
+        summaryTr: 'Bu 5 program merkezi EACEA yönetimi, AB dışı bölge bütçeleri veya spor/seyahat kartı özel yapısı nedeniyle aktif eşleştirme dışında tutulup Kütüphanede ayrı rehber sayfalarıyla sunulur.',
+        summaryEn: 'These 5 actions use centralised EACEA calls, non-EU regional budgets, or sport/rail-pass models outside institutional host matching and are documented as read-only Library pages.',
+        goalTr: 'Kapsam dışı 5 programın neden salt bilgilendirme olduğunu ve desteklenen alternatiflere nasıl geçileceğini göstermek.',
+        goalEn: 'Explain transparently why the 5 actions are read-only and point users to supported in-platform alternatives.',
+        route: '/library?tab=programmes',
+        routeLabelTr: '5 Program Bilgilendirme Sayfasını Gör',
+        routeLabelEn: 'View 5 Informational Guides',
+        keyHighlightsTr: [
+          'Kapsam Dışı 5 Sayfa: /library/programmes/ka171-hed, ka155-you, ka182-spo, ka130-hed ve virtual-exchanges.',
+          'Platform Alternatifleri: Her rehber sayfasında desteklenen en yakın eyleme (örn. KA131-HED, KA152-YOU, KA153-YOU, KA154-YOU) yönlendirme kartı bulunur.'
+        ],
+        keyHighlightsEn: [
+          '5 Dedicated Guides: /library/programmes/ka171-hed, ka155-you, ka182-spo, ka130-hed, and virtual-exchanges.',
+          'Supported Alternatives: Each guide includes a direct link to the closest supported action (e.g. KA131-HED, KA152/153/154-YOU).'
+        ],
+        steps: [
+          {
+            stepNumber: 1,
+            titleTr: 'Kütüphane → Diğer Programlar Sekmesini Açın',
+            titleEn: 'Open Library → Other Programmes Tab',
+            actionTr: '/library?tab=programmes adresinde ilgilendiğiniz programın kartına tıklayarak 6 bölümlü resmi bilgilendirme rehberini okuyun.',
+            actionEn: 'Visit /library?tab=programmes and click any card to read the 6-section official informational guide.',
+            uiTargetTr: 'Sekme: [Diğer Programlar (Bilgilendirme)]',
+            uiTargetEn: 'Tab: [Other Programmes (Info)]',
+            expectedStateTr: 'Salt bilgilendirme sayfası, resmi AB/UA bağlantıları ve platform içi alternatif yönlendirmesi görüntülenir.',
+            expectedStateEn: 'The read-only guide opens with official EU/NA links and a supported platform alternative card.'
           }
         ]
       }
