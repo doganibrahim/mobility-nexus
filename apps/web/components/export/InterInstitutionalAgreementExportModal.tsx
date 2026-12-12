@@ -139,7 +139,7 @@ export function InterInstitutionalAgreementExportModal({
                 {payload.partnerA?.legalRep || '-'}
               </div>
               <div>
-                <strong>{locale === 'tr' ? 'Adres:' : 'Address:'}</strong> {payload.partnerA?.address || (locale === 'tr' ? 'Bursa, Türkiye' : 'Bursa, Turkey')}
+                <strong>{locale === 'tr' ? 'Adres:' : 'Address:'}</strong> {payload.partnerA?.address || '-'}
               </div>
             </div>
 
@@ -157,11 +157,11 @@ export function InterInstitutionalAgreementExportModal({
               </div>
               <div>
                 <strong>{locale === 'tr' ? 'Yasal Temsilci:' : 'Legal Representative:'}</strong>{' '}
-                {payload.partnerB?.legalRep || 'Hans-Peter Weber (Director)'}
+                {payload.partnerB?.legalRep || '-'}
               </div>
               <div>
                 <strong>{locale === 'tr' ? 'Adres:' : 'Address:'}</strong>{' '}
-                {payload.partnerB?.address || 'Petuelring 130, 80788 München'}
+                {payload.partnerB?.address || '-'}
               </div>
             </div>
           </div>
@@ -287,7 +287,7 @@ export function InterInstitutionalAgreementExportModal({
               <div className="border-t border-slate-300 pt-2">
                 <div className="font-bold text-slate-900">{dossier.hostName}</div>
                 <div className="text-[10px] text-slate-500">
-                  {payload.partnerB?.legalRep || 'Hans-Peter Weber (Managing Director)'}
+                  {payload.partnerB?.legalRep || '-'}
                 </div>
                 <div className="mt-10 font-mono text-[11px] text-slate-400">
                   Kurumsal Kaşe & İmza (Corporate Seal)

@@ -323,7 +323,9 @@ export const useAppStore = create<AppState>((set, get) => ({
           applicantCity: org.city || state.applicationDraft.context.applicantCity,
           accreditationCode:
             org.accreditationStatus === 'YES'
-              ? (state.applicationDraft.context.accreditationCode || '2021-1-TR01-KA120-VET-000000')
+              ? (org.sectorAccreditations?.VET?.accreditationCode ||
+                state.applicationDraft.context.accreditationCode ||
+                '')
               : state.applicationDraft.context.accreditationCode,
         },
       },
@@ -503,7 +505,7 @@ export const useAppStore = create<AppState>((set, get) => ({
           const parsedInquiries = JSON.parse(storedInquiries);
           if (Array.isArray(parsedInquiries)) {
             const realInquiries = parsedInquiries.filter(
-              (inq: any) => !inq?.isMock && !String(inq?.id || '').startsWith('inq-mock-'),
+              (inq: any) => !inq?.isMock,
             );
             if (realInquiries.length !== parsedInquiries.length) {
               localStorage.setItem('em_inquiries', JSON.stringify(realInquiries));
@@ -516,7 +518,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         const storedHost = localStorage.getItem('em_current_host') || localStorage.getItem('cappinno_current_host');
         if (storedHost) {
           const { host } = JSON.parse(storedHost);
-          if (host && host.id === 'demo-host-berlin') {
+          if (host && String(host.id || '').startsWith('demo-')) {
             localStorage.removeItem('em_current_host');
           } else if (host && host.name) {
             set(() => ({

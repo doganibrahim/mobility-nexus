@@ -39,7 +39,7 @@ export default function MobilityDossierPage() {
   const { locale } = useTranslation();
 
   const [dossiers, setDossiers] = useState<MobilityDossier[]>([]);
-  const [selectedDossierId, setSelectedDossierId] = useState<string>('dos-01');
+  const [selectedDossierId, setSelectedDossierId] = useState<string>('');
   const [exportLogs, setExportLogs] = useState<ExportLogRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
@@ -58,7 +58,9 @@ export default function MobilityDossierPage() {
 
       if (dossiersRes.ok) {
         const dData = await dossiersRes.json();
-        setDossiers(dData.data || []);
+        const loaded: MobilityDossier[] = dData.data || [];
+        setDossiers(loaded);
+        setSelectedDossierId((prev) => prev || loaded[0]?.id || '');
       }
 
       if (logsRes.ok) {

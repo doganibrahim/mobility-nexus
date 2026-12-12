@@ -349,7 +349,7 @@ export function MarketplaceApplicationModal({
                   value={schoolOid}
                   onChange={(e) => setSchoolOid(e.target.value)}
                   className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-hidden text-xs font-mono"
-                  placeholder="E10384729"
+                  placeholder="E10XXXXXX"
                 />
               </div>
 

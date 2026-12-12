@@ -304,7 +304,7 @@ test('evaluateKa122SchDecisionMatrix checks 5-year limit, accreditation, cap, du
 
 test('calculateDraftCompletion preserves VET behavior and tracks KA122-SCH pupil safety', () => {
   const vetResult = calculateDraftCompletion(DEFAULT_DRAFT_STATE);
-  assert.equal(vetResult.sectionPercentages.orgProfile, 83);
+  assert.equal(vetResult.sectionPercentages.orgProfile, 33);
   assert.equal(vetResult.sectionPercentages.activityDetails, 100);
 
   const schIncompleteDraft: ApplicationDraftState = {

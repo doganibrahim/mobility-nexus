@@ -287,7 +287,7 @@ test('evaluateKa122AduDecisionMatrix handles eligibility, quota, accreditation, 
 
 test('KA122-VET, KA122-SCH, and KA122-ADU calculateDraftCompletion remain isolated under one roof', () => {
   const vet = calculateDraftCompletion(DEFAULT_DRAFT_STATE);
-  assert.equal(vet.sectionPercentages.orgProfile, 83);
+  assert.equal(vet.sectionPercentages.orgProfile, 33);
 
   const sch: ApplicationDraftState = {
     ...DEFAULT_DRAFT_STATE,

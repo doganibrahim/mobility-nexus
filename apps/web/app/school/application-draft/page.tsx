@@ -1343,7 +1343,9 @@ export default function ApplicationDraftPage() {
                 <div className="text-[11px] mt-1 flex flex-wrap items-center gap-2 opacity-90">
                   <span>
                     <strong>OID:</strong>{' '}
-                    <span className="font-mono">{store.currentOrg?.oid || store.schoolProfile?.oid || 'E10000000'}</span>
+                    <span className="font-mono">
+                      {store.currentOrg?.oid || store.schoolProfile?.oid || (locale === 'tr' ? 'Belirtilmedi' : 'Not provided')}
+                    </span>
                   </span>
                   <span>•</span>
                   <span>

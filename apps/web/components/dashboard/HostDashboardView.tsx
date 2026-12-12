@@ -28,26 +28,38 @@ export default function HostDashboardView({
   const [isPortfolioModalOpen, setIsPortfolioModalOpen] = useState(false);
   const [isVerificationModalOpen, setIsVerificationModalOpen] = useState(false);
 
-  // Fallback demo values if hostData is minimal
-  const host = hostData || {
-    id: 'demo-host',
-    name: 'Berlin VET Training Solutions GmbH',
-    organisationType: 'Company',
-    countryCode: 'DE',
-    city: 'Berlin',
-    registeredAddress: 'Friedrichstraße 120, 10117 Berlin',
-    oid: 'E10345678',
-    primarySector: 'ict',
-    verificationStatus: 'PENDING',
-    profileCompletenessScore: 40,
-    maxLearnersPerTerm: 4,
-    totalAnnualCapacity: 12,
-    yearsOfExperience: 3,
-    totalParticipantsHosted: 48,
-    consentPublicDisplay: true,
-  };
+  if (!hostData || !hostData.name) {
+    return (
+      <div className="bg-white border-2 border-slate-200 rounded-2xl p-8 sm:p-10 text-center space-y-5 shadow-xs animate-fadeIn">
+        <div className="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-2xl">
+          🏢
+        </div>
+        <div className="space-y-2 max-w-xl mx-auto">
+          <h2 className="text-xl font-extrabold text-slate-900">
+            {locale === 'tr'
+              ? 'Ev Sahibi Kurum Profiliniz Henüz Oluşturulmadı'
+              : 'Your Host Organisation Profile Is Not Set Up Yet'}
+          </h2>
+          <p className="text-sm text-slate-600 leading-relaxed">
+            {locale === 'tr'
+              ? 'Avrupa ve Türkiye genelindeki gönderen okullardan hareketlilik talepleri alabilmek için önce gerçek kurum bilgilerinizle Ev Sahibi Kurum kaydınızı tamamlayın.'
+              : 'Complete your Host Organisation registration with your real institutional details to receive mobility inquiries from sending organisations.'}
+          </p>
+        </div>
+        <div className="flex items-center justify-center gap-3 pt-1">
+          <Link
+            href="/onboarding"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-colors"
+          >
+            {locale === 'tr' ? 'Ev Sahibi Kaydını Tamamla' : 'Complete Host Registration'}
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
-  const completeness = host.profileCompletenessScore || 40;
+  const host = hostData;
+  const completeness = host.profileCompletenessScore || 0;
   const isVerified = host.verificationStatus === 'VERIFIED';
   const isUnderReview = host.verificationStatus === 'UNDER_REVIEW';
   const needsUpdate = host.verificationStatus === 'NEEDS_UPDATE';

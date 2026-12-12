@@ -335,17 +335,9 @@ export default function OnboardingPage() {
         typeof window !== 'undefined' &&
         new URLSearchParams(window.location.search).get('edit') === 'true';
 
-      // 1. Check current Zustand store only if user is logged in and not mock demo data
-      const isDemoHost = Boolean(
-        currentHost?.id?.startsWith('demo-') ||
-        currentHost?.id === 'demo-host-berlin' ||
-        currentHost?.name?.includes('Berlin VET')
-      );
-      const isDemoOrg = Boolean(
-        currentOrg?.id?.startsWith('demo-') ||
-        currentOrg?.id === 'demo-org-1' ||
-        currentOrg?.name?.includes('Ankara Bilim')
-      );
+      // 1. Check current Zustand store only if user is logged in and not legacy demo state
+      const isDemoHost = Boolean(currentHost?.id?.startsWith('demo-'));
+      const isDemoOrg = Boolean(currentOrg?.id?.startsWith('demo-'));
 
       if (user && isOnboarded && !isDemoHost && !isDemoOrg) {
         if (orgType === 'HOST' && currentHost) {

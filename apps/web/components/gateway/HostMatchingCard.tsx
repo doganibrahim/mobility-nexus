@@ -368,12 +368,6 @@ export default function HostMatchingCard({
                                       {locale === 'en' ? 'Under Review' : 'İncelemede'}
                                     </span>
                                   )}
-                                  {candidate.hostName.includes('[MOCK]') && (
-                                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-800 border border-purple-200 flex items-center gap-1">
-                                      <span>🧪</span>
-                                      <span>{locale === 'en' ? 'Mock / Demo' : 'Simülasyon / Mock'}</span>
-                                    </span>
-                                  )}
                                 </div>
                                 <h4 className="text-sm font-bold text-slate-900 mt-1">
                                   {locale === 'en' ? (candidate.hostNameEn || candidate.hostName) : candidate.hostName}

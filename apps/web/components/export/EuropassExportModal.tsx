@@ -118,13 +118,13 @@ export function EuropassExportModal({
               <div>
                 <span className="text-slate-500 block">Adı Soyadı / Full Name:</span>
                 <strong className="text-base text-slate-900">
-                  {payload.certificateHolder?.fullName || 'Alperen Yılmaz'}
+                  {payload.certificateHolder?.fullName || '-'}
                 </strong>
               </div>
               <div>
                 <span className="text-slate-500 block">Doğum Tarihi / Date of Birth:</span>
                 <strong className="text-slate-800">
-                  {payload.certificateHolder?.dateOfBirth || '2008-04-12'}
+                  {payload.certificateHolder?.dateOfBirth || '-'}
                 </strong>
               </div>
               <div>

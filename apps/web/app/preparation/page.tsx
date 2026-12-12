@@ -39,7 +39,7 @@ export default function PreparationPortalPage() {
   // Data states
   const [modules, setModules] = useState<PrepModule[]>([]);
   const [assignments, setAssignments] = useState<PrepAssignment[]>([]);
-  const [selectedParticipantId, setSelectedParticipantId] = useState<string>('part-01');
+  const [selectedParticipantId, setSelectedParticipantId] = useState<string>('');
   const [progressReport, setProgressReport] = useState<ParticipantProgressReport | null>(null);
 
   // Filters & Loading
@@ -66,7 +66,9 @@ export default function PreparationPortalPage() {
 
       if (assignmentsRes.ok) {
         const asgData = await assignmentsRes.json();
-        setAssignments(asgData.data || []);
+        const loaded: PrepAssignment[] = asgData.data || [];
+        setAssignments(loaded);
+        setSelectedParticipantId((prev) => prev || loaded[0]?.participantId || '');
       }
     } catch (e) {
       console.error('Error loading preparation initial data:', e);
@@ -341,7 +343,7 @@ export default function PreparationPortalPage() {
                       module={mod}
                       completion={completion}
                       participantId={progressReport?.assignment.participantId || selectedParticipantId}
-                      assignmentId={progressReport?.assignment.id || 'asg-01'}
+                      assignmentId={progressReport?.assignment.id || ''}
                       onCompletedStep={handleCompletedStep}
                     />
                   );

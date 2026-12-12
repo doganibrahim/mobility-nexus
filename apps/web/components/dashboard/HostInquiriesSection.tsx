@@ -689,7 +689,7 @@ export default function HostInquiriesSection({ hostId }: HostInquiriesSectionPro
               <p className="m-0 text-slate-800">
                 {locale === 'tr' ? (
                   <>
-                    <strong>{selectedInquiryForLoI.hostName || store.currentHost?.name || 'Berlin VET Training Solutions GmbH'}</strong>,{' '}
+                    <strong>{selectedInquiryForLoI.hostName || store.currentHost?.name || 'Ev Sahibi Kurum'}</strong>,{' '}
                     <strong>{selectedInquiryForLoI.schoolName} (OID: {selectedInquiryForLoI.schoolOid})</strong> tarafından iletilen{' '}
                     <strong>{selectedInquiryForLoI.vetField}</strong> alanındaki mesleki eğitim staj talebini incelemiş ve{' '}
                     <strong>{selectedInquiryForLoI.participantCount} öğrenci</strong> için{' '}
@@ -697,7 +697,7 @@ export default function HostInquiriesSection({ hostId }: HostInquiriesSectionPro
                   </>
                 ) : (
                   <>
-                    <strong>{selectedInquiryForLoI.hostName || store.currentHost?.name || 'Berlin VET Training Solutions GmbH'}</strong> confirms acceptance of the vocational training mobility inquiry submitted by{' '}
+                    <strong>{selectedInquiryForLoI.hostName || store.currentHost?.name || 'Host Organisation'}</strong> confirms acceptance of the vocational training mobility inquiry submitted by{' '}
                     <strong>{selectedInquiryForLoI.schoolName} (OID: {selectedInquiryForLoI.schoolOid})</strong> in the field of{' '}
                     <strong>{selectedInquiryForLoI.vetField}</strong>, and has allocated host capacity for{' '}
                     <strong>{selectedInquiryForLoI.participantCount} learners</strong> between{' '}
@@ -708,7 +708,7 @@ export default function HostInquiriesSection({ hostId }: HostInquiriesSectionPro
               <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200 text-[11px] text-slate-600">
                 <div>
                   {locale === 'tr' ? 'Ev Sahibi İrtibat: ' : 'Host Contact: '}
-                  <strong>{store.currentHost?.contactPerson || 'Klaus Weber'}</strong>
+                  <strong>{store.currentHost?.contactPerson || (locale === 'tr' ? 'Belirtilmedi' : 'Not specified')}</strong>
                 </div>
                 <div>
                   {locale === 'tr' ? 'Durum: ' : 'Status: '}

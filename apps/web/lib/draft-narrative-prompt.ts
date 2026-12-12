@@ -90,7 +90,10 @@ function buildSchNarrativePrompt(params: {
     schoolProfile?.schoolName ||
     (isTurkish ? 'Genel Egitim Okulu' : 'General Education School');
   const city = draft.context.applicantCity || schoolProfile?.city || 'Türkiye';
-  const oid = draft.context.applicantOid || schoolProfile?.oid || 'E10000000';
+  const oid =
+    draft.context.applicantOid ||
+    schoolProfile?.oid ||
+    (isTurkish ? 'Belirtilmedi' : 'Not provided');
   const projectTitle =
     draft.context.projectTitle || `${schoolName} Erasmus+ KA122-SCH School Mobility Project`;
   const projectAcronym = draft.context.projectAcronym || 'SCH-MOBILITY';
@@ -107,8 +110,8 @@ function buildSchNarrativePrompt(params: {
 
   const pupilAgeRange =
     schOrg?.pupilAgeRange?.trim() || primaryLevelMeta?.typicalAgeRange || '14-18';
-  const totalPupils = schOrg?.totalPupilsCount ?? 420;
-  const totalTeachers = schOrg?.totalTeachersCount ?? 34;
+  const totalPupils = schOrg?.totalPupilsCount ?? 0;
+  const totalTeachers = schOrg?.totalTeachersCount ?? 0;
   const pastGrants = schOrg?.pastKa122SchGrantsCount ?? 0;
 
   const selectedNeedLabels = (draft.schPedagogicalPlan?.selectedNeeds || [])
@@ -262,7 +265,7 @@ function buildVetOrKa121Prompt(params: {
   const schoolName =
     draft.context.applicantName || schoolProfile?.schoolName || 'Mesleki ve Teknik Anadolu Lisesi';
   const city = draft.context.applicantCity || schoolProfile?.city || 'Türkiye';
-  const oid = draft.context.applicantOid || schoolProfile?.oid || 'E10000000';
+  const oid = draft.context.applicantOid || schoolProfile?.oid || 'Not provided';
   const projectTitle = draft.context.projectTitle || `${schoolName} Erasmus+ VET Mobility Project`;
   const projectAcronym = draft.context.projectAcronym || 'VET-MOBILITY';
   const targetCountries = (draft.activityDetails.targetCountries || ['Germany']).join(', ');
@@ -370,7 +373,10 @@ function buildAduNarrativePrompt(params: {
     schoolProfile?.schoolName ||
     (isTurkish ? 'Yetiskin Egitimi Kurumu' : 'Adult Education Organisation');
   const city = draft.context.applicantCity || schoolProfile?.city || 'Turkiye';
-  const oid = draft.context.applicantOid || schoolProfile?.oid || 'E10000000';
+  const oid =
+    draft.context.applicantOid ||
+    schoolProfile?.oid ||
+    (isTurkish ? 'Belirtilmedi' : 'Not provided');
   const projectTitle =
     draft.context.projectTitle || `${orgName} Erasmus+ KA122-ADU Adult Mobility Project`;
   const projectAcronym = draft.context.projectAcronym || 'ADU-MOBILITY';
