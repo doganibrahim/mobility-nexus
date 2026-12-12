@@ -1,4 +1,5 @@
 import fs from 'fs/promises';
+import fsSync from 'fs';
 import path from 'path';
 import {
   SchoolCoordinationRecord,
@@ -11,28 +12,33 @@ import {
 import { InquiriesDb } from './inquiries-db';
 import { OrganisationsDb } from './organisations-db';
 
-const STATUS_FILE_PATH = path.join(process.cwd(), 'data', 'coordination_status.json');
-const ACTIVITIES_FILE_PATH = path.join(process.cwd(), 'data', 'coordination_activities.json');
+function getDataFilePath(filename: string): string {
+  const directPath = path.join(process.cwd(), 'data', filename);
+  const webPath = path.join(process.cwd(), 'apps', 'web', 'data', filename);
+  try {
+    if (fsSync.existsSync(webPath)) return webPath;
+    if (fsSync.existsSync(directPath)) return directPath;
+    if (fsSync.existsSync(path.join(process.cwd(), 'apps', 'web'))) return webPath;
+  } catch {}
+  return directPath;
+}
 
-// Initial seed records
+const STATUS_FILE_PATH = getDataFilePath('coordination_status.json');
+
+// Clean empty initial records (zero synthetic seed data — PKG-EXP-34)
 const INITIAL_COORDINATION_RECORDS: SchoolCoordinationRecord[] = [];
 
 let memoryRecords: SchoolCoordinationRecord[] = [...INITIAL_COORDINATION_RECORDS];
-let memoryActivities: CoordinationActivityLog[] = INITIAL_COORDINATION_RECORDS.flatMap(
-  (r) => r.recentActivities
-);
 
 async function readRecordsFromFile(): Promise<SchoolCoordinationRecord[]> {
   try {
     const content = await fs.readFile(STATUS_FILE_PATH, 'utf-8');
     const data = JSON.parse(content);
-    if (Array.isArray(data) && data.length > 0) {
+    if (Array.isArray(data)) {
       memoryRecords = data;
     }
-  } catch (err: any) {
-    if (err.code === 'ENOENT') {
-      await writeRecordsToFile(memoryRecords);
-    }
+  } catch {
+    // Keep clean empty in-memory store when disk file does not exist yet
   }
   return memoryRecords;
 }
@@ -87,6 +93,12 @@ export const CoordinationDb = {
       const org = await OrganisationsDb.getById(schoolId);
       if (org) {
         const isAcc = org.accreditationStatus === 'YES';
+        const allInquiries = await InquiriesDb.getAll().catch(() => []);
+        const realInquiriesCount = allInquiries.filter(
+          (inq) =>
+            (org.oid && inq.schoolOid && inq.schoolOid.toUpperCase() === org.oid.toUpperCase()) ||
+            (org.name && inq.schoolName && inq.schoolName.toLowerCase() === org.name.toLowerCase()),
+        ).length;
         const dynamicRecord: SchoolCoordinationRecord = {
           id: `scs-${org.id}`,
           schoolId: org.id,
@@ -100,7 +112,7 @@ export const CoordinationDb = {
           status: 'NEW_REGISTRATION',
           assignedCoordinatorName: 'CAPPINNO Destek Ekibi',
           lastContactedAt: null,
-          inquiriesCount: 1,
+          inquiriesCount: realInquiriesCount,
           needAssessment: {
             s1AccreditationAlignment: isAcc ? 90 : 40,
             s2HostMatchingGap: 75,

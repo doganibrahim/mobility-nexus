@@ -10,6 +10,19 @@ import { ERASMUS_COUNTRIES } from './countries';
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
+async function extractApiErrorMessage(response: Response, fallback: string): Promise<string> {
+  try {
+    const contentType = response.headers.get('content-type') || '';
+    if (contentType.includes('application/json')) {
+      const body = await response.json();
+      if (typeof body?.message === 'string' && body.message.trim()) return body.message;
+      if (Array.isArray(body?.message) && body.message.length > 0) return body.message.join(', ');
+      if (typeof body?.error === 'string' && body.error.trim()) return body.error;
+    }
+  } catch {}
+  return `${fallback} (HTTP ${response.status})`;
+}
+
 export interface CreateOrgPayload {
   name: string;
   oid?: string;
@@ -81,44 +94,16 @@ export const apiClient = {
     orgId: string,
     payload: Partial<CreateOrgPayload>,
   ): Promise<{ data: Organisation; isFallback: boolean }> {
-    try {
-      const response = await fetch(`/api/organisations/${encodeURIComponent(orgId)}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      if (response.ok) {
-        const org = await response.json();
-        return { data: org, isFallback: false };
-      }
-    } catch {}
-
-    // Fallback local organisation
-    const fallbackOrg: Organisation = {
-      id: orgId,
-      name: payload.name || 'Kurum',
-      slug: 'kurum',
-      oid: payload.oid || null,
-      city: payload.city || null,
-      countryCode: payload.countryCode || 'TR',
-      accreditationStatus: payload.accreditationStatus || 'UNKNOWN',
-      erasmusPlan: payload.erasmusPlan || null,
-      institutionNeed: payload.institutionNeed || null,
-      readinessScore: payload.oid ? 75 : 45,
-      isActive: true,
-      sectors: payload.sectors,
-      capabilities: payload.capabilities,
-      sectorAccreditations: payload.sectorAccreditations,
-      settings: {
-        isFallback: true,
-        sectors: payload.sectors,
-        capabilities: payload.capabilities,
-        sectorAccreditations: payload.sectorAccreditations,
-      },
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-    return { data: fallbackOrg, isFallback: true };
+    const response = await fetch(`/api/organisations/${encodeURIComponent(orgId)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) {
+      throw new Error(await extractApiErrorMessage(response, 'Kurum profili güncellenemedi'));
+    }
+    const org: Organisation = await response.json();
+    return { data: org, isFallback: false };
   },
 
   /**
@@ -127,51 +112,16 @@ export const apiClient = {
   async createOrganisation(
     payload: CreateOrgPayload,
   ): Promise<{ data: Organisation; isFallback: boolean }> {
-    try {
-      const response = await fetch('/api/organisations', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-
-      if (response.ok) {
-        const createdOrg: Organisation = await response.json();
-        return { data: createdOrg, isFallback: false };
-      }
-    } catch {}
-
-    // Fallback local organisation generator
-    const fallbackId = `org-loc-${Date.now()}`;
-    const slug = payload.name
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/(^-|-$)+/g, '');
-
-    const isValidOid = Boolean(payload.oid && /^E10[0-9]{5,7}$/i.test(payload.oid.trim()));
-    let calculatedReadiness = 0;
-    if (payload.name && payload.name.trim().length >= 3 && payload.city && payload.city.trim().length >= 2) calculatedReadiness += 30;
-    if (payload.accreditationStatus === 'YES') calculatedReadiness += 35;
-    else if (payload.accreditationStatus === 'NO') calculatedReadiness += 20;
-    if (isValidOid) calculatedReadiness += 35;
-
-    const fallbackOrg: Organisation = {
-      id: fallbackId,
-      name: payload.name,
-      slug: slug || 'kurum',
-      oid: payload.oid || null,
-      city: payload.city || null,
-      countryCode: payload.countryCode || 'TR',
-      accreditationStatus: payload.accreditationStatus || 'UNKNOWN',
-      erasmusPlan: payload.erasmusPlan || null,
-      institutionNeed: payload.institutionNeed || null,
-      readinessScore: calculatedReadiness,
-      isActive: true,
-      settings: { isFallback: true },
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-
-    return { data: fallbackOrg, isFallback: true };
+    const response = await fetch('/api/organisations', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) {
+      throw new Error(await extractApiErrorMessage(response, 'Kurum kaydı oluşturulamadı'));
+    }
+    const createdOrg: Organisation = await response.json();
+    return { data: createdOrg, isFallback: false };
   },
 
   /**
@@ -182,13 +132,12 @@ export const apiClient = {
     payload: CreateInvitePayload,
   ): Promise<InviteResponse> {
     const correlationId = `inv-${Date.now()}`;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
 
     try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 3500);
-
       const response = await fetch(
-        `${API_BASE_URL}/organisations/${orgId}/invitations`,
+        `${API_BASE_URL}/organisations/${encodeURIComponent(orgId)}/invitations`,
         {
           method: 'POST',
           headers: {
@@ -200,41 +149,22 @@ export const apiClient = {
         },
       );
 
-      clearTimeout(timeoutId);
-
       if (!response.ok) {
-        throw new Error(`Davet oluşturulamadı: ${response.statusText}`);
+        throw new Error(await extractApiErrorMessage(response, 'Ekip üyesi daveti oluşturulamadı'));
       }
 
       const result = await response.json();
+      const origin = typeof window !== 'undefined' ? window.location.origin : '';
       return {
         token: result.token,
-        inviteUrl: result.inviteUrl || `${window.location.origin}/invitations/accept?token=${result.token}`,
+        inviteUrl: result.inviteUrl || `${origin}/invitations/accept?token=${result.token}`,
         email: result.email,
         role: result.role,
         expiresAt: result.expiresAt,
         isFallback: false,
       };
-    } catch {
-      // Fallback in-memory token
-      const token = `inv-tok-${Math.random().toString(36).substring(2, 10)}${Date.now().toString(36)}`;
-      const inviteUrl = `${window.location.origin}/invitations/accept?token=${token}`;
-      const expiresAt = new Date(Date.now() + 48 * 60 * 60 * 1000).toLocaleDateString('tr-TR', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-
-      return {
-        token,
-        inviteUrl,
-        email: payload.email,
-        role: payload.role,
-        expiresAt,
-        isFallback: true,
-      };
+    } finally {
+      clearTimeout(timeoutId);
     }
   },
 
@@ -300,54 +230,18 @@ export const apiClient = {
   async registerHost(
     payload: RegisterHostPayload,
   ): Promise<{ data: any; isFallback: boolean }> {
-    try {
-      const response = await fetch('/api/hosts/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
+    const response = await fetch('/api/hosts/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
 
-      if (response.ok) {
-        const host = await response.json();
-        return { data: host, isFallback: false };
-      }
-    } catch {}
+    if (!response.ok) {
+      throw new Error(await extractApiErrorMessage(response, 'Ev sahibi kurum kaydı tamamlanamadı'));
+    }
 
-    const fallbackHost = {
-      id: payload.id || `host-loc-${Date.now()}`,
-      name: payload.name,
-      tradingName: payload.tradingName || payload.name,
-      organisationType: payload.organisationType || '',
-      countryCode: payload.countryCode || '',
-      city: payload.city,
-      address: payload.registeredAddress || payload.address || null,
-      registeredAddress: payload.registeredAddress || payload.address || null,
-      operationalAddress: payload.operationalAddress || null,
-      yearEstablished: payload.yearEstablished ? Number(payload.yearEstablished) : undefined,
-      oid: payload.oid || null,
-      picNumber: payload.picNumber || null,
-      websiteUrl: payload.websiteUrl || null,
-      generalEmail: payload.generalEmail || null,
-      telephone: payload.telephone || payload.contactPhone || null,
-      primarySector: payload.primarySector,
-      sectors: payload.sectors || (payload.primarySector ? [payload.primarySector] : []),
-      verificationStatus: 'PENDING',
-      contactPerson: payload.contactPerson,
-      contactTitle: payload.contactTitle || null,
-      contactEmail: payload.contactEmail,
-      contactPhone: payload.telephone || payload.contactPhone || null,
-      consentPublicDisplay: payload.consentPublicDisplay ?? false,
-      languages: payload.languages || payload.workingLanguages || [],
-      workingLanguages: payload.workingLanguages || payload.languages || [],
-      maxLearnersPerTerm: payload.maxLearnersPerTerm ?? 0,
-      totalAnnualCapacity: payload.totalAnnualCapacity ?? 0,
-      activities: payload.activities || [],
-      isActive: true,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-
-    return { data: fallbackHost, isFallback: true };
+    const host = await response.json();
+    return { data: host, isFallback: false };
   },
 
   /**
@@ -376,6 +270,8 @@ export const apiClient = {
     hostId: string,
     payload: any,
   ): Promise<{ data: any; isFallback: boolean }> {
+    let lastError = 'Ev sahibi portföyü güncellenemedi';
+
     try {
       // 1. Try internal Next.js API route first
       const response = await fetch(`/api/hosts/${encodeURIComponent(hostId)}/portfolio`, {
@@ -387,22 +283,22 @@ export const apiClient = {
         const host = await response.json();
         return { data: host, isFallback: false };
       }
-    } catch {}
+      lastError = await extractApiErrorMessage(response, lastError);
+    } catch (err: any) {
+      lastError = err?.message || lastError;
+    }
 
-    try {
-      // 2. Try external API URL if configured
-      const response = await fetch(`${API_BASE_URL}/hosts/${encodeURIComponent(hostId)}/portfolio`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      if (response.ok) {
-        const host = await response.json();
-        return { data: host, isFallback: false };
-      }
-    } catch {}
-
-    return { data: payload, isFallback: true };
+    // 2. Try external API URL if configured
+    const response = await fetch(`${API_BASE_URL}/hosts/${encodeURIComponent(hostId)}/portfolio`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) {
+      throw new Error(await extractApiErrorMessage(response, lastError));
+    }
+    const host = await response.json();
+    return { data: host, isFallback: false };
   },
 
   /**
@@ -412,6 +308,8 @@ export const apiClient = {
     hostId: string,
     payload: any,
   ): Promise<{ data: any; isFallback: boolean }> {
+    let lastError = 'Kurum doğrulama belgeleri gönderilemedi';
+
     try {
       // 1. Try internal Next.js API route first
       const response = await fetch(`/api/hosts/${encodeURIComponent(hostId)}/verification`, {
@@ -423,22 +321,22 @@ export const apiClient = {
         const host = await response.json();
         return { data: host, isFallback: false };
       }
-    } catch {}
+      lastError = await extractApiErrorMessage(response, lastError);
+    } catch (err: any) {
+      lastError = err?.message || lastError;
+    }
 
-    try {
-      // 2. Try external API URL if configured
-      const response = await fetch(`${API_BASE_URL}/hosts/${encodeURIComponent(hostId)}/verification`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      if (response.ok) {
-        const host = await response.json();
-        return { data: host, isFallback: false };
-      }
-    } catch {}
-
-    return { data: { ...payload, verificationStatus: 'UNDER_REVIEW' }, isFallback: true };
+    // 2. Try external API URL if configured
+    const response = await fetch(`${API_BASE_URL}/hosts/${encodeURIComponent(hostId)}/verification`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) {
+      throw new Error(await extractApiErrorMessage(response, lastError));
+    }
+    const host = await response.json();
+    return { data: host, isFallback: false };
   },
 
   /**
@@ -497,6 +395,8 @@ export const apiClient = {
     if (secret) headers['x-admin-key'] = secret;
     if (userEmail) headers['x-user-email'] = userEmail;
 
+    let lastError = 'Doğrulama inceleme kararı kaydedilemedi';
+
     // 1. Try internal Next.js API route first
     try {
       const response = await fetch(`/api/hosts/${encodeURIComponent(hostId)}/verification/review`, {
@@ -508,22 +408,22 @@ export const apiClient = {
         const host = await response.json();
         return { data: host, isFallback: false };
       }
-    } catch {}
+      lastError = await extractApiErrorMessage(response, lastError);
+    } catch (err: any) {
+      lastError = err?.message || lastError;
+    }
 
     // 2. Try external API URL if configured
-    try {
-      const response = await fetch(`${API_BASE_URL}/hosts/${encodeURIComponent(hostId)}/verification/review`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(payload),
-      });
-      if (response.ok) {
-        const host = await response.json();
-        return { data: host, isFallback: false };
-      }
-    } catch {}
-
-    return { data: payload, isFallback: true };
+    const response = await fetch(`${API_BASE_URL}/hosts/${encodeURIComponent(hostId)}/verification/review`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) {
+      throw new Error(await extractApiErrorMessage(response, lastError));
+    }
+    const host = await response.json();
+    return { data: host, isFallback: false };
   },
 
   /**
@@ -534,29 +434,21 @@ export const apiClient = {
     folder = 'documents',
     isPrivate = false,
   ): Promise<{ url: string; key: string; filename: string; sizeBytes: number }> {
-    try {
-      const formData = new FormData();
-      formData.append('file', file);
+    const formData = new FormData();
+    formData.append('file', file);
 
-      const response = await fetch(
-        `${API_BASE_URL}/storage/upload?folder=${encodeURIComponent(folder)}&isPrivate=${isPrivate}`,
-        {
-          method: 'POST',
-          body: formData,
-        },
-      );
+    const response = await fetch(
+      `${API_BASE_URL}/storage/upload?folder=${encodeURIComponent(folder)}&isPrivate=${isPrivate}`,
+      {
+        method: 'POST',
+        body: formData,
+      },
+    );
 
-      if (!response.ok) throw new Error('Upload error');
-      return await response.json();
-    } catch {
-      // Mock / fallback url for offline development
-      return {
-        url: URL.createObjectURL(file),
-        key: `${folder}/${Date.now()}-${file.name}`,
-        filename: file.name,
-        sizeBytes: file.size,
-      };
+    if (!response.ok) {
+      throw new Error(await extractApiErrorMessage(response, 'Dosya yükleme başarısız oldu'));
     }
+    return await response.json();
   },
 
   /**
@@ -622,6 +514,22 @@ export const apiClient = {
     payload: import('@mobility-nexus/types').EvaluateCriteriaRequestDto,
   ): Promise<{ data: import('@mobility-nexus/types').EvaluateCriteriaResponseDto; isFallback: boolean }> {
     const correlationId = `web-eval-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
+
+    try {
+      const internalResponse = await fetch('/api/hosts/evaluate-criteria', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Correlation-Id': correlationId,
+        },
+        body: JSON.stringify(payload),
+      });
+      if (internalResponse.ok) {
+        const data = await internalResponse.json();
+        return { data, isFallback: false };
+      }
+    } catch {}
+
     try {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 4000);
@@ -642,7 +550,7 @@ export const apiClient = {
       const data = await response.json();
       return { data, isFallback: false };
     } catch {
-      // Resilient client-side fallback
+      // Resilient client-side fallback (evaluates with empty host pool — zero mock hosts)
       const { evaluateCriteriaClient } = await import('./matching-engine');
       const fallbackData = evaluateCriteriaClient(payload);
       return { data: fallbackData, isFallback: true };
@@ -771,30 +679,11 @@ export const apiClient = {
   async getHostReviewsBreakdown(
     hostId: string
   ): Promise<import('@mobility-nexus/types').HostReviewsBreakdownResponse> {
-    try {
-      const response = await fetch(`/api/hosts/${hostId}/reviews-breakdown`);
-      if (response.ok) {
-        return await response.json();
-      }
-    } catch (err: any) {
-      console.warn('API getHostReviewsBreakdown hatası:', err.message);
+    const response = await fetch(`/api/hosts/${encodeURIComponent(hostId)}/reviews-breakdown`);
+    if (!response.ok) {
+      throw new Error(await extractApiErrorMessage(response, 'Değerlendirme verileri yüklenemedi'));
     }
-
-    // Client-safe fallback when API route is unavailable
-    return {
-      hostId,
-      hostName: 'Host Organisation',
-      totalReviews: 12,
-      overallAverage: 4.8,
-      metricAverages: {
-        responseTime: 4.8,
-        communication: 4.9,
-        serviceDelivery: 4.7,
-        programmeAlignment: 4.8,
-        problemSolving: 4.7,
-      },
-      reviews: [],
-    };
+    return await response.json();
   },
 
   /**
@@ -804,41 +693,16 @@ export const apiClient = {
     hostId: string,
     payload: import('@mobility-nexus/types').CreateHostReviewDto
   ): Promise<{ data: import('@mobility-nexus/types').HostReviewItem; success: boolean }> {
-    try {
-      const response = await fetch(`/api/hosts/${hostId}/reviews`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      if (response.ok) {
-        const data = await response.json();
-        return { data, success: true };
-      }
-    } catch (err: any) {
-      console.warn('API submitHostReview hatası:', err.message);
+    const response = await fetch(`/api/hosts/${encodeURIComponent(hostId)}/reviews`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) {
+      throw new Error(await extractApiErrorMessage(response, 'Değerlendirme kaydedilemedi'));
     }
-
-    // Client-safe fallback
-    const fallbackReview: import('@mobility-nexus/types').HostReviewItem = {
-      id: `rev-${Date.now()}`,
-      hostId,
-      schoolName: payload.schoolName || 'Sending School',
-      schoolOid: payload.schoolOid || null,
-      projectType: payload.projectType || 'KA121',
-      mobilityYear: payload.mobilityYear || 2026,
-      overallScore: 4.8,
-      metrics: payload.metrics || {
-        responseTime: 5,
-        communication: 5,
-        serviceDelivery: 5,
-        programmeAlignment: 5,
-        problemSolving: 5,
-      },
-      comment: payload.comment || '',
-      verifiedMobility: true,
-      createdAt: new Date().toISOString(),
-    };
-    return { data: fallbackReview, success: true };
+    const data = await response.json();
+    return { data, success: true };
   },
 };
 

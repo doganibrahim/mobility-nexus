@@ -1,4 +1,5 @@
 import fs from 'fs/promises';
+import fsSync from 'fs';
 import path from 'path';
 import {
   PrepModule,
@@ -9,7 +10,18 @@ import {
   ParticipantBadge,
 } from '@mobility-nexus/types';
 
-const PREP_DATA_FILE = path.join(process.cwd(), 'data', 'preparation.json');
+function getPrepDataPath(): string {
+  const directPath = path.join(process.cwd(), 'data', 'preparation.json');
+  const webPath = path.join(process.cwd(), 'apps', 'web', 'data', 'preparation.json');
+  try {
+    if (fsSync.existsSync(webPath)) return webPath;
+    if (fsSync.existsSync(directPath)) return directPath;
+    if (fsSync.existsSync(path.join(process.cwd(), 'apps', 'web'))) return webPath;
+  } catch {}
+  return directPath;
+}
+
+const PREP_DATA_FILE = getPrepDataPath();
 
 // 10 Official Preparatory Micro-learning Modules
 export const INITIAL_PREP_MODULES: PrepModule[] = [
@@ -698,17 +710,11 @@ async function ensureDataLoaded(): Promise<PreparationDataStore> {
   try {
     const raw = await fs.readFile(PREP_DATA_FILE, 'utf-8');
     const parsed = JSON.parse(raw);
-    if (parsed.modules && parsed.assignments && parsed.completions) {
+    if (parsed.modules && Array.isArray(parsed.assignments) && Array.isArray(parsed.completions)) {
       inMemoryData = parsed;
     }
   } catch {
-    // If file doesn't exist, create it with seed
-    try {
-      await fs.mkdir(path.dirname(PREP_DATA_FILE), { recursive: true });
-      await fs.writeFile(PREP_DATA_FILE, JSON.stringify(inMemoryData, null, 2), 'utf-8');
-    } catch (writeErr) {
-      console.warn('Could not write preparation.json, using in-memory store:', writeErr);
-    }
+    // Keep clean empty assignments/completions with official LMS modules on ENOENT
   }
 
   isInitialized = true;

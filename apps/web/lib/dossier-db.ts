@@ -1,4 +1,5 @@
 import fs from 'fs/promises';
+import fsSync from 'fs';
 import path from 'path';
 import {
   MobilityDossier,
@@ -10,9 +11,20 @@ import {
   InterInstitutionalAgreementPayload,
 } from '@mobility-nexus/types';
 
-const DOSSIER_DATA_FILE = path.join(process.cwd(), 'data', 'dossiers.json');
+function getDossierDataPath(): string {
+  const directPath = path.join(process.cwd(), 'data', 'dossiers.json');
+  const webPath = path.join(process.cwd(), 'apps', 'web', 'data', 'dossiers.json');
+  try {
+    if (fsSync.existsSync(webPath)) return webPath;
+    if (fsSync.existsSync(directPath)) return directPath;
+    if (fsSync.existsSync(path.join(process.cwd(), 'apps', 'web'))) return webPath;
+  } catch {}
+  return directPath;
+}
 
-// Initial seed dossiers with official European Commission VET templates
+const DOSSIER_DATA_FILE = getDossierDataPath();
+
+// Clean empty initial dossiers (zero synthetic seed data — PKG-EXP-34)
 export const INITIAL_DOSSIERS: MobilityDossier[] = [];
 
 export const INITIAL_EXPORT_LOGS: ExportLogRecord[] = [];
@@ -35,16 +47,14 @@ async function ensureStoreLoaded(): Promise<DossierDataStore> {
   try {
     const raw = await fs.readFile(DOSSIER_DATA_FILE, 'utf-8');
     const parsed = JSON.parse(raw);
-    if (parsed.dossiers && parsed.exportLogs) {
-      inMemoryStore = parsed;
+    if (Array.isArray(parsed?.dossiers) && Array.isArray(parsed?.exportLogs)) {
+      inMemoryStore = {
+        dossiers: parsed.dossiers,
+        exportLogs: parsed.exportLogs,
+      };
     }
   } catch {
-    try {
-      await fs.mkdir(path.dirname(DOSSIER_DATA_FILE), { recursive: true });
-      await fs.writeFile(DOSSIER_DATA_FILE, JSON.stringify(inMemoryStore, null, 2), 'utf-8');
-    } catch (writeErr) {
-      console.warn('Could not write dossiers.json, using in-memory store:', writeErr);
-    }
+    // Keep clean empty in-memory store on ENOENT without creating stray disk files on read
   }
 
   isStoreLoaded = true;

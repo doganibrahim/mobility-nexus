@@ -1,4 +1,5 @@
 import fs from 'fs/promises';
+import fsSync from 'fs';
 import path from 'path';
 import {
   QaTestRun,
@@ -9,8 +10,21 @@ import {
 } from '@mobility-nexus/types';
 import { OrganisationsDb } from './organisations-db';
 import { InquiriesDb } from './inquiries-db';
+import { PreparationDb } from './preparation-db';
+import { DossierDb } from './dossier-db';
 
-const QA_DATA_FILE = path.join(process.cwd(), 'data', 'qa_metrics.json');
+function getQaDataFilePath(filename: string): string {
+  const directPath = path.join(process.cwd(), 'data', filename);
+  const webPath = path.join(process.cwd(), 'apps', 'web', 'data', filename);
+  try {
+    if (fsSync.existsSync(webPath)) return webPath;
+    if (fsSync.existsSync(directPath)) return directPath;
+    if (fsSync.existsSync(path.join(process.cwd(), 'apps', 'web'))) return webPath;
+  } catch {}
+  return directPath;
+}
+
+const QA_DATA_FILE = getQaDataFilePath('qa_metrics.json');
 
 // 1. Initial Seed QA Test Runs
 export const INITIAL_QA_TEST_RUNS: QaTestRun[] = [];
@@ -60,12 +74,7 @@ async function ensureStoreLoaded(): Promise<QaDataStore> {
       inMemoryStore = parsed;
     }
   } catch {
-    try {
-      await fs.mkdir(path.dirname(QA_DATA_FILE), { recursive: true });
-      await fs.writeFile(QA_DATA_FILE, JSON.stringify(inMemoryStore, null, 2), 'utf-8');
-    } catch (writeErr) {
-      console.warn('Could not write qa_metrics.json, using in-memory store:', writeErr);
-    }
+    // Keep clean empty in-memory store on ENOENT without creating stray disk files on read
   }
 
   isStoreLoaded = true;
@@ -107,30 +116,55 @@ export class QaDb {
         : 'Full Platform End-to-End Regression Suite');
 
     const t0 = Date.now();
-    await OrganisationsDb.getAllHosts().catch(() => []);
-    await InquiriesDb.getAll().catch(() => []);
+    let hostsOk = true;
+    let inquiriesOk = true;
+    try {
+      await OrganisationsDb.getAllHosts();
+    } catch {
+      hostsOk = false;
+    }
+    try {
+      await InquiriesDb.getAll();
+    } catch {
+      inquiriesOk = false;
+    }
     const elapsedMs = Math.max(1, Date.now() - t0);
+    const slaOk = elapsedMs < 500;
+
+    const checks: Array<{ id: string; name: string; ok: boolean }> = [
+      { id: 'res-1', name: 'Hosts Catalog Read Check', ok: hostsOk },
+      { id: 'res-2', name: 'Inquiries Storage Read Check', ok: inquiriesOk },
+      { id: 'res-3', name: 'Response Time SLA Verification (< 500ms)', ok: slaOk },
+    ];
+    const passedAssertions = checks.filter((c) => c.ok).length;
+    const failedAssertions = checks.length - passedAssertions;
+    const errorRatePercent = Number(((failedAssertions / checks.length) * 100).toFixed(1));
+    const overallStatus = failedAssertions === 0 ? 'PASSED' : 'FAILED';
 
     const newRun: QaTestRun = {
       id: `tr-live-${Date.now()}`,
       testSuiteName: suiteName,
       testCategory: category,
       environment: 'PRODUCTION',
-      status: 'PASSED',
+      status: overallStatus,
       durationMs: elapsedMs,
-      totalAssertions: 3,
-      passedAssertions: 3,
-      failedAssertions: 0,
+      totalAssertions: checks.length,
+      passedAssertions,
+      failedAssertions,
       p95LatencyMs: elapsedMs,
-      errorRatePercent: 0.0,
-      summaryReport: `Canlı veri doğrulaması ${elapsedMs}ms içinde tamamlandı (hedef < 500ms).`,
+      errorRatePercent,
+      summaryReport:
+        failedAssertions === 0
+          ? `Canlı veri doğrulaması ${elapsedMs}ms içinde tamamlandı (hedef < 500ms).`
+          : `Canlı veri doğrulamasında ${failedAssertions}/${checks.length} kontrol başarısız oldu (${elapsedMs}ms).`,
       executedBy: 'System Health Check',
       executedAt: now,
-      detailedResults: [
-        { id: 'res-1', name: 'Hosts Catalog Read Check', status: 'PASSED', latencyMs: elapsedMs },
-        { id: 'res-2', name: 'Inquiries Storage Read Check', status: 'PASSED', latencyMs: elapsedMs },
-        { id: 'res-3', name: 'Response Time SLA Verification (< 500ms)', status: 'PASSED', latencyMs: elapsedMs },
-      ],
+      detailedResults: checks.map((c) => ({
+        id: c.id,
+        name: c.name,
+        status: c.ok ? 'PASSED' : 'FAILED',
+        latencyMs: elapsedMs,
+      })),
     };
 
     store.testRuns.unshift(newRun);
@@ -148,19 +182,25 @@ export class QaDb {
     const store = await ensureStoreLoaded();
     let totalRegisteredSchools = 0;
     try {
-      const orgRaw = await fs.readFile(path.join(process.cwd(), 'data', 'organisations.json'), 'utf-8');
+      const orgRaw = await fs.readFile(getQaDataFilePath('organisations.json'), 'utf-8');
       const orgs = JSON.parse(orgRaw);
       if (Array.isArray(orgs)) totalRegisteredSchools = orgs.length;
     } catch {}
 
-    const hosts = await OrganisationsDb.getAllHosts().catch(() => []);
-    const inquiries = await InquiriesDb.getAll().catch(() => []);
+    const [hosts, inquiries, prepAssignments, exportLogs] = await Promise.all([
+      OrganisationsDb.getAllHosts().catch(() => []),
+      InquiriesDb.getAll().catch(() => []),
+      PreparationDb.getAllAssignments().catch(() => []),
+      DossierDb.getExportLogs().catch(() => []),
+    ]);
 
     return {
       ...store.commercialSnapshot,
       totalRegisteredSchools,
       totalHostOrganisations: hosts.length,
       activeMobilityMatches: inquiries.length,
+      totalParticipantsPrepared: prepAssignments.length,
+      totalDossiersExported: exportLogs.length,
       snapshotDate: new Date().toISOString().split('T')[0],
     };
   }

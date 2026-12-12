@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const hostId = body.hostId || 'admin-cappinno';
+    const hostId = body.hostId || 'platform-admin';
     const hostName = body.hostName || 'CAPPINNO European Mobility Consortium';
 
     const course = await MarketplaceDb.createCourseWithSessions({

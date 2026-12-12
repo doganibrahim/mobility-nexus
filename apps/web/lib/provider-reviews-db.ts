@@ -8,7 +8,18 @@ import {
   FiveDimensionalReviewMetrics,
 } from '@mobility-nexus/types';
 
-const REVIEWS_FILE_PATH = path.join(process.cwd(), 'data', 'reviews.json');
+function getReviewsDataPath(): string {
+  const directPath = path.join(process.cwd(), 'data', 'reviews.json');
+  const webPath = path.join(process.cwd(), 'apps', 'web', 'data', 'reviews.json');
+  try {
+    if (fs.existsSync(webPath)) return webPath;
+    if (fs.existsSync(directPath)) return directPath;
+    if (fs.existsSync(path.join(process.cwd(), 'apps', 'web'))) return webPath;
+  } catch {}
+  return directPath;
+}
+
+const REVIEWS_FILE_PATH = getReviewsDataPath();
 
 // In-Memory stores (populated from persisted reviews & host policies only)
 const cancellationPolicies: Record<string, HostCancellationPolicy> = {};

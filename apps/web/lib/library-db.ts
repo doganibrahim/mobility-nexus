@@ -1,4 +1,5 @@
 import fs from 'fs/promises';
+import fsSync from 'fs';
 import path from 'path';
 import {
   LibraryCategory,
@@ -38,9 +39,20 @@ export interface CreateLibraryDocumentDto {
   isFeatured?: boolean;
 }
 
-const DOCS_FILE_PATH = path.join(process.cwd(), 'data', 'library_documents.json');
-const CATS_FILE_PATH = path.join(process.cwd(), 'data', 'library_categories.json');
-const REVS_FILE_PATH = path.join(process.cwd(), 'data', 'cms_revisions.json');
+function getLibraryDataPath(filename: string): string {
+  const directPath = path.join(process.cwd(), 'data', filename);
+  const webPath = path.join(process.cwd(), 'apps', 'web', 'data', filename);
+  try {
+    if (fsSync.existsSync(webPath)) return webPath;
+    if (fsSync.existsSync(directPath)) return directPath;
+    if (fsSync.existsSync(path.join(process.cwd(), 'apps', 'web'))) return webPath;
+  } catch {}
+  return directPath;
+}
+
+const DOCS_FILE_PATH = getLibraryDataPath('library_documents.json');
+const CATS_FILE_PATH = getLibraryDataPath('library_categories.json');
+const REVS_FILE_PATH = getLibraryDataPath('cms_revisions.json');
 
 const INITIAL_CATEGORIES: LibraryCategory[] = [
   {
@@ -136,10 +148,8 @@ async function readDocsFromFile(): Promise<LibraryDocument[]> {
     if (Array.isArray(data)) {
       docMemoryStore = data;
     }
-  } catch (err: any) {
-    if (err.code === 'ENOENT') {
-      await writeDocsToFile(docMemoryStore);
-    }
+  } catch {
+    // Keep clean empty in-memory store on ENOENT
   }
   return docMemoryStore;
 }
@@ -160,10 +170,8 @@ async function readCatsFromFile(): Promise<LibraryCategory[]> {
     if (Array.isArray(data)) {
       catMemoryStore = data;
     }
-  } catch (err: any) {
-    if (err.code === 'ENOENT') {
-      await writeCatsToFile(catMemoryStore);
-    }
+  } catch {
+    // Keep structural taxonomy in memory without creating stray files on read
   }
   return catMemoryStore;
 }
@@ -184,10 +192,8 @@ async function readRevsFromFile(): Promise<CmsContentRevision[]> {
     if (Array.isArray(data)) {
       revMemoryStore = data;
     }
-  } catch (err: any) {
-    if (err.code === 'ENOENT') {
-      await writeRevsToFile(revMemoryStore);
-    }
+  } catch {
+    // Keep clean empty revision log on ENOENT
   }
   return revMemoryStore;
 }
@@ -415,7 +421,7 @@ export const LibraryDb = {
       entityId: dto.entityId,
       entityTitle: dto.entityTitle,
       action: dto.action,
-      authorId: dto.authorId || 'admin-cappinno',
+      authorId: dto.authorId || 'platform-admin',
       authorName: dto.authorName || 'Platform Admin',
       authorRole: dto.authorRole || 'PLATFORM_ADMIN',
       changesSummary: dto.changesSummary,

@@ -384,12 +384,12 @@ export function evaluateHardFiltersClient(
     passedFilters.push('participant_profile');
   }
 
-  // 5. Capacity Check
+  // 5. Capacity Check (if host declared a term capacity > 0; 0 means undeclared / confirmed on inquiry)
   const totalNeeded = (query.participantCount || 0) + (query.accompanyingPersonsCount || 0);
-  const maxCapacity = host.maxLearnersPerTerm || 4;
-  if (totalNeeded > maxCapacity) {
+  const declaredMaxCapacity = Number(host.maxLearnersPerTerm) || 0;
+  if (declaredMaxCapacity > 0 && totalNeeded > declaredMaxCapacity) {
     disqualificationReasons.push(
-      `Kontenjan yetersizliği: Talep edilen ${totalNeeded} kişi (${query.participantCount} asil + ${query.accompanyingPersonsCount || 0} refakatçi), ev sahibi dönemlik azami kontenjanı ${maxCapacity} kişi.`,
+      `Kontenjan yetersizliği: Talep edilen ${totalNeeded} kişi (${query.participantCount} asil + ${query.accompanyingPersonsCount || 0} refakatçi), ev sahibi dönemlik azami kontenjanı ${declaredMaxCapacity} kişi.`,
     );
   } else {
     passedFilters.push('capacity');
@@ -825,6 +825,8 @@ export function evaluateSevenCriteriaClient(
   let datesHintTr: string | undefined;
   let datesHintEn: string | undefined;
 
+  const declaredAnnualCapacity = Number(host.totalAnnualCapacity) || 0;
+
   if (!host.isActive) {
     datesStatus = 'MISMATCH';
     datesScore = 0;
@@ -832,16 +834,19 @@ export function evaluateSevenCriteriaClient(
     datesMsgEn = 'Host is currently inactive or not accepting groups for this term.';
     datesHintTr = 'Aktif ve başvuruları açık ev sahiplerini listeleyin.';
     datesHintEn = 'Browse active hosts accepting mobility groups.';
-  } else if ((host.totalAnnualCapacity || 36) < 15) {
+  } else if (declaredAnnualCapacity === 0) {
+    datesMsgTr = 'Ev sahibi aktif durumdadır; dönemlik yıllık kontenjan talep üzerine kurumla teyit edilir.';
+    datesMsgEn = 'Host is active; annual term availability is confirmed directly upon inquiry.';
+  } else if (declaredAnnualCapacity < 15) {
     datesStatus = 'PARTIAL';
     datesScore = 70;
-    datesMsgTr = `Sınırlı yıllık kontenjan: Ev sahibi yıllık toplam ${host.totalAnnualCapacity} katılımcı ağırlayabilmektedir. Dönem doluluk riski olabilir.`;
-    datesMsgEn = `Limited annual capacity: Host accommodates up to ${host.totalAnnualCapacity} participants annually.`;
+    datesMsgTr = `Sınırlı yıllık kontenjan: Ev sahibi yıllık toplam ${declaredAnnualCapacity} katılımcı ağırlayabilmektedir. Dönem doluluk riski olabilir.`;
+    datesMsgEn = `Limited annual capacity: Host accommodates up to ${declaredAnnualCapacity} participants annually.`;
     datesHintTr = 'Tarihlerinizi erkenden rezerve etmek için ev sahibiyle derhal talep iletişimi başlatın.';
     datesHintEn = 'Initiate early inquiry to reserve target period.';
   } else {
-    datesMsgTr = `Ev sahibi aktif ve yıllık ${host.totalAnnualCapacity || 36} kişilik kapasiteyle planlanan dönem için müsait durumdadır.`;
-    datesMsgEn = `Host is active with annual capacity of ${host.totalAnnualCapacity || 36} for target mobility periods.`;
+    datesMsgTr = `Ev sahibi aktif ve yıllık ${declaredAnnualCapacity} kişilik kapasiteyle planlanan dönem için müsait durumdadır.`;
+    datesMsgEn = `Host is active with annual capacity of ${declaredAnnualCapacity} for target mobility periods.`;
   }
 
   const datesEval: CriterionEvaluation = {
@@ -854,8 +859,18 @@ export function evaluateSevenCriteriaClient(
     weightedScore: Math.round((datesScore * 10) / 100),
     schoolRequested: 'Planlanan Dönem (2026/2027)',
     schoolRequestedEn: 'Planned Term (2026/2027)',
-    hostProvided: `Yıllık Kapasite: ${host.totalAnnualCapacity || 36} kişi (${host.isActive ? 'Aktif' : 'Pasif'})`,
-    hostProvidedEn: `Annual Capacity: ${host.totalAnnualCapacity || 36} (${host.isActive ? 'Active' : 'Inactive'})`,
+    hostProvided:
+      declaredAnnualCapacity > 0
+        ? `Yıllık Kapasite: ${declaredAnnualCapacity} kişi (${host.isActive ? 'Aktif' : 'Pasif'})`
+        : host.isActive
+          ? 'Aktif (Kontenjan talep üzerine teyit edilir)'
+          : 'Pasif',
+    hostProvidedEn:
+      declaredAnnualCapacity > 0
+        ? `Annual Capacity: ${declaredAnnualCapacity} (${host.isActive ? 'Active' : 'Inactive'})`
+        : host.isActive
+          ? 'Active (Capacity confirmed upon inquiry)'
+          : 'Inactive',
     messageTr: datesMsgTr,
     messageEn: datesMsgEn,
     actionableHintTr: datesHintTr,
@@ -927,7 +942,7 @@ export function evaluateSevenCriteriaClient(
 
   // 6. Participant Capacity (Weight: 15%)
   const totalCount = (query.participantCount || 6) + (query.accompanyingPersonsCount || 0);
-  const maxCap = host.maxLearnersPerTerm || 4;
+  const declaredMaxCap = Number(host.maxLearnersPerTerm) || 0;
 
   let capStatus: CriterionMatchStatus = 'MATCH';
   let capScore = 100;
@@ -936,23 +951,30 @@ export function evaluateSevenCriteriaClient(
   let capHintTr: string | undefined;
   let capHintEn: string | undefined;
 
-  if (totalCount < maxCap) {
-    capMsgTr = `Kontenjan uygun: Talep edilen ${totalCount} kişi (${query.participantCount} asil + ${query.accompanyingPersonsCount || 0} refakatçi), ev sahibinin ${maxCap} kişilik azami kapasitesine rahatça sığmaktadır.`;
-    capMsgEn = `Capacity suitable: Requested ${totalCount} participants fits comfortably in ${maxCap} host slots.`;
-  } else if (totalCount === maxCap) {
+  if (declaredMaxCap === 0) {
     capStatus = 'PARTIAL';
     capScore = 80;
-    capMsgTr = `Kontenjan tam sınırda: Talep edilen ${totalCount} kişi, ev sahibinin dönemlik azami ${maxCap} kişilik kontenjanını doldurmaktadır.`;
-    capMsgEn = `Capacity at boundary: Requested ${totalCount} participants uses 100% of host capacity (${maxCap}).`;
+    capMsgTr = `Kontenjan teyit edilmeli: Ev sahibi dönemlik sabit üst sınır beyan etmemiştir; talep edilen ${totalCount} kişilik grup için kontenjan kurumla doğrudan teyit edilmelidir.`;
+    capMsgEn = `Capacity to be confirmed: Host has not declared a fixed term cap; confirm availability for ${totalCount} participants directly with the host.`;
+    capHintTr = 'Talep gönderirken katılımcı ve refakatçi sayınızı belirterek dönemlik müsaitliği teyit edin.';
+    capHintEn = 'Include exact participant and accompanying counts in your inquiry to confirm availability.';
+  } else if (totalCount < declaredMaxCap) {
+    capMsgTr = `Kontenjan uygun: Talep edilen ${totalCount} kişi (${query.participantCount} asil + ${query.accompanyingPersonsCount || 0} refakatçi), ev sahibinin ${declaredMaxCap} kişilik azami kapasitesine rahatça sığmaktadır.`;
+    capMsgEn = `Capacity suitable: Requested ${totalCount} participants fits comfortably in ${declaredMaxCap} host slots.`;
+  } else if (totalCount === declaredMaxCap) {
+    capStatus = 'PARTIAL';
+    capScore = 80;
+    capMsgTr = `Kontenjan tam sınırda: Talep edilen ${totalCount} kişi, ev sahibinin dönemlik azami ${declaredMaxCap} kişilik kontenjanını doldurmaktadır.`;
+    capMsgEn = `Capacity at boundary: Requested ${totalCount} participants uses 100% of host capacity (${declaredMaxCap}).`;
     capHintTr = 'Refakatçi sayısında artış planlanıyorsa ev sahibi ile önceden teyit edin.';
     capHintEn = 'Confirm with host if additional accompanying persons might join.';
   } else {
     capStatus = 'MISMATCH';
     capScore = 0;
-    capMsgTr = `Kontenjan yetersizliği: Talep edilen ${totalCount} kişi (${query.participantCount} asil + ${query.accompanyingPersonsCount || 0} refakatçi), ev sahibinin azami ${maxCap} kişilik dönem kontenjanını aşmaktadır.`;
-    capMsgEn = `Capacity deficit: Requested ${totalCount} participants exceeds host maximum term capacity of ${maxCap}.`;
-    capHintTr = `Katılımcı sayınızı ${maxCap} kişiye düşürün veya grubu iki farklı döneme bölerek iki ayrı hareketlilik akışı planlayın.`;
-    capHintEn = `Reduce group size to ${maxCap} or split participants into two sequential mobility flows.`;
+    capMsgTr = `Kontenjan yetersizliği: Talep edilen ${totalCount} kişi (${query.participantCount} asil + ${query.accompanyingPersonsCount || 0} refakatçi), ev sahibinin azami ${declaredMaxCap} kişilik dönem kontenjanını aşmaktadır.`;
+    capMsgEn = `Capacity deficit: Requested ${totalCount} participants exceeds host maximum term capacity of ${declaredMaxCap}.`;
+    capHintTr = `Katılımcı sayınızı ${declaredMaxCap} kişiye düşürün veya grubu iki farklı döneme bölerek iki ayrı hareketlilik akışı planlayın.`;
+    capHintEn = `Reduce group size to ${declaredMaxCap} or split participants into two sequential mobility flows.`;
   }
 
   const capEval: CriterionEvaluation = {
@@ -965,8 +987,14 @@ export function evaluateSevenCriteriaClient(
     weightedScore: Math.round((capScore * 15) / 100),
     schoolRequested: `${totalCount} Kişi (${query.participantCount || 6} Katılımcı + ${query.accompanyingPersonsCount || 0} Refakatçi)`,
     schoolRequestedEn: `${totalCount} Persons (${query.participantCount || 6} Participants + ${query.accompanyingPersonsCount || 0} Accompanying)`,
-    hostProvided: `Azami ${maxCap} Kişi / Dönem`,
-    hostProvidedEn: `Max ${maxCap} Persons / Term`,
+    hostProvided:
+      declaredMaxCap > 0
+        ? `Azami ${declaredMaxCap} Kişi / Dönem`
+        : 'Kontenjan Kurumla Teyit Edilecek',
+    hostProvidedEn:
+      declaredMaxCap > 0
+        ? `Max ${declaredMaxCap} Persons / Term`
+        : 'Capacity Confirmed Upon Inquiry',
     messageTr: capMsgTr,
     messageEn: capMsgEn,
     actionableHintTr: capHintTr,

@@ -15,9 +15,14 @@ export async function POST(request: NextRequest) {
     // 1. Fetch real host organisations from storage/database
     const registeredRawHosts = await OrganisationsDb.getAllHosts();
 
-    // 2. Map stored host records to client matching format
+    // 2. Map stored host records to client matching format (strictly exclude any flagged synthetic records)
     const registeredClientHosts = registeredRawHosts
-      .filter((h) => h && h.name && h.isActive !== false)
+      .filter((h) => {
+        if (!h || !h.name || h.isActive === false || h.isMock === true) return false;
+        const id = String(h.id || '');
+        if (id.startsWith('demo-')) return false;
+        return true;
+      })
       .map(mapStoredHostToClientRecord);
 
     // 3. Run full 10-hard-filter & two-tier scoring matching engine on real hosts only
