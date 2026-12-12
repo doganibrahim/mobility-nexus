@@ -1176,7 +1176,7 @@
     },
     {
       "package_id": "PKG-EXP-31",
-      "status": "PENDING",
+      "status": "COMPLETED",
       "phase": "Phase 6 - Kapsam Dışı Programlar Kütüphanesi & Testler",
       "bundle": "Genel Kalite & Çeviri",
       "title_tr": "Çok Dillilik (i18n.tsx) ve Platform Rehberi (platform-guide-data.ts) Güncellemesi",
@@ -1207,7 +1207,7 @@
     },
     {
       "package_id": "PKG-EXP-32",
-      "status": "PENDING",
+      "status": "COMPLETED",
       "phase": "Phase 6 - Kapsam Dışı Programlar Kütüphanesi & Testler",
       "bundle": "Doğrulama & Test Paketi",
       "title_tr": "Çok Sektörlü Eşleştirme, Çift Yönlü Ülke, Karar Motoru ve Form Şemaları Test Paketi",
@@ -1242,7 +1242,7 @@
     },
     {
       "package_id": "PKG-EXP-33",
-      "status": "PENDING",
+      "status": "COMPLETED",
       "phase": "Phase 7 - Sahte ve Sentetik Verilerin Temizlenmesi",
       "bundle": "Veritabanı & Disk Veri Temizliği",
       "title_tr": "Disk JSON Veri Depoları, SQL Migration Seed Kayıtları ve Geçici Dosyalardan Sahte Verilerin Silinmesi",
@@ -1292,7 +1292,7 @@
     },
     {
       "package_id": "PKG-EXP-34",
-      "status": "PENDING",
+      "status": "COMPLETED",
       "phase": "Phase 7 - Sahte ve Sentetik Verilerin Temizlenmesi",
       "bundle": "Web Veri Katmanı Temizliği",
       "title_tr": "Web In-Memory Veritabanı Katmanlarında (*-db.ts) Otomatik Seed ve Sahte Puan Fallback'lerinin Kaldırılması",
@@ -1341,7 +1341,7 @@
     },
     {
       "package_id": "PKG-EXP-35",
-      "status": "PENDING",
+      "status": "COMPLETED",
       "phase": "Phase 7 - Sahte ve Sentetik Verilerin Temizlenmesi",
       "bundle": "API & İstemci Fallback Temizliği",
       "title_tr": "NestJS Backend API (apps/api) ve İstemci apiClient Sahte Veri Tohumlama ve Hata Fallback'lerinin Kaldırılması",
@@ -1376,7 +1376,7 @@
     },
     {
       "package_id": "PKG-EXP-36",
-      "status": "PENDING",
+      "status": "COMPLETED",
       "phase": "Phase 7 - Sahte ve Sentetik Verilerin Temizlenmesi",
       "bundle": "UI Prefill & Demo Temizliği",
       "title_tr": "Arayüz Form Ön-Dolumları (Prefill), Dashboard Sahte Fallback'leri ve Kurum Demo Senaryolarının Temizlenmesi",
@@ -1421,7 +1421,7 @@
     },
     {
       "package_id": "PKG-EXP-37",
-      "status": "PENDING",
+      "status": "COMPLETED",
       "phase": "Phase 7 - Sahte ve Sentetik Verilerin Temizlenmesi",
       "bundle": "Sıfır Dummy Veri Denetimi",
       "title_tr": "Sıfır Dummy Veri (Zero-Dummy-Data) Otomatik Denetim Testi ve Boş Durum (Empty-State) Doğrulaması",
