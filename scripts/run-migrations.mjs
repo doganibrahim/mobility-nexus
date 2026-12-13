@@ -76,9 +76,16 @@ const pool = new Pool({
   connectionTimeoutMillis: 10000,
 });
 
+const MIGRATION_ADVISORY_LOCK_ID = 842910472;
+const ALREADY_EXISTS_PG_CODES = new Set(['42P07', '42710', '42701']);
+
 async function run() {
   const client = await pool.connect();
+  let lockAcquired = false;
   try {
+    await client.query('SELECT pg_advisory_lock($1)', [MIGRATION_ADVISORY_LOCK_ID]);
+    lockAcquired = true;
+
     await client.query(`
       CREATE TABLE IF NOT EXISTS schema_migrations (
         filename TEXT PRIMARY KEY,
@@ -101,19 +108,34 @@ async function run() {
       await client.query('BEGIN');
       try {
         await client.query(sql);
-        await client.query('INSERT INTO schema_migrations (filename) VALUES ($1)', [filename]);
+        await client.query(
+          'INSERT INTO schema_migrations (filename) VALUES ($1) ON CONFLICT (filename) DO NOTHING',
+          [filename],
+        );
         await client.query('COMMIT');
         appliedCount++;
         console.log(`[ok] ${filename}`);
       } catch (err) {
         await client.query('ROLLBACK');
-        console.error(`[fail] ${filename}: ${err.message}`);
-        throw err;
+        if (err?.code && ALREADY_EXISTS_PG_CODES.has(err.code)) {
+          console.warn(`[warn] ${filename} objects already exist (${err.code}); marking applied.`);
+          await client.query(
+            'INSERT INTO schema_migrations (filename) VALUES ($1) ON CONFLICT (filename) DO NOTHING',
+            [filename],
+          );
+          appliedCount++;
+        } else {
+          console.error(`[fail] ${filename}: ${err.message}`);
+          throw err;
+        }
       }
     }
 
     console.log(`[db:migrate] Complete. Applied ${appliedCount} new migration(s); total ${migrationFiles.length}.`);
   } finally {
+    if (lockAcquired) {
+      await client.query('SELECT pg_advisory_unlock($1)', [MIGRATION_ADVISORY_LOCK_ID]).catch(() => {});
+    }
     client.release();
     await pool.end();
   }
