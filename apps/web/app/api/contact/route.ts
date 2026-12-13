@@ -1,16 +1,72 @@
 import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs/promises';
+import fsSync from 'fs';
 import path from 'path';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limiter';
 import { sanitizeInput, isValidEmail, isValidOid } from '@/lib/sanitize';
 import { recordAuditEvent } from '@/lib/audit-logger';
 import { sendContactNotificationEmail } from '@/lib/email-service';
+import { getSharedPgPool } from '@/lib/pg-pool';
 
 export const dynamic = 'force-dynamic';
 
-const MESSAGES_FILE = path.join(process.cwd(), 'data', 'contact_messages.json');
+function getContactMessagesPath(): string {
+  const directPath = path.join(process.cwd(), 'data', 'contact_messages.json');
+  const webPath = path.join(process.cwd(), 'apps', 'web', 'data', 'contact_messages.json');
+  try {
+    if (fsSync.existsSync(webPath)) return webPath;
+    if (fsSync.existsSync(directPath)) return directPath;
+    if (fsSync.existsSync(path.join(process.cwd(), 'apps', 'web'))) return webPath;
+  } catch {}
+  return directPath;
+}
+
+const MESSAGES_FILE = getContactMessagesPath();
 
 async function saveContactMessage(msg: Record<string, any>) {
+  const pool = await getSharedPgPool();
+  if (pool) {
+    try {
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS contact_messages (
+          id TEXT PRIMARY KEY,
+          tracking_id TEXT NOT NULL,
+          full_name TEXT NOT NULL,
+          org_name TEXT NOT NULL,
+          oid TEXT,
+          email TEXT NOT NULL,
+          phone TEXT,
+          subject TEXT,
+          message TEXT NOT NULL,
+          status TEXT NOT NULL DEFAULT 'UNREAD',
+          client_ip TEXT,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `);
+      await pool.query(
+        `INSERT INTO contact_messages (id, tracking_id, full_name, org_name, oid, email, phone, subject, message, status, client_ip)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+         ON CONFLICT (id) DO NOTHING`,
+        [
+          msg.id,
+          msg.id,
+          msg.fullName,
+          msg.orgName,
+          msg.oid || null,
+          msg.email,
+          msg.phone || null,
+          msg.subject || null,
+          msg.message,
+          msg.status || 'UNREAD',
+          msg.clientIp || null,
+        ],
+      );
+      return;
+    } catch (err) {
+      console.error('Could not persist contact message to PostgreSQL:', err);
+    }
+  }
+
   try {
     let existing: any[] = [];
     try {

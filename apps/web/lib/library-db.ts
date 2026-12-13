@@ -1,6 +1,7 @@
 import fs from 'fs/promises';
 import fsSync from 'fs';
 import path from 'path';
+import { loadWebStateFromPg, saveWebStateToPg } from './pg-pool';
 import {
   LibraryCategory,
   CreateLibraryCategoryDto,
@@ -140,8 +141,15 @@ let docMemoryStore: LibraryDocument[] = [...INITIAL_DOCUMENTS];
 let catMemoryStore: LibraryCategory[] = [...INITIAL_CATEGORIES];
 let revMemoryStore: CmsContentRevision[] = [...INITIAL_REVISIONS];
 
-// Helpers for reading/writing JSON data
+// Helpers for reading/writing persisted data (PostgreSQL first, local JSON fallback)
 async function readDocsFromFile(): Promise<LibraryDocument[]> {
+  const pgState = await loadWebStateFromPg<LibraryDocument[]>('library_documents');
+  if (pgState.connected) {
+    if (pgState.found && Array.isArray(pgState.data)) {
+      docMemoryStore = pgState.data;
+    }
+    return docMemoryStore;
+  }
   try {
     const content = await fs.readFile(DOCS_FILE_PATH, 'utf-8');
     const data = JSON.parse(content);
@@ -155,6 +163,8 @@ async function readDocsFromFile(): Promise<LibraryDocument[]> {
 }
 
 async function writeDocsToFile(data: LibraryDocument[]): Promise<void> {
+  const savedPg = await saveWebStateToPg('library_documents', data);
+  if (savedPg) return;
   try {
     await fs.mkdir(path.dirname(DOCS_FILE_PATH), { recursive: true });
     await fs.writeFile(DOCS_FILE_PATH, JSON.stringify(data, null, 2), 'utf-8');
@@ -164,6 +174,13 @@ async function writeDocsToFile(data: LibraryDocument[]): Promise<void> {
 }
 
 async function readCatsFromFile(): Promise<LibraryCategory[]> {
+  const pgState = await loadWebStateFromPg<LibraryCategory[]>('library_categories');
+  if (pgState.connected) {
+    if (pgState.found && Array.isArray(pgState.data)) {
+      catMemoryStore = pgState.data;
+    }
+    return catMemoryStore;
+  }
   try {
     const content = await fs.readFile(CATS_FILE_PATH, 'utf-8');
     const data = JSON.parse(content);
@@ -177,6 +194,8 @@ async function readCatsFromFile(): Promise<LibraryCategory[]> {
 }
 
 async function writeCatsToFile(data: LibraryCategory[]): Promise<void> {
+  const savedPg = await saveWebStateToPg('library_categories', data);
+  if (savedPg) return;
   try {
     await fs.mkdir(path.dirname(CATS_FILE_PATH), { recursive: true });
     await fs.writeFile(CATS_FILE_PATH, JSON.stringify(data, null, 2), 'utf-8');
@@ -186,6 +205,13 @@ async function writeCatsToFile(data: LibraryCategory[]): Promise<void> {
 }
 
 async function readRevsFromFile(): Promise<CmsContentRevision[]> {
+  const pgState = await loadWebStateFromPg<CmsContentRevision[]>('cms_revisions');
+  if (pgState.connected) {
+    if (pgState.found && Array.isArray(pgState.data)) {
+      revMemoryStore = pgState.data;
+    }
+    return revMemoryStore;
+  }
   try {
     const content = await fs.readFile(REVS_FILE_PATH, 'utf-8');
     const data = JSON.parse(content);
@@ -199,6 +225,8 @@ async function readRevsFromFile(): Promise<CmsContentRevision[]> {
 }
 
 async function writeRevsToFile(data: CmsContentRevision[]): Promise<void> {
+  const savedPg = await saveWebStateToPg('cms_revisions', data);
+  if (savedPg) return;
   try {
     await fs.mkdir(path.dirname(REVS_FILE_PATH), { recursive: true });
     await fs.writeFile(REVS_FILE_PATH, JSON.stringify(data, null, 2), 'utf-8');

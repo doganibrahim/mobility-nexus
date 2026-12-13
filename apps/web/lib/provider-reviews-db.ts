@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { loadWebStateFromPg, saveWebStateToPg } from './pg-pool';
 import {
   HostCancellationPolicy,
   HostReviewItem,
@@ -42,6 +43,8 @@ function loadPersistedReviews(): Record<string, HostReviewItem[]> {
 }
 
 function savePersistedReviews(storeData: Record<string, HostReviewItem[]>): void {
+  // Fire-and-forget async PostgreSQL persistence when DATABASE_URL is configured
+  void saveWebStateToPg('provider_reviews', storeData);
   try {
     const dir = path.dirname(REVIEWS_FILE_PATH);
     if (!fs.existsSync(dir)) {
@@ -54,6 +57,12 @@ function savePersistedReviews(storeData: Record<string, HostReviewItem[]>): void
 }
 
 export const ProviderReviewsDb = {
+  async hydrateFromPg(): Promise<void> {
+    const pgState = await loadWebStateFromPg<Record<string, HostReviewItem[]>>('provider_reviews');
+    if (pgState.connected && pgState.found && pgState.data && typeof pgState.data === 'object') {
+      Object.assign(reviewsStore, pgState.data);
+    }
+  },
   getCancellationPolicy(hostId: string): HostCancellationPolicy {
     return (
       cancellationPolicies[hostId] || {

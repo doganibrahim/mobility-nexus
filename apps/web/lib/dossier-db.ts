@@ -1,6 +1,7 @@
 import fs from 'fs/promises';
 import fsSync from 'fs';
 import path from 'path';
+import { loadWebStateFromPg, saveWebStateToPg } from './pg-pool';
 import {
   MobilityDossier,
   DossierDocument,
@@ -42,6 +43,18 @@ let inMemoryStore: DossierDataStore = {
 let isStoreLoaded = false;
 
 async function ensureStoreLoaded(): Promise<DossierDataStore> {
+  const pgState = await loadWebStateFromPg<DossierDataStore>('dossiers');
+  if (pgState.connected) {
+    if (pgState.found && pgState.data && Array.isArray(pgState.data.dossiers)) {
+      inMemoryStore = {
+        dossiers: pgState.data.dossiers,
+        exportLogs: Array.isArray(pgState.data.exportLogs) ? pgState.data.exportLogs : [],
+      };
+    }
+    isStoreLoaded = true;
+    return inMemoryStore;
+  }
+
   if (isStoreLoaded) return inMemoryStore;
 
   try {
@@ -62,6 +75,8 @@ async function ensureStoreLoaded(): Promise<DossierDataStore> {
 }
 
 async function persistStore() {
+  const savedPg = await saveWebStateToPg('dossiers', inMemoryStore);
+  if (savedPg) return;
   try {
     await fs.mkdir(path.dirname(DOSSIER_DATA_FILE), { recursive: true });
     await fs.writeFile(DOSSIER_DATA_FILE, JSON.stringify(inMemoryStore, null, 2), 'utf-8');

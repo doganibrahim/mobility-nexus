@@ -1,8 +1,55 @@
 import type { NextConfig } from "next";
 import path from "path";
 
+function extractOrigin(urlStr?: string): string {
+  if (!urlStr) return "";
+  try {
+    const u = new URL(urlStr.startsWith("http") ? urlStr : `https://${urlStr}`);
+    return u.origin;
+  } catch {
+    return "";
+  }
+}
+
+const apiOrigin = extractOrigin(process.env.NEXT_PUBLIC_API_URL);
+const r2Origin = extractOrigin(process.env.CLOUDFLARE_R2_PUBLIC_DOMAIN);
+const devLocalConnect =
+  process.env.NODE_ENV !== "production" ? "http://localhost:3001 http://127.0.0.1:3001" : "";
+
+const connectSources = [
+  "'self'",
+  apiOrigin,
+  "https://*.up.railway.app",
+  devLocalConnect,
+  "https://*.clerk.accounts.dev",
+  "https://clerk.erasmusmobility.com",
+  "https://*.clerk.com",
+  "https://api.clerk.com",
+  "https://clerk-telemetry.com",
+  "wss://*.clerk.accounts.dev",
+]
+  .filter(Boolean)
+  .join(" ");
+
+const imgSources = [
+  "'self'",
+  "data:",
+  "blob:",
+  apiOrigin,
+  r2Origin,
+  "https://*.r2.dev",
+  "https://*.up.railway.app",
+  "https://images.unsplash.com",
+  "https://img.clerk.com",
+  "https://*.clerk.com",
+  "https://flagcdn.com",
+]
+  .filter(Boolean)
+  .join(" ");
+
 const nextConfig: NextConfig = {
   transpilePackages: ["@mobility-nexus/types"],
+  serverExternalPackages: ["pg"],
   turbopack: {
     root: path.resolve(process.cwd(), "../../"),
   },
@@ -43,9 +90,9 @@ const nextConfig: NextConfig = {
               "default-src 'self'",
               "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.clerk.accounts.dev https://clerk.erasmusmobility.com https://*.clerk.com https://challenges.cloudflare.com",
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-              "img-src 'self' data: blob: https://images.unsplash.com https://img.clerk.com https://*.clerk.com https://flagcdn.com",
+              `img-src ${imgSources}`,
               "font-src 'self' data: https://fonts.gstatic.com",
-              "connect-src 'self' https://*.clerk.accounts.dev https://clerk.erasmusmobility.com https://*.clerk.com https://api.clerk.com https://clerk-telemetry.com wss://*.clerk.accounts.dev",
+              `connect-src ${connectSources}`,
               "frame-src 'self' https://challenges.cloudflare.com https://*.clerk.accounts.dev https://clerk.erasmusmobility.com https://meet.google.com",
               "media-src 'self' data: blob:",
               "object-src 'none'",

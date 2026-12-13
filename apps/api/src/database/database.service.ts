@@ -35,7 +35,12 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
       const client = await this.pool.connect();
       client.release();
       this.isConnected = true;
-      this.logger.log('✅ PostgreSQL veritabanına başarıyla bağlanıldı (localhost:5432/mobility_nexus)');
+      let targetDesc = 'PostgreSQL';
+      try {
+        const parsedUrl = new URL(connectionString);
+        targetDesc = `${parsedUrl.hostname}:${parsedUrl.port || '5432'}${parsedUrl.pathname}`;
+      } catch {}
+      this.logger.log(`✅ PostgreSQL veritabanına başarıyla bağlanıldı (${targetDesc})`);
     } catch (err: any) {
       this.isConnected = false;
       this.logger.warn(

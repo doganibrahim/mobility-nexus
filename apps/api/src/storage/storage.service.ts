@@ -70,6 +70,10 @@ export class StorageService {
       });
       this.isR2Configured = true;
       this.logger.log(`✅ Cloudflare R2 depolama aktif (Bucket: ${this.bucketName})`);
+    } else if (process.env.NODE_ENV === 'production') {
+      this.logger.warn(
+        '⚠️ Cloudflare R2 anahtarları üretim ortamında tanımlanmamış! Yerel /uploads diski Railway deploy sonrası silinebilir.',
+      );
     } else {
       this.logger.log('📁 Cloudflare R2 anahtarları tanımlanmamış. Yerel disk depolama modu (/uploads) aktif.');
     }
@@ -147,7 +151,10 @@ export class StorageService {
     await fs.promises.writeFile(localFilePath, file.buffer);
 
     const port = process.env.PORT || 3001;
-    const serverUrl = process.env.API_SERVER_URL || `http://localhost:${port}`;
+    const railwayPublic = process.env.RAILWAY_PUBLIC_DOMAIN
+      ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN.replace(/^https?:\/\//, '')}`
+      : '';
+    const serverUrl = process.env.API_SERVER_URL || railwayPublic || `http://localhost:${port}`;
     const localUrl = `${serverUrl}/uploads/${subFolder}/${localFilename}`;
 
     this.logger.log(`[Local] Dosya diske kaydedildi: ${localFilePath}`);
@@ -175,7 +182,10 @@ export class StorageService {
 
     // Local fallback
     const port = process.env.PORT || 3001;
-    const serverUrl = process.env.API_SERVER_URL || `http://localhost:${port}`;
+    const railwayPublic = process.env.RAILWAY_PUBLIC_DOMAIN
+      ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN.replace(/^https?:\/\//, '')}`
+      : '';
+    const serverUrl = process.env.API_SERVER_URL || railwayPublic || `http://localhost:${port}`;
     return `${serverUrl}/uploads/${key}`;
   }
 }

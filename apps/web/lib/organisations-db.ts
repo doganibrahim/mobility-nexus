@@ -23,36 +23,10 @@ function getDataFilePath(filename: string): string {
 const ORGS_FILE_PATH = getDataFilePath('organisations.json');
 const HOSTS_FILE_PATH = getDataFilePath('hosts.json');
 
-// Optional dynamic pg pool
-let pgPool: any = null;
-let pgChecked = false;
+import { getSharedPgPool } from './pg-pool';
 
 async function getPgPool(): Promise<any> {
-  if (pgPool) return pgPool;
-  if (pgChecked) return null;
-  pgChecked = true;
-
-  const connectionString = process.env.DATABASE_URL;
-  if (!connectionString) return null;
-
-  try {
-    // @ts-ignore
-    const { Pool } = await import('pg');
-    const isSsl =
-      process.env.DATABASE_SSL === 'true' ||
-      connectionString.includes('sslmode=require') ||
-      connectionString.includes('railway');
-
-    pgPool = new Pool({
-      connectionString,
-      ssl: isSsl ? { rejectUnauthorized: false } : undefined,
-      max: 5,
-      connectionTimeoutMillis: 3000,
-    });
-    return pgPool;
-  } catch {
-    return null;
-  }
+  return getSharedPgPool();
 }
 
 export interface StoredOrgRecord {

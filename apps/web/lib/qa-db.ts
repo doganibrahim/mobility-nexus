@@ -1,6 +1,7 @@
 import fs from 'fs/promises';
 import fsSync from 'fs';
 import path from 'path';
+import { loadWebStateFromPg, saveWebStateToPg } from './pg-pool';
 import {
   QaTestRun,
   SystemMetric,
@@ -65,6 +66,15 @@ let inMemoryStore: QaDataStore = {
 let isStoreLoaded = false;
 
 async function ensureStoreLoaded(): Promise<QaDataStore> {
+  const pgState = await loadWebStateFromPg<QaDataStore>('qa_metrics');
+  if (pgState.connected) {
+    if (pgState.found && pgState.data && Array.isArray(pgState.data.testRuns)) {
+      inMemoryStore = pgState.data;
+    }
+    isStoreLoaded = true;
+    return inMemoryStore;
+  }
+
   if (isStoreLoaded) return inMemoryStore;
 
   try {
@@ -82,6 +92,8 @@ async function ensureStoreLoaded(): Promise<QaDataStore> {
 }
 
 async function persistStore() {
+  const savedPg = await saveWebStateToPg('qa_metrics', inMemoryStore);
+  if (savedPg) return;
   try {
     await fs.mkdir(path.dirname(QA_DATA_FILE), { recursive: true });
     await fs.writeFile(QA_DATA_FILE, JSON.stringify(inMemoryStore, null, 2), 'utf-8');

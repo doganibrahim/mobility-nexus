@@ -1,6 +1,7 @@
 import fs from 'fs/promises';
 import fsSync from 'fs';
 import path from 'path';
+import { loadWebStateFromPg, saveWebStateToPg } from './pg-pool';
 import {
   PrepModule,
   PrepAssignment,
@@ -705,6 +706,21 @@ let inMemoryData: PreparationDataStore = {
 let isInitialized = false;
 
 async function ensureDataLoaded(): Promise<PreparationDataStore> {
+  const pgState = await loadWebStateFromPg<PreparationDataStore>('preparation');
+  if (pgState.connected) {
+    if (pgState.found && pgState.data && Array.isArray(pgState.data.assignments)) {
+      inMemoryData = {
+        modules: Array.isArray(pgState.data.modules) && pgState.data.modules.length > 0
+          ? pgState.data.modules
+          : INITIAL_PREP_MODULES,
+        assignments: pgState.data.assignments,
+        completions: Array.isArray(pgState.data.completions) ? pgState.data.completions : [],
+      };
+    }
+    isInitialized = true;
+    return inMemoryData;
+  }
+
   if (isInitialized) return inMemoryData;
 
   try {
@@ -722,6 +738,8 @@ async function ensureDataLoaded(): Promise<PreparationDataStore> {
 }
 
 async function persistData() {
+  const savedPg = await saveWebStateToPg('preparation', inMemoryData);
+  if (savedPg) return;
   try {
     await fs.mkdir(path.dirname(PREP_DATA_FILE), { recursive: true });
     await fs.writeFile(PREP_DATA_FILE, JSON.stringify(inMemoryData, null, 2), 'utf-8');

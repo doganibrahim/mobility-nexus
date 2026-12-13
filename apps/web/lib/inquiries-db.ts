@@ -1,41 +1,24 @@
 import fs from 'fs/promises';
+import fsSync from 'fs';
 import path from 'path';
 import { MobilityInquiry } from './store';
+import { getSharedPgPool } from './pg-pool';
 
-const DATA_FILE_PATH = path.join(process.cwd(), 'data', 'inquiries.json');
+function getInquiriesDataPath(): string {
+  const directPath = path.join(process.cwd(), 'data', 'inquiries.json');
+  const webPath = path.join(process.cwd(), 'apps', 'web', 'data', 'inquiries.json');
+  try {
+    if (fsSync.existsSync(webPath)) return webPath;
+    if (fsSync.existsSync(directPath)) return directPath;
+    if (fsSync.existsSync(path.join(process.cwd(), 'apps', 'web'))) return webPath;
+  } catch {}
+  return directPath;
+}
 
-// Optional dynamic pg pool
-let pgPool: any = null;
-let pgChecked = false;
+const DATA_FILE_PATH = getInquiriesDataPath();
 
 async function getPgPool(): Promise<any> {
-  if (pgPool) return pgPool;
-  if (pgChecked) return null;
-  pgChecked = true;
-
-  const connectionString = process.env.DATABASE_URL;
-  if (!connectionString) return null;
-
-  try {
-    // Dynamic import to prevent bundler crash when pg is not installed in web workspace
-    const pgPackage = 'pg';
-    // @ts-ignore
-    const { Pool } = await import(/* webpackIgnore: true */ pgPackage);
-    const isSsl =
-      process.env.DATABASE_SSL === 'true' ||
-      connectionString.includes('sslmode=require') ||
-      connectionString.includes('railway');
-
-    pgPool = new Pool({
-      connectionString,
-      ssl: isSsl ? { rejectUnauthorized: false } : undefined,
-      max: 5,
-      connectionTimeoutMillis: 3000,
-    });
-    return pgPool;
-  } catch {
-    return null;
-  }
+  return getSharedPgPool();
 }
 
 /**
@@ -48,9 +31,6 @@ async function readInquiriesFromFile(): Promise<MobilityInquiry[]> {
     return Array.isArray(data) ? data : [];
   } catch (err: any) {
     if (err.code === 'ENOENT') {
-      // Create empty file if not exists
-      await fs.mkdir(path.dirname(DATA_FILE_PATH), { recursive: true });
-      await fs.writeFile(DATA_FILE_PATH, '[]', 'utf-8');
       return [];
     }
     console.error('Error reading inquiries from file:', err);

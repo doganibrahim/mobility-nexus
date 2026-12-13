@@ -1,3 +1,4 @@
+import { getSharedPgPool } from './pg-pool';
 import fs from 'fs/promises';
 import path from 'path';
 import crypto from 'crypto';
@@ -114,37 +115,8 @@ export function setDemandPoolDataFilePathForTest(customPath: string | null): voi
   dataFilePath = customPath || path.join(process.cwd(), 'data', 'demand-pool.json');
 }
 
-// Optional dynamic pg pool
-let pgPool: any = null;
-let pgChecked = false;
-
 async function getPgPool(): Promise<any> {
-  if (pgPool) return pgPool;
-  if (pgChecked) return null;
-  pgChecked = true;
-
-  const connectionString = process.env.DATABASE_URL;
-  if (!connectionString) return null;
-
-  try {
-    const pgPackage = 'pg';
-    // @ts-ignore
-    const { Pool } = await import(/* webpackIgnore: true */ pgPackage);
-    const isSsl =
-      process.env.DATABASE_SSL === 'true' ||
-      connectionString.includes('sslmode=require') ||
-      connectionString.includes('railway');
-
-    pgPool = new Pool({
-      connectionString,
-      ssl: isSsl ? { rejectUnauthorized: false } : undefined,
-      max: 5,
-      connectionTimeoutMillis: 3000,
-    });
-    return pgPool;
-  } catch {
-    return null;
-  }
+  return getSharedPgPool();
 }
 
 export function buildDemandPoolCorsHeaders(origin?: string | null): Record<string, string> {

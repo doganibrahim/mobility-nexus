@@ -1,6 +1,7 @@
 import fs from 'fs/promises';
 import fsSync from 'fs';
 import path from 'path';
+import { loadWebStateFromPg, saveWebStateToPg } from './pg-pool';
 import {
   SchoolCoordinationRecord,
   SchoolCoordinationStatusType,
@@ -31,6 +32,13 @@ const INITIAL_COORDINATION_RECORDS: SchoolCoordinationRecord[] = [];
 let memoryRecords: SchoolCoordinationRecord[] = [...INITIAL_COORDINATION_RECORDS];
 
 async function readRecordsFromFile(): Promise<SchoolCoordinationRecord[]> {
+  const pgState = await loadWebStateFromPg<SchoolCoordinationRecord[]>('coordination_status');
+  if (pgState.connected) {
+    if (pgState.found && Array.isArray(pgState.data)) {
+      memoryRecords = pgState.data;
+    }
+    return memoryRecords;
+  }
   try {
     const content = await fs.readFile(STATUS_FILE_PATH, 'utf-8');
     const data = JSON.parse(content);
@@ -44,6 +52,8 @@ async function readRecordsFromFile(): Promise<SchoolCoordinationRecord[]> {
 }
 
 async function writeRecordsToFile(data: SchoolCoordinationRecord[]): Promise<void> {
+  const savedPg = await saveWebStateToPg('coordination_status', data);
+  if (savedPg) return;
   try {
     await fs.mkdir(path.dirname(STATUS_FILE_PATH), { recursive: true });
     await fs.writeFile(STATUS_FILE_PATH, JSON.stringify(data, null, 2), 'utf-8');
@@ -110,7 +120,7 @@ export const CoordinationDb = {
           contactPhone: null,
           accreditationStatus: org.accreditationStatus,
           status: 'NEW_REGISTRATION',
-          assignedCoordinatorName: 'CAPPINNO Destek Ekibi',
+          assignedCoordinatorName: 'ErasmusMobility Destek Ekibi',
           lastContactedAt: null,
           inquiriesCount: realInquiriesCount,
           needAssessment: {
@@ -160,8 +170,8 @@ export const CoordinationDb = {
       id: activityId,
       schoolId: dto.schoolId,
       inquiryId: dto.inquiryId || null,
-      coordinatorId: 'coord-cappinno',
-      coordinatorName: 'CAPPINNO Destek Ekibi',
+      coordinatorId: 'coord-erasmusmobility',
+      coordinatorName: 'ErasmusMobility Destek Ekibi',
       activityType: dto.activityType || 'NOTE',
       title: dto.title,
       content: dto.content,
@@ -208,9 +218,9 @@ export const CoordinationDb = {
     } else {
       primaryActionTitle = 'KA122 Kısa Dönemli Öğrenici & Personel Hareketliliği Konsorsiyum Eşleşmesi';
       guidanceNotes = [
-        'Kurumun henüz akreditasyonu bulunmuyor; CAPPINNO VET Konsorsiyumu altına dahil edilerek ilk yıl risksiz hareketlilik yapması önerildi.',
+        'Kurumun henüz akreditasyonu bulunmuyor; ErasmusMobility VET Konsorsiyumu altına dahil edilerek ilk yıl risksiz hareketlilik yapması önerildi.',
         'Tekil KA122 başvurusu yapılacaksa okulun kurumsal ihtiyaç analizi (Section 2) için otomatik taslak hazırlandı.',
-        'Münferit başvuru yerine CAPPINNO ortak konsorsiyumuna dahil olarak 0 puan kaybetme riski sağlandı.',
+        'Münferit başvuru yerine ErasmusMobility ortak konsorsiyumuna dahil olarak 0 puan kaybetme riski sağlandı.',
       ];
     }
 
@@ -234,7 +244,7 @@ export const CoordinationDb = {
       guidanceNotes,
       recommendedHosts: matchedHosts,
       eligibleConsortia: [
-        'CAPPINNO Akıllı Üretim & VET Konsorsiyumu (2026)',
+        'ErasmusMobility Akıllı Üretim & VET Konsorsiyumu (2026)',
       ],
     };
   },

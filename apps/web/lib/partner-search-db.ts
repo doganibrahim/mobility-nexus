@@ -1,3 +1,4 @@
+import { getSharedPgPool } from './pg-pool';
 import fs from 'fs/promises';
 import path from 'path';
 import crypto from 'crypto';
@@ -156,37 +157,8 @@ export function setPartnerSearchDataFilePathForTest(customPath: string | null): 
   dataFilePath = customPath || path.join(process.cwd(), 'data', 'partner-search.json');
 }
 
-// Optional dynamic pg pool
-let pgPool: any = null;
-let pgChecked = false;
-
 async function getPgPool(): Promise<any> {
-  if (pgPool) return pgPool;
-  if (pgChecked) return null;
-  pgChecked = true;
-
-  const connectionString = process.env.DATABASE_URL;
-  if (!connectionString) return null;
-
-  try {
-    const pgPackage = 'pg';
-    // @ts-ignore
-    const { Pool } = await import(/* webpackIgnore: true */ pgPackage);
-    const isSsl =
-      process.env.DATABASE_SSL === 'true' ||
-      connectionString.includes('sslmode=require') ||
-      connectionString.includes('railway');
-
-    pgPool = new Pool({
-      connectionString,
-      ssl: isSsl ? { rejectUnauthorized: false } : undefined,
-      max: 5,
-      connectionTimeoutMillis: 3000,
-    });
-    return pgPool;
-  } catch {
-    return null;
-  }
+  return getSharedPgPool();
 }
 
 export function buildPartnerSearchCorsHeaders(origin?: string | null): Record<string, string> {
@@ -678,7 +650,7 @@ export function filterPartnerSearchListings(
 
 async function readStoreFromFile(): Promise<LocalPartnerSearchStore> {
   try {
-    const raw = await fs.readFile(dataFilePath, 'utf-8');
+    const raw = await fs.readFile(/*turbopackIgnore: true*/ dataFilePath, 'utf-8');
     const parsed = JSON.parse(raw);
     return {
       listings: Array.isArray(parsed?.listings) ? parsed.listings : [],

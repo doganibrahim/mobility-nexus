@@ -22,8 +22,9 @@
     "start": "pnpm --filter web start",
     "start:web": "pnpm --filter web start",
     "start:api": "pnpm --filter api start:prod",
-    "lint": "pnpm -r run lint --if-present",
-    "test": "pnpm -r run test --if-present"
+    "lint": "pnpm -r --if-present run lint",
+    "test": "pnpm -r --if-present run test",
+    "db:migrate": "node scripts/run-migrations.mjs"
   },
   "keywords": [
     "erasmus",
