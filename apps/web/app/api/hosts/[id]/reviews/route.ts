@@ -1,3 +1,4 @@
+import { requireAuthenticatedUser } from '@/lib/admin-auth';
 import { NextRequest, NextResponse } from 'next/server';
 import { ProviderReviewsDb } from '@/lib/provider-reviews-db';
 import { CreateHostReviewDto } from '@mobility-nexus/types';
@@ -8,6 +9,9 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const authCheck = await requireAuthenticatedUser();
+  if (authCheck.response) return authCheck.response;
+
   try {
     const { id } = await params;
     const body: CreateHostReviewDto = await request.json();
@@ -38,7 +42,8 @@ export async function POST(
       }
     } catch {}
 
-    // Fallback to local memory DB
+    // Fallback to PostgreSQL-backed local DB
+    await ProviderReviewsDb.hydrateFromPg();
     const newReview = ProviderReviewsDb.addReview(id, body);
     return NextResponse.json(newReview, { status: 201 });
   } catch (error: any) {

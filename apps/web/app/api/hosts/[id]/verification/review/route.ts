@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { OrganisationsDb } from '@/lib/organisations-db';
+import { requireAdminApiAccess } from '@/lib/admin-auth';
 
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await requireAdminApiAccess(request);
+  if (denied) return denied;
+
   try {
     const { id } = await params;
     const body = await request.json();

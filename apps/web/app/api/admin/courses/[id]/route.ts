@@ -1,3 +1,4 @@
+import { requireAdminApiAccess } from '@/lib/admin-auth';
 import { NextRequest, NextResponse } from 'next/server';
 import { MarketplaceDb } from '@/lib/marketplace-db';
 
@@ -6,6 +7,9 @@ interface RouteContext {
 }
 
 export async function PUT(request: NextRequest, context: RouteContext) {
+  const denied = await requireAdminApiAccess(request);
+  if (denied) return denied;
+
   try {
     const { id } = await context.params;
     const body = await request.json();
@@ -33,6 +37,9 @@ export async function PUT(request: NextRequest, context: RouteContext) {
 }
 
 export async function DELETE(request: NextRequest, context: RouteContext) {
+  const denied = await requireAdminApiAccess(request);
+  if (denied) return denied;
+
   try {
     const { id } = await context.params;
     const deleted = await MarketplaceDb.deleteCourse(id);

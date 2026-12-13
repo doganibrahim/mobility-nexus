@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { checkRateLimit, getClientIp } from '../../../lib/rate-limiter';
 
 export const runtime = 'nodejs';
 
@@ -67,6 +68,15 @@ CRITICAL RULES AND BEHAVIOR:
 
 export async function POST(req: NextRequest) {
   try {
+    const clientIp = getClientIp(req);
+    const rateCheck = checkRateLimit(`chat:${clientIp}`, 20, 60 * 1000);
+    if (!rateCheck.allowed) {
+      return NextResponse.json(
+        { error: 'Çok fazla istek gönderdiniz. Lütfen bir dakika sonra tekrar deneyiniz.' },
+        { status: 429 },
+      );
+    }
+
     const body = await req.json();
     const { messages, locale = 'tr' } = body as { messages: ChatMessage[]; locale?: 'tr' | 'en' };
 
@@ -88,7 +98,7 @@ export async function POST(req: NextRequest) {
     }
 
     const apiKey = process.env.GEMINI_API_KEY;
-    const project = process.env.VERTEX_AI_PROJECT || 'doc-to-meow';
+    const project = (process.env.VERTEX_AI_PROJECT || '').trim();
     const location = process.env.VERTEX_AI_LOCATION || 'us-central1';
     const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 
@@ -143,7 +153,7 @@ export async function POST(req: NextRequest) {
       };
 
       try {
-        if (isGoogleAiStudioKey) {
+        if (isGoogleAiStudioKey || !project) {
           // Direct Google AI Studio call
           aiReplyText = (await callGenerativeLanguage(model)) ||
             (await callGenerativeLanguage('gemini-2.0-flash')) ||

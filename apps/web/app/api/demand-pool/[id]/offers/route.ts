@@ -1,3 +1,4 @@
+import { requireAuthenticatedUser } from '@/lib/admin-auth';
 import { NextRequest, NextResponse } from 'next/server';
 import {
   buildDemandPoolCorsHeaders,
@@ -79,6 +80,9 @@ export async function POST(
   request: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
+  const authCheck = await requireAuthenticatedUser();
+  if (authCheck.response) return authCheck.response;
+
   const corsHeaders = buildDemandPoolCorsHeaders(request.headers.get('origin'));
   const ip = getClientIp(request);
   const rate = checkRateLimit(`demand-pool:offers:post:${ip}`, 25, 60_000);

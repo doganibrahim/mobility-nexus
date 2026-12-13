@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { QaDb } from '@/lib/qa-db';
+import { requireAdminApiAccess } from '@/lib/admin-auth';
 
 export async function GET(request: NextRequest) {
+  const denied = await requireAdminApiAccess(request);
+  if (denied) return denied;
+
   try {
     const snapshot = await QaDb.getCommercialSnapshot();
 

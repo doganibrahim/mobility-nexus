@@ -21,6 +21,16 @@ export interface ContactEmailPayload {
 const RESEND_API_URL = 'https://api.resend.com/emails';
 const DEFAULT_FROM = 'ErasmusMobility <info@erasmusmobility.com>';
 
+export function escapeHtml(raw: string | null | undefined): string {
+  if (!raw) return '';
+  return String(raw)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 /**
  * Hedef bildirim e-postası:
  * Ortam değişkeni CONTACT_NOTIFICATION_EMAIL tanımlıysa oraya gönderir,
@@ -99,7 +109,18 @@ export async function sendContactNotificationEmail(payload: ContactEmailPayload)
       })
     : new Date().toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' });
 
+  const safeTrackingId = escapeHtml(payload.trackingId);
+  const safeFullName = escapeHtml(payload.fullName);
+  const safeOrgName = escapeHtml(payload.orgName);
+  const safeOid = escapeHtml(payload.oid);
+  const safeEmail = escapeHtml(payload.email);
+  const safePhone = escapeHtml(payload.phone);
+  const safeSubject = escapeHtml(payload.subject || 'Genel Başvuru & Danışmanlık');
+  const safeMessage = escapeHtml(payload.message);
+  const safeClientIp = escapeHtml(payload.clientIp || 'Güvenli İstemci');
+
   const subject = `[İletişim Talebi] ${payload.orgName} - ${payload.subject || 'Genel Başvuru'} (Ref: #${payload.trackingId})`;
+  const safeTitle = escapeHtml(subject);
 
   const html = `
 <!DOCTYPE html>
@@ -107,7 +128,7 @@ export async function sendContactNotificationEmail(payload: ContactEmailPayload)
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${subject}</title>
+  <title>${safeTitle}</title>
 </head>
 <body style="margin: 0; padding: 0; background-color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; -webkit-font-smoothing: antialiased; color: #0f172a;">
   <div style="max-width: 600px; margin: 36px auto; padding: 0 16px;">
@@ -123,7 +144,7 @@ export async function sendContactNotificationEmail(payload: ContactEmailPayload)
           </td>
           <td align="right">
             <span style="font-size: 11px; font-weight: 600; color: #64748b; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;">
-              #${payload.trackingId}
+              #${safeTrackingId}
             </span>
           </td>
         </tr>
@@ -136,7 +157,7 @@ export async function sendContactNotificationEmail(payload: ContactEmailPayload)
       <!-- Card Header -->
       <div style="padding: 28px 32px 20px 32px; border-bottom: 1px solid #f1f5f9;">
         <h1 style="margin: 0 0 6px; font-size: 20px; font-weight: 700; color: #0f172a; letter-spacing: -0.02em;">
-          Yeni İletişim & Danışmanlık Talebi
+          Yeni İletişim &amp; Danışmanlık Talebi
         </h1>
         <p style="margin: 0; font-size: 13.5px; color: #64748b; line-height: 1.5;">
           Web sitesi iletişim formu üzerinden yeni bir kurum başvurusu alındı.
@@ -153,7 +174,7 @@ export async function sendContactNotificationEmail(payload: ContactEmailPayload)
               Gönderen
             </td>
             <td style="padding: 12px 16px; border-bottom: 1px solid #edf2f7; font-size: 13.5px; font-weight: 600; color: #0f172a;">
-              ${payload.fullName}
+              ${safeFullName}
             </td>
           </tr>
           <tr>
@@ -161,18 +182,18 @@ export async function sendContactNotificationEmail(payload: ContactEmailPayload)
               Kurum / Okul
             </td>
             <td style="padding: 12px 16px; border-bottom: 1px solid #edf2f7; font-size: 13.5px; font-weight: 600; color: #0f172a;">
-              ${payload.orgName}
+              ${safeOrgName}
             </td>
           </tr>
           ${
-            payload.oid
+            safeOid
               ? `
           <tr>
             <td style="padding: 12px 16px; border-bottom: 1px solid #edf2f7; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #64748b;">
               Erasmus OID
             </td>
             <td style="padding: 12px 16px; border-bottom: 1px solid #edf2f7; font-size: 13px; font-weight: 700; color: #1d4ed8; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;">
-              ${payload.oid}
+              ${safeOid}
             </td>
           </tr>`
               : ''
@@ -182,21 +203,21 @@ export async function sendContactNotificationEmail(payload: ContactEmailPayload)
               E-posta
             </td>
             <td style="padding: 12px 16px; border-bottom: 1px solid #edf2f7; font-size: 13.5px;">
-              <a href="mailto:${payload.email}" style="color: #2563eb; font-weight: 600; text-decoration: none;">
-                ${payload.email}
+              <a href="mailto:${encodeURIComponent(payload.email)}" style="color: #2563eb; font-weight: 600; text-decoration: none;">
+                ${safeEmail}
               </a>
             </td>
           </tr>
           ${
-            payload.phone
+            safePhone
               ? `
           <tr>
             <td style="padding: 12px 16px; border-bottom: 1px solid #edf2f7; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #64748b;">
               Telefon
             </td>
             <td style="padding: 12px 16px; border-bottom: 1px solid #edf2f7; font-size: 13.5px; color: #0f172a; font-weight: 500;">
-              <a href="tel:${payload.phone}" style="color: #0f172a; text-decoration: none;">
-                ${payload.phone}
+              <a href="tel:${encodeURIComponent(payload.phone || '')}" style="color: #0f172a; text-decoration: none;">
+                ${safePhone}
               </a>
             </td>
           </tr>`
@@ -207,7 +228,7 @@ export async function sendContactNotificationEmail(payload: ContactEmailPayload)
               Talep Konusu
             </td>
             <td style="padding: 12px 16px; border-bottom: 1px solid #edf2f7; font-size: 13.5px; font-weight: 600; color: #0f172a;">
-              ${payload.subject || 'Genel Başvuru & Danışmanlık'}
+              ${safeSubject}
             </td>
           </tr>
           <tr>
@@ -215,7 +236,7 @@ export async function sendContactNotificationEmail(payload: ContactEmailPayload)
               Kayıt Tarihi
             </td>
             <td style="padding: 12px 16px; font-size: 12.5px; color: #64748b;">
-              ${dateStr}
+              ${escapeHtml(dateStr)}
             </td>
           </tr>
         </table>
@@ -225,16 +246,16 @@ export async function sendContactNotificationEmail(payload: ContactEmailPayload)
           <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #475569; margin-bottom: 8px;">
             Mesaj
           </div>
-          <div style="background-color: #ffffff; border: 1px solid #e2e8f0; border-left: 3px solid #0f172a; border-radius: 6px; padding: 18px 20px; font-size: 14px; line-height: 1.65; color: #1e293b; white-space: pre-wrap;">${payload.message}</div>
+          <div style="background-color: #ffffff; border: 1px solid #e2e8f0; border-left: 3px solid #0f172a; border-radius: 6px; padding: 18px 20px; font-size: 14px; line-height: 1.65; color: #1e293b; white-space: pre-wrap;">${safeMessage}</div>
         </div>
 
         <!-- Call to Action -->
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
           <tr>
             <td align="center">
-              <a href="mailto:${payload.email}?subject=Re: ${encodeURIComponent(payload.subject || 'Erasmus İletişim Talebi')} (#${payload.trackingId})" 
+              <a href="mailto:${encodeURIComponent(payload.email)}?subject=Re: ${encodeURIComponent(payload.subject || 'Erasmus İletişim Talebi')} (${encodeURIComponent('#' + payload.trackingId)})" 
                  style="display: inline-block; background-color: #0f172a; color: #ffffff; font-weight: 600; font-size: 13px; text-decoration: none; padding: 12px 28px; border-radius: 8px; letter-spacing: 0.01em;">
-                Göndericiyi Yanıtla (${payload.email})
+                Göndericiyi Yanıtla (${safeEmail})
               </a>
               <div style="margin-top: 10px; font-size: 12px; color: #94a3b8;">
                 Doğrudan bu e-postaya "Yanıtla" (Reply) diyerek de göndericiye ulaşabilirsiniz.
@@ -247,7 +268,7 @@ export async function sendContactNotificationEmail(payload: ContactEmailPayload)
 
       <!-- Card Footer -->
       <div style="background-color: #f8fafc; border-top: 1px solid #f1f5f9; padding: 16px 32px; font-size: 11.5px; color: #64748b; line-height: 1.5; text-align: center;">
-        ErasmusMobility İletişim Masası • IP: ${payload.clientIp || 'Güvenli İstemci'} • Alan Adı: <span style="color: #0f172a; font-weight: 600;">erasmusmobility.com</span>
+        ErasmusMobility İletişim Masası • IP: ${safeClientIp} • Alan Adı: <span style="color: #0f172a; font-weight: 600;">erasmusmobility.com</span>
       </div>
 
     </div>

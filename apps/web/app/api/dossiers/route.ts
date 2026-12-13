@@ -1,3 +1,4 @@
+import { requireAuthenticatedUser } from '@/lib/admin-auth';
 import { NextRequest, NextResponse } from 'next/server';
 import { DossierDb } from '@/lib/dossier-db';
 

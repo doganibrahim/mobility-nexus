@@ -342,11 +342,9 @@ export const apiClient = {
   /**
    * Fetches the admin verification review queue.
    */
-  async getVerificationQueue(status?: string, userEmail?: string, adminKey?: string): Promise<any[]> {
+  async getVerificationQueue(status?: string, _userEmail?: string, adminKey?: string): Promise<any[]> {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    const secret = adminKey || process.env.NEXT_PUBLIC_ADMIN_SECRET_KEY;
-    if (secret) headers['x-admin-key'] = secret;
-    if (userEmail) headers['x-user-email'] = userEmail;
+    if (adminKey) headers['x-admin-key'] = adminKey;
 
     // 1. Try internal Next.js API route first
     try {
@@ -387,13 +385,11 @@ export const apiClient = {
   async reviewHostVerification(
     hostId: string,
     payload: { status: 'VERIFIED' | 'NEEDS_UPDATE' | 'REJECTED'; reviewerNotes?: string; criteriaChecklist?: Record<string, boolean> },
-    userEmail?: string,
+    _userEmail?: string,
     adminKey?: string,
   ): Promise<{ data: any; isFallback: boolean }> {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    const secret = adminKey || process.env.NEXT_PUBLIC_ADMIN_SECRET_KEY;
-    if (secret) headers['x-admin-key'] = secret;
-    if (userEmail) headers['x-user-email'] = userEmail;
+    if (adminKey) headers['x-admin-key'] = adminKey;
 
     let lastError = 'Doğrulama inceleme kararı kaydedilemedi';
 
@@ -577,18 +573,7 @@ export const apiClient = {
 
       const qs = query.toString() ? `?${query.toString()}` : '';
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      const defaultKey = 'super-secret-jwt-key-change-in-production-erasmusmobility-2026';
-      const secret =
-        params?.adminKey ||
-        process.env.NEXT_PUBLIC_ADMIN_SECRET_KEY ||
-        (typeof window !== 'undefined' ? localStorage.getItem('em_admin_secret_key') : null) ||
-        defaultKey;
-      if (secret) headers['x-admin-key'] = secret;
-      if (params?.userEmail) {
-        headers['x-user-email'] = params.userEmail;
-      } else if (typeof window !== 'undefined' && localStorage.getItem('em_user_email')) {
-        headers['x-user-email'] = localStorage.getItem('em_user_email')!;
-      }
+      if (params?.adminKey) headers['x-admin-key'] = params.adminKey;
 
       const response = await fetch(`/api/inquiries${qs}`, {
         method: 'GET',

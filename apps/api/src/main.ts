@@ -18,13 +18,39 @@ async function bootstrap() {
   // Security Headers
   app.use(
     helmet({
-      contentSecurityPolicy: false, // Swagger support in dev
+      contentSecurityPolicy: process.env.NODE_ENV === 'production' ? undefined : false,
     }),
   );
 
-  // CORS
+  // CORS (strict allowlist in production; localhost allowed in development)
+  const allowedOrigins = (
+    process.env.ALLOWED_ORIGINS ||
+    'https://www.erasmusmobility.com,https://erasmusmobility.com'
+  )
+    .split(',')
+    .map((o) => o.trim().replace(/\/$/, ''))
+    .filter(Boolean);
+
+  if (process.env.FRONTEND_URL) {
+    allowedOrigins.push(process.env.FRONTEND_URL.trim().replace(/\/$/, ''));
+  }
+
   app.enableCors({
-    origin: true,
+    origin: (origin, callback) => {
+      // Allow server-to-server / curl / healthcheck requests without Origin header
+      if (!origin) return callback(null, true);
+      const normalized = origin.replace(/\/$/, '');
+      if (allowedOrigins.includes(normalized)) {
+        return callback(null, true);
+      }
+      if (
+        process.env.NODE_ENV !== 'production' &&
+        (normalized.startsWith('http://localhost:') || normalized.startsWith('http://127.0.0.1:'))
+      ) {
+        return callback(null, true);
+      }
+      return callback(new Error(`CORS origin not allowed: ${origin}`), false);
+    },
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
     credentials: true,
   });
@@ -47,29 +73,36 @@ async function bootstrap() {
   // Global Exception Filter
   app.useGlobalFilters(new AllExceptionsFilter());
 
-  // OpenAPI / Swagger Documentation
-  const config = new DocumentBuilder()
-    .setTitle('ErasmusMobility API')
-    .setDescription(
-      'Erasmus Mobility Management as a Service (EMaaS) REST API (/api/v1). Multi-tenant, OIDC/OAuth2 & RBAC enabled.',
-    )
-    .setVersion('1.0.0 (Phase 1)')
-    .addTag('Health & Diagnostics')
-    .addTag('Organisations (Tenants)')
-    .addTag('Members & Invitations')
-    .addBearerAuth()
-    .build();
+  // OpenAPI / Swagger Documentation (disabled in production unless explicitly opted in)
+  const enableSwagger =
+    process.env.NODE_ENV !== 'production' || process.env.ENABLE_SWAGGER === 'true';
 
-  const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('api/docs', app, document, {
-    customSiteTitle: 'CAPPINNO Mobility Nexus API Docs',
-  });
+  if (enableSwagger) {
+    const config = new DocumentBuilder()
+      .setTitle('ErasmusMobility API')
+      .setDescription(
+        'Erasmus Mobility Management as a Service (EMaaS) REST API (/api/v1). Multi-tenant, OIDC/OAuth2 & RBAC enabled.',
+      )
+      .setVersion('1.0.0')
+      .addTag('Health & Diagnostics')
+      .addTag('Organisations (Tenants)')
+      .addTag('Members & Invitations')
+      .addBearerAuth()
+      .build();
+
+    const document = SwaggerModule.createDocument(app, config);
+    SwaggerModule.setup('api/docs', app, document, {
+      customSiteTitle: 'ErasmusMobility API Docs',
+    });
+  }
 
   const port = process.env.PORT || 3001;
   await app.listen(port, '0.0.0.0');
 
-  logger.log(`🚀 CAPPINNO Mobility Nexus API is running on: http://localhost:${port}/api/v1`);
-  logger.log(`📚 Swagger Documentation is available at: http://localhost:${port}/api/docs`);
+  logger.log(`🚀 ErasmusMobility API is running on: http://localhost:${port}/api/v1`);
+  if (enableSwagger) {
+    logger.log(`📚 Swagger Documentation is available at: http://localhost:${port}/api/docs`);
+  }
 }
 
 bootstrap();

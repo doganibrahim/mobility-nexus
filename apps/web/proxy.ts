@@ -1,27 +1,29 @@
 import { clerkMiddleware } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
 
-const ADMIN_SECRET_KEY =
+const ADMIN_SECRET_KEY = (
   process.env.ADMIN_SECRET_KEY ||
   process.env.JWT_SECRET ||
-  'super-secret-jwt-key-change-in-production-erasmusmobility-2026';
+  ''
+).trim();
 
 const ADMIN_EMAILS = (
   process.env.ADMIN_EMAILS ||
-  'ibrahimdogan.js@gmail.com'
+  'info@erasmusmobility.com'
 )
   .toLowerCase()
   .split(',')
-  .map((e) => e.trim());
+  .map((e) => e.trim())
+  .filter(Boolean);
 
 export default clerkMiddleware(async (auth, request) => {
   const { pathname } = request.nextUrl;
 
   // 1. API Admin Protection (/api/admin/*)
+  // Note: Route handlers ALSO enforce verifyAdminAccess() via Clerk currentUser() for defense-in-depth.
   if (pathname.startsWith('/api/admin')) {
-    // Check API secret key header for service-to-service or internal operations
     const adminKey = request.headers.get('x-admin-key');
-    if (adminKey && adminKey.trim() === ADMIN_SECRET_KEY.trim()) {
+    if (ADMIN_SECRET_KEY.length >= 16 && adminKey && adminKey.trim() === ADMIN_SECRET_KEY) {
       return NextResponse.next();
     }
 
@@ -44,12 +46,15 @@ export default clerkMiddleware(async (auth, request) => {
       ''
     ).toLowerCase().trim();
 
-    // If role is explicitly standard user and email not in ADMIN_EMAILS, reject
-    if (
-      role &&
-      !['SUPER_ADMIN', 'PLATFORM_ADMIN', 'ADMIN', 'admin'].includes(role) &&
-      (!email || !ADMIN_EMAILS.includes(email))
-    ) {
+    const isAdminRole =
+      typeof role === 'string' &&
+      ['SUPER_ADMIN', 'PLATFORM_ADMIN', 'ADMIN', 'admin'].includes(role);
+    const isAdminEmail = Boolean(email && ADMIN_EMAILS.includes(email));
+
+    // If claims carry role or email and neither grants admin, reject immediately at edge.
+    // When claims omit both (default Clerk JWT without custom template), allow through so the
+    // server route's verifyAdminAccess() validates verified primaryEmail via Clerk currentUser().
+    if ((role || email) && !isAdminRole && !isAdminEmail) {
       return NextResponse.json(
         { success: false, error: 'Forbidden: Admin privileges required.' },
         { status: 403 }
@@ -60,6 +65,7 @@ export default clerkMiddleware(async (auth, request) => {
   }
 
   // 2. Explicit resource-based protection: protect authenticated private panels
+  // Admin UI routes additionally verify admin privileges server-side in app/admin/layout.tsx.
   const isProtectedArea =
     pathname.startsWith('/admin') ||
     pathname.startsWith('/profile');

@@ -1,3 +1,4 @@
+import { requireAdminApiAccess } from '@/lib/admin-auth';
 import { NextRequest, NextResponse } from 'next/server';
 import { CoordinationDb } from '@/lib/coordination-db';
 import { AddCoordinationNoteDto } from '@mobility-nexus/types';
@@ -7,6 +8,9 @@ interface RouteContext {
 }
 
 export async function POST(request: NextRequest, context: RouteContext) {
+  const denied = await requireAdminApiAccess(request);
+  if (denied) return denied;
+
   try {
     const { id } = await context.params;
     const body = await request.json();

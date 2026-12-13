@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { OrganisationsDb } from '@/lib/organisations-db';
+import { requireAdminApiAccess } from '@/lib/admin-auth';
 
 export async function GET(request: NextRequest) {
+  const denied = await requireAdminApiAccess(request);
+  if (denied) return denied;
+
   try {
     const { searchParams } = new URL(request.url);
     const status = searchParams.get('status');

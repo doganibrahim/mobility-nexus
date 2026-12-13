@@ -1,8 +1,12 @@
+import { requireAdminApiAccess } from '@/lib/admin-auth';
 import { NextRequest, NextResponse } from 'next/server';
 import { LibraryDb } from '@/lib/library-db';
 import { CreateLibraryCategoryDto } from '@mobility-nexus/types';
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const denied = await requireAdminApiAccess(request);
+  if (denied) return denied;
+
   try {
     const categories = await LibraryDb.getAllCategories();
     return NextResponse.json({
@@ -20,6 +24,9 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const denied = await requireAdminApiAccess(request);
+  if (denied) return denied;
+
   try {
     const body = (await request.json()) as CreateLibraryCategoryDto;
 

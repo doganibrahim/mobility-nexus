@@ -1,3 +1,4 @@
+import { requireAdminApiAccess } from '@/lib/admin-auth';
 import { NextRequest, NextResponse } from 'next/server';
 import { CoordinationDb } from '@/lib/coordination-db';
 
@@ -6,6 +7,9 @@ interface RouteContext {
 }
 
 export async function GET(request: NextRequest, context: RouteContext) {
+  const denied = await requireAdminApiAccess(request);
+  if (denied) return denied;
+
   try {
     const { id } = await context.params;
     const guidance = await CoordinationDb.getGuidanceRecommendation(id);

@@ -1,3 +1,4 @@
+import { requireAuthenticatedUser } from '@/lib/admin-auth';
 import { NextRequest, NextResponse } from 'next/server';
 import {
   buildPartnerSearchCorsHeaders,
@@ -71,6 +72,9 @@ export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
+  const authCheck = await requireAuthenticatedUser();
+  if (authCheck.response) return authCheck.response;
+
   const corsHeaders = buildPartnerSearchCorsHeaders(request.headers.get('origin'));
   const ip = getClientIp(request);
   const rate = checkRateLimit(`partner-search:id:patch:${ip}`, 30, 60_000);

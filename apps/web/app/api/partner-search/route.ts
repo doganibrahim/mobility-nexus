@@ -1,3 +1,4 @@
+import { requireAuthenticatedUser } from '@/lib/admin-auth';
 import { NextRequest, NextResponse } from 'next/server';
 import {
   buildPartnerSearchCorsHeaders,
@@ -82,6 +83,9 @@ export async function GET(request: NextRequest) {
  * Creates a sanitized and validated Erasmus+ Partner Search listing.
  */
 export async function POST(request: NextRequest) {
+  const authCheck = await requireAuthenticatedUser();
+  if (authCheck.response) return authCheck.response;
+
   const corsHeaders = buildPartnerSearchCorsHeaders(request.headers.get('origin'));
   const ip = getClientIp(request);
   const rate = checkRateLimit(`partner-search:post:${ip}`, 30, 60_000);

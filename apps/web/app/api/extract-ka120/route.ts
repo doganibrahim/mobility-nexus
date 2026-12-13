@@ -1,10 +1,27 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAuthenticatedUser } from '../../../lib/admin-auth';
+import { checkRateLimit, getClientIp } from '../../../lib/rate-limiter';
 import { Ka120ExtractedData } from '../../../lib/application-draft-schema';
 
 export const runtime = 'nodejs';
 
 export async function POST(req: NextRequest) {
   try {
+    const authCheck = await requireAuthenticatedUser();
+    if (authCheck.response) {
+      return NextResponse.json(
+        { success: false, error: 'PDF belgesi analiz etmek için lütfen hesabınıza giriş yapınız.' },
+        { status: 401 },
+      );
+    }
+    const rateCheck = checkRateLimit(`extract-ka120:${authCheck.userId}:${getClientIp(req)}`, 6, 5 * 60 * 1000);
+    if (!rateCheck.allowed) {
+      return NextResponse.json(
+        { success: false, error: 'Kısa sürede çok fazla belge analizi isteği gönderdiniz. Lütfen birkaç dakika sonra tekrar deneyiniz.' },
+        { status: 429 },
+      );
+    }
+
     const body = await req.json();
     const { base64Pdf, fileName } = body as {
       base64Pdf?: string;
@@ -36,7 +53,7 @@ export async function POST(req: NextRequest) {
     }
 
     const apiKey = process.env.GEMINI_API_KEY;
-    const project = process.env.VERTEX_AI_PROJECT || 'doc-to-meow';
+    const project = (process.env.VERTEX_AI_PROJECT || '').trim();
     const location = process.env.VERTEX_AI_LOCATION || 'us-central1';
     const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 
@@ -168,7 +185,7 @@ Respond strictly with valid JSON conforming to this structure:
 
     let aiResponse: Response;
 
-    if (isGoogleAiStudioKey) {
+    if (isGoogleAiStudioKey || !project) {
       // Direct Google AI Studio call
       const aiStudioUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
       aiResponse = await fetch(aiStudioUrl, {

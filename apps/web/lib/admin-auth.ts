@@ -1,18 +1,31 @@
+import crypto from 'crypto';
+import { NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
 import { recordAuditEvent } from './audit-logger';
 
-const ADMIN_EMAILS = (
-  process.env.ADMIN_EMAILS ||
-  'ibrahimdogan.js@gmail.com'
-)
-  .toLowerCase()
-  .split(',')
-  .map((e) => e.trim());
+export function getAdminEmails(): string[] {
+  return (process.env.ADMIN_EMAILS || 'info@erasmusmobility.com')
+    .toLowerCase()
+    .split(',')
+    .map((e) => e.trim())
+    .filter(Boolean);
+}
 
-const ADMIN_SECRET_KEY =
-  process.env.ADMIN_SECRET_KEY ||
-  process.env.JWT_SECRET ||
-  'super-secret-jwt-key-change-in-production-erasmusmobility-2026';
+function getConfiguredAdminSecret(): string {
+  return (process.env.ADMIN_SECRET_KEY || process.env.JWT_SECRET || '').trim();
+}
+
+export function isValidAdminSecretHeader(headerValue: string | null | undefined): boolean {
+  const configured = getConfiguredAdminSecret();
+  if (!configured || configured.length < 16 || !headerValue) {
+    return false;
+  }
+  const provided = headerValue.trim();
+  const a = Buffer.from(provided, 'utf8');
+  const b = Buffer.from(configured, 'utf8');
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
 
 export interface AdminAuthResult {
   authorized: boolean;
@@ -25,15 +38,15 @@ export interface AdminAuthResult {
 /**
  * Server-side helper to verify that the calling client has Platform Admin privileges.
  * Supports:
- * 1. x-admin-key header (automated tasks / internal service calls)
+ * 1. x-admin-key header (only when ADMIN_SECRET_KEY or JWT_SECRET is explicitly configured)
  * 2. Clerk JWT role metadata ('ADMIN', 'PLATFORM_ADMIN', 'SUPER_ADMIN')
- * 3. Clerk verified email check against ADMIN_EMAILS
+ * 3. Clerk verified primary email check against ADMIN_EMAILS (defaults to info@erasmusmobility.com)
  */
 export async function verifyAdminAccess(request?: Request): Promise<AdminAuthResult> {
-  // 1. Check API secret key header
+  // 1. Check API secret key header (constant-time comparison, no hardcoded fallback)
   if (request) {
     const adminKey = request.headers.get('x-admin-key');
-    if (adminKey && adminKey.trim() === ADMIN_SECRET_KEY.trim()) {
+    if (isValidAdminSecretHeader(adminKey)) {
       return { authorized: true, status: 200 };
     }
   }
@@ -73,11 +86,12 @@ export async function verifyAdminAccess(request?: Request): Promise<AdminAuthRes
     return { authorized: true, status: 200, userId: session.userId };
   }
 
-  // 4. Check verified user email
+  // 4. Check verified user email via Clerk API
   try {
+    const adminEmails = getAdminEmails();
     const user = await currentUser();
     const userEmail = user?.primaryEmailAddress?.emailAddress?.toLowerCase().trim();
-    if (userEmail && ADMIN_EMAILS.includes(userEmail)) {
+    if (userEmail && adminEmails.includes(userEmail)) {
       recordAuditEvent('ADMIN_ACCESS_GRANTED', {
         actorUserId: session.userId,
         actorEmail: userEmail,
@@ -102,4 +116,38 @@ export async function verifyAdminAccess(request?: Request): Promise<AdminAuthRes
     error: 'Forbidden: Platform administrator privileges required.',
     userId: session.userId,
   };
+}
+
+/**
+ * Convenience guard for Next.js API Route handlers.
+ * Returns a 401/403 NextResponse if unauthorized, or null if access is granted.
+ */
+export async function requireAdminApiAccess(request: Request): Promise<NextResponse | null> {
+  const result = await verifyAdminAccess(request);
+  if (!result.authorized) {
+    return NextResponse.json(
+      { success: false, error: result.error || 'Forbidden: Admin access required.' },
+      { status: result.status },
+    );
+  }
+  return null;
+}
+
+/**
+ * Convenience guard for authenticated (non-admin) mutating API routes.
+ * Returns either { userId } or a 401 NextResponse.
+ */
+export async function requireAuthenticatedUser(): Promise<
+  { userId: string; response?: undefined } | { userId?: undefined; response: NextResponse }
+> {
+  const session = await auth();
+  if (!session || !session.userId) {
+    return {
+      response: NextResponse.json(
+        { success: false, error: 'Unauthorized: Please sign in to perform this action.' },
+        { status: 401 },
+      ),
+    };
+  }
+  return { userId: session.userId };
 }

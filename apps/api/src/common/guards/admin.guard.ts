@@ -5,6 +5,7 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import * as crypto from 'crypto';
 
 @Injectable()
 export class AdminGuard implements CanActivate {
@@ -13,25 +14,31 @@ export class AdminGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     const request = context.switchToHttp().getRequest();
     const adminKeyHeader = request.headers['x-admin-key'];
-    const userEmailHeader = request.headers['x-user-email'];
     const user = request.user;
 
-    const configuredSecret =
+    const configuredSecret = (
       this.config.get<string>('ADMIN_SECRET_KEY') ||
       this.config.get<string>('JWT_SECRET') ||
-      'super-secret-jwt-key-change-in-production-erasmusmobility-2026';
+      ''
+    ).trim();
 
     const configuredEmails = (
       this.config.get<string>('ADMIN_EMAILS') ||
-      'ibrahimdogan.js@gmail.com'
+      'info@erasmusmobility.com'
     )
       .toLowerCase()
       .split(',')
-      .map((e) => e.trim());
+      .map((e) => e.trim())
+      .filter(Boolean);
 
-    // 1. Check secret key header
-    if (adminKeyHeader && String(adminKeyHeader).trim() === configuredSecret.trim()) {
-      return true;
+    // 1. Check secret key header (constant-time, requires explicitly configured secret >= 16 chars)
+    if (configuredSecret.length >= 16 && adminKeyHeader) {
+      const provided = String(adminKeyHeader).trim();
+      const a = Buffer.from(provided, 'utf8');
+      const b = Buffer.from(configuredSecret, 'utf8');
+      if (a.length === b.length && crypto.timingSafeEqual(a, b)) {
+        return true;
+      }
     }
 
     // 2. Check user role if authenticated via JWT or session

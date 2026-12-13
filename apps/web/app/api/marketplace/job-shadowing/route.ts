@@ -1,3 +1,4 @@
+import { requireAuthenticatedUser } from '@/lib/admin-auth';
 import { NextRequest, NextResponse } from 'next/server';
 import { MarketplaceDb } from '@/lib/marketplace-db';
 
@@ -19,6 +20,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const authCheck = await requireAuthenticatedUser();
+  if (authCheck.response) return authCheck.response;
+
   try {
     const body = await request.json();
 

@@ -1,7 +1,11 @@
+import { requireAdminApiAccess } from '@/lib/admin-auth';
 import { NextRequest, NextResponse } from 'next/server';
 import { LibraryDb, CreateLibraryDocumentDto } from '@/lib/library-db';
 
 export async function GET(request: NextRequest) {
+  const denied = await requireAdminApiAccess(request);
+  if (denied) return denied;
+
   try {
     const { searchParams } = new URL(request.url);
     const category = searchParams.get('category') || undefined;
@@ -23,6 +27,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const denied = await requireAdminApiAccess(request);
+  if (denied) return denied;
+
   try {
     const body = (await request.json()) as CreateLibraryDocumentDto;
 

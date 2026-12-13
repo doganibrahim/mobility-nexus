@@ -1,3 +1,4 @@
+import { requireAuthenticatedUser } from '@/lib/admin-auth';
 import { NextRequest, NextResponse } from 'next/server';
 import { InquiriesDb } from '../../../../lib/inquiries-db';
 
@@ -12,6 +13,9 @@ interface RouteContext {
  * Updates inquiry status (PENDING, ACCEPTED, REVISED, DECLINED) and hostReplyNote
  */
 export async function PATCH(request: NextRequest, context: RouteContext) {
+  const authCheck = await requireAuthenticatedUser();
+  if (authCheck.response) return authCheck.response;
+
   try {
     const { id } = await context.params;
     if (!id) {
@@ -60,6 +64,9 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
  * DELETE /api/inquiries/[id]
  */
 export async function DELETE(request: NextRequest, context: RouteContext) {
+  const authCheck = await requireAuthenticatedUser();
+  if (authCheck.response) return authCheck.response;
+
   try {
     const { id } = await context.params;
     if (!id) {

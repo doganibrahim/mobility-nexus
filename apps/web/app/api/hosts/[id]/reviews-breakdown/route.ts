@@ -27,7 +27,8 @@ export async function GET(
       }
     } catch {}
 
-    // Fallback to local memory DB
+    // Fallback to PostgreSQL-backed local DB
+    await ProviderReviewsDb.hydrateFromPg();
     const breakdown = ProviderReviewsDb.getReviewsBreakdown(id);
     return NextResponse.json(breakdown);
   } catch (error: any) {

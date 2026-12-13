@@ -16,33 +16,8 @@ export async function GET(request: NextRequest) {
     const hostId = searchParams.get('hostId');
     const schoolOid = searchParams.get('schoolOid');
     const schoolName = searchParams.get('schoolName');
-    const adminKey = request.headers.get('x-admin-key');
-    const userEmail = request.headers.get('x-user-email');
-    const validSecret =
-      process.env.ADMIN_SECRET_KEY ||
-      process.env.JWT_SECRET ||
-      'super-secret-jwt-key-change-in-production-erasmusmobility-2026';
-    const adminEmails = (
-      process.env.ADMIN_EMAILS ||
-      process.env.NEXT_PUBLIC_ADMIN_EMAILS ||
-      'ibrahimdogan.js@gmail.com'
-    )
-      .toLowerCase()
-      .split(',')
-      .map((e) => e.trim());
-
-    let isAdmin = Boolean(adminKey && adminKey.trim() === validSecret.trim());
-    if (!isAdmin && userEmail && adminEmails.includes(userEmail.toLowerCase().trim())) {
-      isAdmin = true;
-    }
-    if (!isAdmin) {
-      try {
-        const adminCheck = await verifyAdminAccess(request);
-        if (adminCheck.authorized) {
-          isAdmin = true;
-        }
-      } catch {}
-    }
+    const adminCheck = await verifyAdminAccess(request);
+    const isAdmin = adminCheck.authorized;
 
     // IDOR & Data Isolation: Prevent unauthenticated mass exfiltration of all institutional records
     if (!hostId && !schoolOid && !schoolName && !isAdmin) {

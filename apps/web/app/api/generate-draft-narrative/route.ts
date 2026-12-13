@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAuthenticatedUser } from '../../../lib/admin-auth';
+import { checkRateLimit, getClientIp } from '../../../lib/rate-limiter';
 import {
   ApplicationDraftState,
   GeneratedQuestionAnswer,
@@ -13,6 +15,21 @@ export const runtime = 'nodejs';
 
 export async function POST(req: NextRequest) {
   try {
+    const authCheck = await requireAuthenticatedUser();
+    if (authCheck.response) {
+      return NextResponse.json(
+        { error: 'Yapay zeka ile başvuru anlatısı üretmek için lütfen hesabınıza giriş yapınız.' },
+        { status: 401 },
+      );
+    }
+    const rateCheck = checkRateLimit(`draft-ai:${authCheck.userId}:${getClientIp(req)}`, 12, 5 * 60 * 1000);
+    if (!rateCheck.allowed) {
+      return NextResponse.json(
+        { error: 'Kısa sürede çok fazla yapay zeka isteği gönderdiniz. Lütfen birkaç dakika bekleyip tekrar deneyiniz.' },
+        { status: 429 },
+      );
+    }
+
     const body = await req.json();
     const { draft, schoolProfile, questionId, outputLanguage } = body as {
       draft: ApplicationDraftState;
@@ -29,7 +46,7 @@ export async function POST(req: NextRequest) {
     }
 
     const apiKey = process.env.GEMINI_API_KEY;
-    const project = process.env.VERTEX_AI_PROJECT || 'doc-to-meow';
+    const project = (process.env.VERTEX_AI_PROJECT || '').trim();
     const location = process.env.VERTEX_AI_LOCATION || 'us-central1';
     const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 
@@ -155,7 +172,7 @@ export async function POST(req: NextRequest) {
 
       let aiResponse: Response;
 
-      if (isGoogleAiStudioKey) {
+      if (isGoogleAiStudioKey || !project) {
         // Direct Google AI Studio call
         const aiStudioUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
         aiResponse = await fetch(aiStudioUrl, {

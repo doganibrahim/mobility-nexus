@@ -1,8 +1,12 @@
+import { requireAdminApiAccess } from '@/lib/admin-auth';
 import { NextRequest, NextResponse } from 'next/server';
 import { MarketplaceDb } from '@/lib/marketplace-db';
 import { AdminCreateCourseWithSessionsDto } from '@mobility-nexus/types';
 
 export async function GET(request: NextRequest) {
+  const denied = await requireAdminApiAccess(request);
+  if (denied) return denied;
+
   try {
     const { searchParams } = new URL(request.url);
     const country = searchParams.get('country') || undefined;
@@ -30,6 +34,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const denied = await requireAdminApiAccess(request);
+  if (denied) return denied;
+
   try {
     const body = (await request.json()) as AdminCreateCourseWithSessionsDto;
 
@@ -44,7 +51,7 @@ export async function POST(request: NextRequest) {
     }
 
     const hostId = body.hostId || 'platform-admin';
-    const hostName = body.hostName || 'CAPPINNO European Mobility Consortium';
+    const hostName = body.hostName || 'ErasmusMobility Platform';
 
     const course = await MarketplaceDb.createCourseWithSessions({
       ...body,

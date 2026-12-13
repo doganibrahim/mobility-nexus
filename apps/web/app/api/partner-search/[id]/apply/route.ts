@@ -1,3 +1,4 @@
+import { requireAuthenticatedUser } from '@/lib/admin-auth';
 import { NextRequest, NextResponse } from 'next/server';
 import type { PartnerSearchApplicationStatus } from '@mobility-nexus/types';
 import {
@@ -87,6 +88,9 @@ export async function POST(
   request: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
+  const authCheck = await requireAuthenticatedUser();
+  if (authCheck.response) return authCheck.response;
+
   const corsHeaders = buildPartnerSearchCorsHeaders(request.headers.get('origin'));
   const ip = getClientIp(request);
   const rate = checkRateLimit(`partner-search:apply:post:${ip}`, 20, 60_000);
@@ -164,6 +168,9 @@ export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
+  const authCheck = await requireAuthenticatedUser();
+  if (authCheck.response) return authCheck.response;
+
   const corsHeaders = buildPartnerSearchCorsHeaders(request.headers.get('origin'));
   const ip = getClientIp(request);
   const rate = checkRateLimit(`partner-search:apply:patch:${ip}`, 30, 60_000);

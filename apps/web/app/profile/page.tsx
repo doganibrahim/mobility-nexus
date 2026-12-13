@@ -240,9 +240,9 @@ export default function ProfilePage() {
         name: currentOrg.name,
         organisationType: hostType,
         countryCode: currentOrg.countryCode || 'TR',
-        city: currentOrg.city || 'İstanbul',
-        registeredAddress: `${currentOrg.city || ''}, ${currentOrg.countryCode || 'TR'}`,
-        yearEstablished: 2015,
+        city: currentOrg.city || '',
+        registeredAddress: [currentOrg.city, currentOrg.countryCode || 'TR'].filter(Boolean).join(', '),
+        yearEstablished: new Date().getFullYear(),
         oid: currentOrg.oid || '',
         websiteUrl: '',
         generalEmail: hostContactEmail || userEmail || '',
@@ -292,7 +292,7 @@ export default function ProfilePage() {
   // Platform Admin verification check
   const adminEmails = (
     process.env.NEXT_PUBLIC_ADMIN_EMAILS ||
-    'ibrahimdogan.js@gmail.com'
+    'info@erasmusmobility.com'
   )
     .toLowerCase()
     .split(',')

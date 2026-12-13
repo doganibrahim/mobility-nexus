@@ -57,7 +57,7 @@ export default function OnboardingPage() {
   // Platform Admin verification check
   const adminEmails = (
     process.env.NEXT_PUBLIC_ADMIN_EMAILS ||
-    'ibrahimdogan.js@gmail.com'
+    'info@erasmusmobility.com'
   )
     .toLowerCase()
     .split(',')

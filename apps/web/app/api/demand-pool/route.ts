@@ -1,3 +1,4 @@
+import { requireAuthenticatedUser } from '@/lib/admin-auth';
 import { NextRequest, NextResponse } from 'next/server';
 import {
   buildDemandPoolCorsHeaders,
@@ -81,6 +82,9 @@ export async function GET(request: NextRequest) {
  * Creates an OPEN demand pool request preserving the full filter_snapshot and returning a tracking code.
  */
 export async function POST(request: NextRequest) {
+  const authCheck = await requireAuthenticatedUser();
+  if (authCheck.response) return authCheck.response;
+
   const corsHeaders = buildDemandPoolCorsHeaders(request.headers.get('origin'));
   const ip = getClientIp(request);
   const rate = checkRateLimit(`demand-pool:post:${ip}`, 30, 60_000);

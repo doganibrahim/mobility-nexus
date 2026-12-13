@@ -1,3 +1,4 @@
+import { requireAuthenticatedUser } from '@/lib/admin-auth';
 import { NextRequest, NextResponse } from 'next/server';
 import {
   buildKa131CorsHeaders,
@@ -68,6 +69,9 @@ export async function GET(request: NextRequest) {
  * Publishes a host enterprise's KA131-HED university traineeship offer.
  */
 export async function POST(request: NextRequest) {
+  const authCheck = await requireAuthenticatedUser();
+  if (authCheck.response) return authCheck.response;
+
   const corsHeaders = buildKa131CorsHeaders(request.headers.get('origin'));
   const ip = getClientIp(request);
   const rate = checkRateLimit(`ka131-traineeships:post:${ip}`, 25, 60_000);
