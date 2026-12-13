@@ -653,7 +653,7 @@ export function LearningAgreementExportModal({
             </div>
 
             <div className="text-[10px] text-slate-400 text-center border-t border-slate-200 pt-3">
-              Generated via CAPPINNO Mobility Nexus • Official European Commission Learning Agreement Template
+              Generated via ErasmusMobility • Official European Commission Learning Agreement Template
             </div>
           </div>
         )}

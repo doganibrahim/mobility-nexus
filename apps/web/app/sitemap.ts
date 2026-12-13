@@ -8,7 +8,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const publicRoutes = [
     { path: '', changeFrequency: 'daily', priority: 1.0 },
     { path: '/platform', changeFrequency: 'weekly', priority: 0.9 },
+    { path: '/directory', changeFrequency: 'daily', priority: 0.9 },
     { path: '/marketplace', changeFrequency: 'daily', priority: 0.9 },
+    { path: '/partner-search', changeFrequency: 'daily', priority: 0.85 },
+    { path: '/demand-pool', changeFrequency: 'daily', priority: 0.85 },
     { path: '/guide', changeFrequency: 'weekly', priority: 0.8 },
     { path: '/library', changeFrequency: 'weekly', priority: 0.8 },
     ...INFORMATIONAL_PROGRAMME_SLUGS.map((slug) => ({

@@ -78,8 +78,8 @@ export function ProductionHardeningChecklist({
             </h3>
             <p className="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
               {locale === 'tr'
-                ? 'CAPPINNO Mobility Nexus platformu canlıya alındıktan sonra 30 gün boyunca operasyonel hata giderme, güvenlik güncellemeleri ve teknik destek 100% ücretsiz olarak garanti altındadır.'
-                : 'Following production deployment, CAPPINNO guarantees 30 days of complimentary maintenance, proactive bug resolution, and SLA adherence.'}
+                ? 'ErasmusMobility platformu canlıya alındıktan sonra 30 gün boyunca operasyonel hata giderme, güvenlik güncellemeleri ve teknik destek 100% ücretsiz olarak garanti altındadır.'
+                : 'Following production deployment, ErasmusMobility guarantees 30 days of complimentary maintenance, proactive bug resolution, and SLA adherence.'}
             </p>
           </div>
 

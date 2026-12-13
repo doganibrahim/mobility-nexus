@@ -616,7 +616,7 @@ export default function MatchingCriteriaExplainer() {
               {/* 7 Criteria Evaluation Table */}
               <div className="border border-slate-200 rounded-xl bg-white overflow-hidden shadow-2xs">
                 <div className="px-4 py-3 bg-slate-100/80 border-b border-slate-200 font-bold text-xs text-slate-800 flex items-center justify-between">
-                  <span>{locale === 'en' ? '7 Criteria Comparison Matrix (Request vs Offer)' : '7 Kriter Karşılaştırma Matrisi (Talep vs İmkân)'}</span>
+                  <span>{locale === 'en' ? '7 Criteria Comparison Matrix (Request vs Offer)' : '7 Kriter Karşılaştırma Matrisi (Talep vs İmkan)'}</span>
                   <span className="text-[10px] text-slate-500 font-normal">
                     {locale === 'en' ? 'Weighted Score Contribution' : 'Ağırlıklı Puan Katkısı'}
                   </span>

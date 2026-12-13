@@ -1,6 +1,5 @@
 import { ClerkProvider } from '@clerk/nextjs';
 import type { Metadata, Viewport } from 'next';
-import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { ThemeProvider } from '../lib/theme-context';
 import { LanguageProvider } from '../lib/i18n';
@@ -11,18 +10,7 @@ import ErasmusChatWidget from '../components/chat/ErasmusChatWidget';
 import CookieBanner from '../components/ui/CookieBanner';
 import { clerkTrLocalization } from '../lib/clerk-tr';
 
-// 1. Google Fonts with full Turkish (Latin-Extended) support
-const inter = Inter({
-  subsets: ['latin', 'latin-ext'],
-  display: 'swap',
-  variable: '--font-inter',
-});
-
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ['latin', 'latin-ext'],
-  display: 'swap',
-  variable: '--font-heading',
-});
+// Typography is loaded via globals.css (--font-inter & --font-heading) for build-time resilience.
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -31,23 +19,58 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://www.erasmusmobility.com'),
   title: {
     default: 'Ana Sayfa | ErasmusMobility',
     template: '%s | ErasmusMobility',
   },
   description:
-    'KA121-VET / KA122-VET karar, ESCO–ISCED eşleştirme, competence assessment ve EU host matching aracı. Erasmus Mobility Management as a Service (EMaaS).',
+    'Erasmus+ 5 sektör (VET, SCH, ADU, HED, YOU) ve 11 eylem türü (KA121, KA122, KA131, KA151-KA154) için akıllı uygunluk kararı, hibe hesaplama, ortak arama ve Avrupa ev sahibi eşleştirme platformu.',
   keywords: [
     'Erasmus+',
     'KA121',
     'KA122',
+    'KA131',
+    'KA151',
+    'KA152',
+    'KA153',
+    'KA154',
     'VET',
+    'SCH',
+    'ADU',
+    'HED',
+    'YOU',
     'ESCO',
     'ISCED-F',
     'Mobility Matching',
-    'Competence Gateway',
+    'Partner Search',
     'ErasmusMobility',
   ],
+  openGraph: {
+    type: 'website',
+    locale: 'tr_TR',
+    alternateLocale: ['en_GB'],
+    url: 'https://www.erasmusmobility.com',
+    siteName: 'ErasmusMobility',
+    title: 'ErasmusMobility — Erasmus+ Hareketlilik ve Ortaklık Yönetim Platformu',
+    description:
+      '5 Erasmus+ sektörü ve 11 eylem türü için uygunluk analizi, hibe hesaplayıcı, Avrupa ev sahibi eşleştirme ve başvuru taslağı çalışma alanı.',
+    images: [
+      {
+        url: '/images/logo.png',
+        width: 512,
+        height: 512,
+        alt: 'ErasmusMobility',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary',
+    title: 'ErasmusMobility — Erasmus+ Hareketlilik Yönetim Platformu',
+    description:
+      '5 sektör ve 11 Erasmus+ eylemi için akıllı eşleştirme, hibe hesaplama ve başvuru hazırlık platformu.',
+    images: ['/images/logo.png'],
+  },
 };
 
 // 2. Custom Clerk Theme matching ErasmusMobility Design System
@@ -58,8 +81,8 @@ const clerkAppearance = {
     socialButtonsPlacement: 'top' as const,
     socialButtonsVariant: 'blockButton' as const,
     helpPageUrl: '/contact',
-    privacyPageUrl: '/about',
-    termsPageUrl: '/about',
+    privacyPageUrl: '/privacy',
+    termsPageUrl: '/terms',
     unsafe_disableDevelopmentModeWarnings: true,
   },
   variables: {
@@ -106,7 +129,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="tr" data-theme="theme-01" className={`${inter.variable} ${plusJakartaSans.variable}`} suppressHydrationWarning>
+    <html lang="tr" data-theme="theme-01" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -121,7 +144,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${inter.className} antialiased selection:bg-black selection:text-white`} suppressHydrationWarning>
+      <body className="font-sans antialiased selection:bg-black selection:text-white" suppressHydrationWarning>
         <ClerkProvider appearance={clerkAppearance} localization={clerkTrLocalization}>
           <UserOrgSync />
           <ThemeProvider>

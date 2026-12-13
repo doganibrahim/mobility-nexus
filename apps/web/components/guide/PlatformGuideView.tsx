@@ -1252,7 +1252,7 @@ export default function PlatformGuideView({
                     <p className="text-xs text-slate-600 m-0 mt-0.5">
                       {locale === 'en'
                         ? 'Explore the live pipeline calculator, test live demo simulations, or ask the ErasmusAI assistant.'
-                        : 'Canlı hareketlilik süreç akışını test edin, hibe hesaplayıcıyı deneyin veya Erasmus Yapay Zekâ Asistanına danışın.'}
+                        : 'Canlı hareketlilik süreç akışını test edin, hibe hesaplayıcıyı deneyin veya Erasmus Yapay Zeka Asistanına danışın.'}
                     </p>
                   </div>
                 </div>

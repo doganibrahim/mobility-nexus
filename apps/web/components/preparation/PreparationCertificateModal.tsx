@@ -102,7 +102,7 @@ export function PreparationCertificateModal({
                 : 'Certificate of Pre-Departure Mobility Readiness'}
             </h1>
             <p className="text-xs text-slate-500 font-medium mt-1">
-              CAPPINNO Mobility Nexus • Participant Mobility Preparation LMS (PKG-04)
+              ErasmusMobility • Participant Mobility Preparation LMS (PKG-04)
             </p>
           </div>
 
@@ -190,7 +190,7 @@ export function PreparationCertificateModal({
 
               <div className="text-center sm:text-right">
                 <div className="text-xs font-black text-slate-900 uppercase">
-                  CAPPINNO Mobility Nexus
+                  ErasmusMobility
                 </div>
                 <div className="text-[10px] text-slate-500">
                   Erasmus+ Digital Readiness Engine

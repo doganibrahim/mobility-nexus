@@ -298,7 +298,7 @@ export function InterInstitutionalAgreementExportModal({
 
           {/* Footer Note */}
           <div className="text-[10px] text-slate-400 text-center border-t border-slate-200 pt-3">
-            CAPPINNO Mobility Nexus • Bilateral Traineeship Agreement Protocol • European Union Erasmus+ Standards
+            ErasmusMobility • Bilateral Traineeship Agreement Protocol • European Union Erasmus+ Standards
           </div>
         </div>
       </div>
