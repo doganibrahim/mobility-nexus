@@ -109,6 +109,7 @@ test('Infrastructure Audit: CSP allows Railway/API origin, pg is installed in we
   assert.match(nextConfig, /serverExternalPackages:\s*\["pg"\]/);
   assert.match(nextConfig, /up\.railway\.app/);
   assert.match(nextConfig, /NEXT_PUBLIC_API_URL/);
+  assert.match(nextConfig, /https:\/\/calendar\.google\.com/);
 
   const webPkg = JSON.parse(fs.readFileSync(path.join(WEB_ROOT, 'package.json'), 'utf8'));
   assert.ok(webPkg.dependencies?.pg, 'apps/web/package.json must declare pg dependency');
@@ -138,4 +139,18 @@ test('Email Security: escapeHtml neutralizes HTML injection vectors', () => {
   const escaped = escapeHtml(malicious);
   assert.equal(escaped.includes('<script>'), false);
   assert.equal(escaped, '&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt; &amp; &#39;single&#39;');
+});
+
+test('Bug Report Feature: API route, modal, email handler, and footer link are wired with rate limiting and escaping', () => {
+  const bugRoute = fs.readFileSync(path.join(WEB_ROOT, 'app', 'api', 'bug-report', 'route.ts'), 'utf8');
+  assert.match(bugRoute, /checkRateLimit/);
+  assert.match(bugRoute, /sendBugReportEmail/);
+  assert.match(bugRoute, /sanitizeInput/);
+
+  const bugModal = fs.readFileSync(path.join(WEB_ROOT, 'components', 'ui', 'BugReportModal.tsx'), 'utf8');
+  assert.match(bugModal, /\/api\/bug-report/);
+
+  const footer = fs.readFileSync(path.join(WEB_ROOT, 'components', 'layout', 'AppFooter.tsx'), 'utf8');
+  assert.match(footer, /BugReportModal/);
+  assert.match(footer, /Report a Bug/);
 });

@@ -2,15 +2,18 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { Bug } from 'lucide-react';
 import { useTranslation } from '../../lib/i18n';
 import LegalModal, { LegalTabType } from '../ui/LegalModal';
 import AppointmentModal from '../ui/AppointmentModal';
+import BugReportModal from '../ui/BugReportModal';
 
 export default function AppFooter() {
   const { t, locale } = useTranslation();
   const [isLegalOpen, setIsLegalOpen] = useState(false);
   const [legalTab, setLegalTab] = useState<LegalTabType>('LEGAL');
   const [isAppointmentOpen, setIsAppointmentOpen] = useState(false);
+  const [isBugReportOpen, setIsBugReportOpen] = useState(false);
 
   const openLegal = (tab: LegalTabType) => {
     setLegalTab(tab);
@@ -171,6 +174,14 @@ export default function AppFooter() {
               </Link>
               <button
                 type="button"
+                onClick={() => setIsBugReportOpen(true)}
+                className="hover:text-rose-600 hover:underline transition-colors font-medium text-slate-400 cursor-pointer inline-flex items-center gap-1"
+              >
+                <Bug className="w-3 h-3" />
+                <span>{locale === 'tr' ? 'Hata Bildir' : 'Report a Bug'}</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => setIsAppointmentOpen(true)}
                 className="hover:text-blue-700 hover:underline transition-colors font-bold text-blue-700 cursor-pointer"
               >
@@ -191,6 +202,11 @@ export default function AppFooter() {
       <AppointmentModal
         isOpen={isAppointmentOpen}
         onClose={() => setIsAppointmentOpen(false)}
+      />
+
+      <BugReportModal
+        isOpen={isBugReportOpen}
+        onClose={() => setIsBugReportOpen(false)}
       />
     </>
   );

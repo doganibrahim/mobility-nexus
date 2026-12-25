@@ -291,3 +291,158 @@ export async function sendContactNotificationEmail(payload: ContactEmailPayload)
     html,
   });
 }
+
+export type BugSeverity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+
+export interface BugReportEmailPayload {
+  trackingId: string;
+  title: string;
+  severity: BugSeverity;
+  description: string;
+  steps?: string | null;
+  pageUrl?: string | null;
+  reporterEmail?: string | null;
+  reporterName?: string | null;
+  viewport?: string | null;
+  userAgent?: string | null;
+  clientIp?: string | null;
+  submittedAt?: string;
+}
+
+const SEVERITY_BADGE_MAP: Record<
+  BugSeverity,
+  { label: string; bg: string; color: string }
+> = {
+  LOW: { label: 'DÜŞÜK', bg: '#f1f5f9', color: '#475569' },
+  MEDIUM: { label: 'ORTA', bg: '#fef3c7', color: '#92400e' },
+  HIGH: { label: 'YÜKSEK', bg: '#ffedd5', color: '#9a3412' },
+  CRITICAL: { label: 'KRİTİK', bg: '#fee2e2', color: '#991b1b' },
+};
+
+/**
+ * Hata Bildirimi (Bug Report) E-postası:
+ * BUG_REPORT_EMAIL -> CONTACT_NOTIFICATION_EMAIL -> info@erasmusmobility.com önceliğiyle iletir.
+ */
+export async function sendBugReportEmail(payload: BugReportEmailPayload) {
+  const targetRecipient =
+    process.env.BUG_REPORT_EMAIL || getNotificationRecipient();
+  const dateStr = payload.submittedAt
+    ? new Date(payload.submittedAt).toLocaleString('tr-TR', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      })
+    : new Date().toLocaleString('tr-TR', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      });
+
+  const badge = SEVERITY_BADGE_MAP[payload.severity] || SEVERITY_BADGE_MAP.MEDIUM;
+  const safeTrackingId = escapeHtml(payload.trackingId);
+  const safeTitleText = escapeHtml(payload.title);
+  const safeDescription = escapeHtml(payload.description);
+  const safeSteps = escapeHtml(payload.steps);
+  const safePageUrl = escapeHtml(payload.pageUrl || 'Belirtilmedi');
+  const safeEmail = escapeHtml(payload.reporterEmail);
+  const safeName = escapeHtml(payload.reporterName);
+  const safeViewport = escapeHtml(payload.viewport || '-');
+  const safeUserAgent = escapeHtml(payload.userAgent || '-');
+  const safeClientIp = escapeHtml(payload.clientIp || 'Güvenli İstemci');
+
+  const subject = `[Hata Bildirimi • ${badge.label}] ${payload.title} (Ref: #${payload.trackingId})`;
+
+  const html = `
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escapeHtml(subject)}</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; color: #0f172a;">
+  <div style="max-width: 620px; margin: 32px auto; padding: 0 16px;">
+    <div style="margin-bottom: 14px; padding: 0 4px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+          <td>
+            <span style="font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #003399;">
+              ERASMUS MOBILITY • BUG REPORT
+            </span>
+          </td>
+          <td align="right">
+            <span style="font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background-color: ${badge.bg}; color: ${badge.color};">
+              ${badge.label}
+            </span>
+            <span style="margin-left: 8px; font-size: 11px; font-weight: 600; color: #64748b; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;">
+              #${safeTrackingId}
+            </span>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <div style="background-color: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; overflow: hidden;">
+      <div style="padding: 24px 28px 18px 28px; border-bottom: 1px solid #f1f5f9;">
+        <h1 style="margin: 0 0 6px; font-size: 19px; font-weight: 700; color: #0f172a;">
+          ${safeTitleText}
+        </h1>
+        <p style="margin: 0; font-size: 13px; color: #64748b;">
+          Platform üzerinden yeni bir hata bildirimi gönderildi.
+        </p>
+      </div>
+
+      <div style="padding: 24px 28px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 20px; border: 1px solid #e2e8f0; border-radius: 8px; background-color: #fafbfc;">
+          <tr>
+            <td style="padding: 10px 14px; border-bottom: 1px solid #edf2f7; width: 32%; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #64748b;">Sayfa URL</td>
+            <td style="padding: 10px 14px; border-bottom: 1px solid #edf2f7; font-size: 12.5px; color: #1d4ed8; word-break: break-all;">${safePageUrl}</td>
+          </tr>
+          ${
+            safeName || safeEmail
+              ? `<tr>
+            <td style="padding: 10px 14px; border-bottom: 1px solid #edf2f7; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #64748b;">Bildiren</td>
+            <td style="padding: 10px 14px; border-bottom: 1px solid #edf2f7; font-size: 13px; color: #0f172a;">${safeName ? `${safeName} ` : ''}${safeEmail ? `(&lt;${safeEmail}&gt;)` : ''}</td>
+          </tr>`
+              : ''
+          }
+          <tr>
+            <td style="padding: 10px 14px; border-bottom: 1px solid #edf2f7; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #64748b;">Ekran / Tarayıcı</td>
+            <td style="padding: 10px 14px; border-bottom: 1px solid #edf2f7; font-size: 12px; color: #475569; word-break: break-word;">${safeViewport} • ${safeUserAgent}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 14px; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #64748b;">Tarih</td>
+            <td style="padding: 10px 14px; font-size: 12px; color: #64748b;">${escapeHtml(dateStr)}</td>
+          </tr>
+        </table>
+
+        <div style="margin-bottom: 18px;">
+          <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #475569; margin-bottom: 6px;">Hata Açıklaması</div>
+          <div style="background-color: #ffffff; border: 1px solid #e2e8f0; border-left: 3px solid #dc2626; border-radius: 6px; padding: 14px 16px; font-size: 13.5px; line-height: 1.6; color: #1e293b; white-space: pre-wrap;">${safeDescription}</div>
+        </div>
+
+        ${
+          safeSteps
+            ? `<div style="margin-bottom: 18px;">
+          <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #475569; margin-bottom: 6px;">Tekrarlama Adımları</div>
+          <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 14px 16px; font-size: 13px; line-height: 1.6; color: #334155; white-space: pre-wrap;">${safeSteps}</div>
+        </div>`
+            : ''
+        }
+      </div>
+
+      <div style="background-color: #f8fafc; border-top: 1px solid #f1f5f9; padding: 14px 28px; font-size: 11px; color: #64748b; text-align: center;">
+        ErasmusMobility Hata Bildirim Sistemi • IP: ${safeClientIp} • erasmusmobility.com
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+  `;
+
+  return sendViaResend({
+    from: DEFAULT_FROM,
+    to: targetRecipient,
+    replyTo: payload.reporterEmail || undefined,
+    subject,
+    html,
+  });
+}
