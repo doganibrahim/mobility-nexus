@@ -108,13 +108,8 @@ export default function AppFooter() {
             </p>
           </div>
 
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs text-slate-400">
-            <div className="shrink-0">
-              {locale === 'tr'
-                ? '© 2026 ErasmusMobility.com • Tüm hakları saklıdır.'
-                : '© 2026 ErasmusMobility.com • All rights reserved.'}
-            </div>
-            <div className="flex items-center gap-x-5 gap-y-2 flex-wrap">
+          <div className="flex flex-col gap-3 text-xs text-slate-400">
+            <div className="flex items-center justify-center sm:justify-start gap-x-5 gap-y-2 flex-wrap">
               <a
                 href="mailto:info@erasmusmobility.com"
                 className="hover:text-blue-700 hover:underline transition-colors font-bold text-slate-700 cursor-pointer inline-flex items-center gap-1"
@@ -187,6 +182,11 @@ export default function AppFooter() {
               >
                 {locale === 'tr' ? 'Randevu Al' : 'Book Appointment'}
               </button>
+            </div>
+            <div className="pt-3 border-t border-slate-100 text-center sm:text-left text-slate-400">
+              {locale === 'tr'
+                ? '© 2026 ErasmusMobility.com • Tüm hakları saklıdır.'
+                : '© 2026 ErasmusMobility.com • All rights reserved.'}
             </div>
           </div>
         </div>
