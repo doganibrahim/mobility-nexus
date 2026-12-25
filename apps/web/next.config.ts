@@ -93,7 +93,7 @@ const nextConfig: NextConfig = {
               `img-src ${imgSources}`,
               "font-src 'self' data: https://fonts.gstatic.com",
               `connect-src ${connectSources}`,
-              "frame-src 'self' https://challenges.cloudflare.com https://*.clerk.accounts.dev https://clerk.erasmusmobility.com https://meet.google.com",
+              "frame-src 'self' https://challenges.cloudflare.com https://*.clerk.accounts.dev https://clerk.erasmusmobility.com https://meet.google.com https://calendar.google.com https://calendar.app.google",
               "media-src 'self' data: blob:",
               "object-src 'none'",
               "base-uri 'self'",
